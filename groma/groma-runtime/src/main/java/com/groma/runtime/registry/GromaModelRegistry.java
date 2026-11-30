@@ -11,7 +11,6 @@ import com.groma.base.mcp.registry.ModelToolRegistrar;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.InputStream;
@@ -42,8 +41,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * </ol>
  * 挂载源解析顺序：合包（ServiceLoader / 已注册内置）在前，动态挂载源按装配顺序
  * （hotswap 优先于 jar）在后；同名模型以动态源为最新（{@link #listMounted()} 覆盖展示）。
+ * 由 {@code RuntimeConfiguration#gromaModelRegistry} 装配为 Bean（需在构造后采集内置模型并绑定挂载回调）。
  */
-@Service
 public class GromaModelRegistry {
 
     private static final Logger LOG = LoggerFactory.getLogger(GromaModelRegistry.class);
