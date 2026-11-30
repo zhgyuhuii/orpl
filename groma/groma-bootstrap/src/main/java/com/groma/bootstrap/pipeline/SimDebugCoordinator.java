@@ -11,7 +11,6 @@ import com.groma.studio.debug.DapWebSocketRouter;
 import com.groma.studio.debug.VirtualThreadDebugSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
@@ -42,8 +41,8 @@ import java.util.function.Consumer;
  * 步进级断点 + 变量检视/在线改值，行级命中需后续探针植入（与设计书 6.2 的软/硬双模断点路线一致）。
  * 断点登记语义：file = 过程 defKey（或 zhName），line = 0 表示入口断点、-1 表示出口断点。
  * </p>
+ * 由 {@link GromaDebugWebSocketConfiguration#simDebugCoordinator} 装配为 Bean。
  */
-@Service
 public class SimDebugCoordinator implements AutoCloseable {
 
     private static final Logger LOG = LoggerFactory.getLogger(SimDebugCoordinator.class);

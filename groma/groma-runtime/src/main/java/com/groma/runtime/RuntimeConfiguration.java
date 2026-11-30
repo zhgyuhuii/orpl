@@ -75,7 +75,8 @@ public class RuntimeConfiguration {
             registry.registerClasspathModel(rt, location);
         }
         // 2. 绑定 JarModelMounter 与 Registry / MCP 工具注册器的生命周期回调
-        ModelToolRegistrar toolRegistrar = mcpToolRegistrarProvider.getIfAvailable();
+        //    （ModelToolRegistrar 经 Registry 内的 ObjectProvider 惰性解析：registrar → GromaMcpEnginePort → Registry 存在环，
+        //     此处不得提前 getIfAvailable，否则启动期成环）
         jarModelMounter.bindRegistry(
                 new JarModelMounter.GromaModelRegistryHolder() {
                     @Override
@@ -90,9 +91,6 @@ public class RuntimeConfiguration {
                 },
                 (modelCode, pluginCl) -> registry.onModelMounted(modelCode),
                 modelCode -> log.debug("[RuntimeConfiguration] 模型 JAR [{}] 已卸载", modelCode));
-        if (toolRegistrar == null) {
-            log.debug("[RuntimeConfiguration] 无 ModelToolRegistrar 装配，MCP 动态工具刷新为空操作");
-        }
         return registry;
     }
 
