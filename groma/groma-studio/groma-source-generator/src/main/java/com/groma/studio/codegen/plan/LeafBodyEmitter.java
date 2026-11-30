@@ -4,7 +4,11 @@ import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParseResult;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.body.VariableDeclarator;
+import com.github.javaparser.ast.expr.CastExpr;
+import com.github.javaparser.ast.expr.Expression;
+import com.github.javaparser.ast.expr.FieldAccessExpr;
 import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.ObjectCreationExpr;
 import com.github.javaparser.ast.expr.NameExpr;
 import com.github.javaparser.ast.expr.ThisExpr;
 import com.github.javaparser.ast.stmt.BlockStmt;
@@ -109,7 +113,17 @@ final class LeafBodyEmitter {
         String code = translated.javaMethodBody().toString();
         String unsupported;
         try {
-            unsupported = unsupportedMemberAccess(model, proc, code);
+            // 一次解析，先补齐动态赋值转换再校验（校验看到的是最终形态）
+            BlockStmt parsedBlock = parseTranslatedBody(code);
+            if (parsedBlock == null) {
+                unsupported = "不是合法的 Java 语句";
+            } else {
+                coerceStringSetterArgs(model, proc, parsedBlock);
+                unsupported = unsupportedMemberAccess(model, proc, parsedBlock);
+                if (unsupported == null) {
+                    code = joinStatements(parsedBlock);
+                }
+            }
         } catch (RuntimeException ex) {
             // 画布代码框内容转译后仍不是可解析的 Java（如全角标点/残余 Python 语句，模型 2 实证）：
             // 按既有语义降级为运行期失败分支并保留原始代码注释，不让整条流水线崩掉
@@ -124,6 +138,118 @@ final class LeafBodyEmitter {
         outcome.body.add("// 以下代码由画布过程代码框转译（中文引用已无损重写为英文访问）\n");
         outcome.body.add(code.endsWith("\n") ? code.replace("$", "$$") : code.replace("$", "$$") + "\n");
         return outcome;
+    }
+
+    private static BlockStmt parseTranslatedBody(String code) {
+        JavaParser parser = new JavaParser(new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21));
+        ParseResult<BlockStmt> parsed = parser.parseBlock("{\n" + code + "\n}");
+        if (!parsed.isSuccessful() || parsed.getResult().isEmpty()) {
+            return null;
+        }
+        return parsed.getResult().get();
+    }
+
+    private static String joinStatements(BlockStmt block) {
+        StringBuilder sb = new StringBuilder();
+        for (com.github.javaparser.ast.stmt.Statement stmt : block.getStatements()) {
+            sb.append(stmt.toString()).append('\n');
+        }
+        return sb.toString();
+    }
+
+    // ------------------------------------------------------------------ 动态赋值转换
+
+    /**
+     * 存量平台画布 {@code setValue} 语义是动态赋值（数值/布尔写到 String 槽位按文本转换，讯汇V1
+     * 语料实证：{@code 数量.setValue(num)} → {@code this.setCount(num)} 编译不过）。转译成定类型
+     * setter 后必须补齐转换：String 槽位收到非 String 实参时包 {@code String.valueOf}。
+     */
+    private static void coerceStringSetterArgs(PlanModel model, ProcInfo proc, BlockStmt block) {
+        for (MethodCallExpr call : block.findAll(MethodCallExpr.class)) {
+            if (call.getArguments().size() != 1) {
+                continue;
+            }
+            TypeName slotType = stringSetterSlotType(model, proc, call);
+            if (slotType == null || isStringExpression(model, proc, call.getArgument(0), block)) {
+                continue;
+            }
+            call.setArgument(0, com.github.javaparser.StaticJavaParser.parseExpression(
+                    "String.valueOf(" + call.getArgument(0) + ")"));
+        }
+    }
+
+    /** 单实参调用是否为 String 槽位的 setter；是则返回槽位类型（等值 String），否则 null */
+    private static TypeName stringSetterSlotType(PlanModel model, ProcInfo proc, MethodCallExpr call) {
+        Expression scope = call.getScope().orElse(null);
+        String setter = call.getNameAsString();
+        TypeName slot = null;
+        if (scope instanceof ThisExpr) {
+            for (ParamSlot param : proc.params()) {
+                if (param.setter().equals(setter)) {
+                    slot = param.type();
+                }
+            }
+        } else if (scope instanceof NameExpr name) {
+            if ("frame".equals(name.getNameAsString())) {
+                // 局部量槽位 setter 形如 frame.setCap(...)（emit() 绑定同源）
+                for (LocalSlot local : proc.locals()) {
+                    if (("set" + local.cap()).equals(setter)) {
+                        slot = local.type();
+                    }
+                }
+            } else if ("self".equals(name.getNameAsString()) && proc.owner() != null) {
+                for (MemberInfo member : proc.owner().allMembers()) {
+                    if (member.setterCtx().equals(setter)
+                            || (member.setterPlain() != null && member.setterPlain().equals(setter))) {
+                        slot = member.type();
+                    }
+                }
+            }
+        }
+        return slot != null && PlanModel.STRING_TYPE.equals(slot) ? slot : null;
+    }
+
+    /** 实参表达式求值后是否已是 String（避免对字符串拼接再包一层 String.valueOf） */
+    private static boolean isStringExpression(PlanModel model, ProcInfo proc, Expression expr, BlockStmt block) {
+        if (expr instanceof com.github.javaparser.ast.expr.StringLiteralExpr) {
+            return true;
+        }
+        if (expr instanceof CastExpr cast) {
+            return "String".equals(cast.getType().asString());
+        }
+        if (expr instanceof com.github.javaparser.ast.expr.BinaryExpr binary) {
+            return binary.getOperator() == com.github.javaparser.ast.expr.BinaryExpr.Operator.PLUS
+                    && (isStringExpression(model, proc, binary.getLeft(), block)
+                        || isStringExpression(model, proc, binary.getRight(), block));
+        }
+        if (expr instanceof NameExpr name) {
+            // 代码框内声明的局部变量：按声明类型判断
+            for (VariableDeclarator decl : block.findAll(VariableDeclarator.class)) {
+                if (decl.getNameAsString().equals(name.getNameAsString())) {
+                    return "String".equals(decl.getType().asString());
+                }
+            }
+            return false;
+        }
+        if (expr instanceof FieldAccessExpr field) {
+            return receiverType(model, proc, field.getScope()) != null
+                    && getterType(model, proc, field.getNameAsString()) != null;
+        }
+        if (expr instanceof MethodCallExpr call && call.getArguments().isEmpty()) {
+            return getterType(model, proc, call.getNameAsString()) != null
+                    && call.getScope().map(s -> receiverType(model, proc, s) != null).orElse(false);
+        }
+        return false;
+    }
+
+    /** 已知接收者类型上的 getter 返回的成员类型；未知返回 null */
+    private static TypeName getterType(PlanModel model, ProcInfo proc, String getter) {
+        for (ParamSlot param : proc.params()) {
+            if (param.field().equals(getter)) {
+                return param.type();
+            }
+        }
+        return null;
     }
 
     private static Outcome failed(Outcome outcome, String reason) {
@@ -143,13 +269,7 @@ final class LeafBodyEmitter {
     /**
      * 检查转译后的代码是否调用了接收者类型上不存在的方法；返回问题描述，全部可解析时返回 null
      */
-    private static String unsupportedMemberAccess(PlanModel model, ProcInfo proc, String code) {
-        JavaParser parser = new JavaParser(new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21));
-        ParseResult<BlockStmt> parsed = parser.parseBlock("{\n" + code + "\n}");
-        if (!parsed.isSuccessful() || parsed.getResult().isEmpty()) {
-            return "不是合法的 Java 语句";
-        }
-        BlockStmt block = parsed.getResult().get();
+    private static String unsupportedMemberAccess(PlanModel model, ProcInfo proc, BlockStmt block) {
         List<MethodCallExpr> calls = new ArrayList<>(block.findAll(MethodCallExpr.class));
         for (int i = calls.size() - 1; i >= 0; i--) {
             MethodCallExpr call = calls.get(i);
@@ -164,8 +284,84 @@ final class LeafBodyEmitter {
                 return "引用了类型 " + receiver + " 上不存在的方法 " + call.getNameAsString() + "()";
             }
         }
+        // 显式类型名可解析校验（2026-11-30 讯汇V1 语料实证）：画布代码框可能引用外部库类型
+        // （fastjson 的 JSONArray / JSON——源平台代码框环境自带，生成模块类路径上没有），
+        // 放行会产出编译不过的模块，违反本类“整个模型模块始终可以编译”的不变量。
+        // 未命中解析面（JDK 常用类型 / 生成包 / 类路径可达）的手写代码整段降级为运行期失败分支，
+        // 原始代码保留在注释里供建模侧改写。
+        for (VariableDeclarator decl : block.findAll(VariableDeclarator.class)) {
+            if (decl.getType().isVarType()) {
+                continue;
+            }
+            String bad = unresolvableType(model, decl.getType().asString());
+            if (bad != null) {
+                return "引用了生成模块类路径上不存在的类型 " + bad;
+            }
+        }
+        for (CastExpr cast : block.findAll(CastExpr.class)) {
+            String bad = unresolvableType(model, cast.getType().asString());
+            if (bad != null) {
+                return "引用了生成模块类路径上不存在的类型 " + bad;
+            }
+        }
+        for (ObjectCreationExpr creation : block.findAll(ObjectCreationExpr.class)) {
+            String bad = unresolvableType(model, creation.getType().asString());
+            if (bad != null) {
+                return "引用了生成模块类路径上不存在的类型 " + bad;
+            }
+        }
         return null;
     }
+
+    /**
+     * 显式出现的类型名是否可解析；不可解析时返回类型名。解析面：
+     * 基本类型、{@code RESOLVABLE_SIMPLE_TYPES} 常用 JDK 简名（代码框无 import，裸名只可能是这些）、
+     * 生成包前缀（帧 BO / 只读视图 / 过程任务等本模块类）、其余全限定名按生成器类路径实际加载验证。
+     * 简名裸类型（含中文类型声明——转译器本就不改写类型名）一律按不可解析处理。
+     */
+    private static String unresolvableType(PlanModel model, String typeText) {
+        String name = typeText.trim();
+        int generic = name.indexOf('<');
+        if (generic >= 0) {
+            name = name.substring(0, generic).trim();
+        }
+        while (name.endsWith("[]")) {
+            name = name.substring(0, name.length() - 2).trim();
+        }
+        if (name.isEmpty() || PRIMITIVE_TYPES.contains(name) || RESOLVABLE_SIMPLE_TYPES.contains(name)) {
+            return null;
+        }
+        if (name.startsWith(model.basePkg + ".")) {
+            return null;
+        }
+        if (name.contains(".")) {
+            try {
+                Class.forName(name, false, LeafBodyEmitter.class.getClassLoader());
+                return null;
+            } catch (ClassNotFoundException | LinkageError ex) {
+                return name;
+            }
+        }
+        return name;
+    }
+
+    /** 基本类型（变量声明与转换里按裸名出现） */
+    private static final java.util.Set<String> PRIMITIVE_TYPES = java.util.Set.of(
+            "byte", "short", "int", "long", "char", "float", "double", "boolean");
+
+    /**
+     * 代码框裸名可解析的常用 JDK 类型白名单（无 import 环境，裸名只可能是 java.lang / java.util /
+     * java.math / java.time 里建模侧会书写的那些）
+     */
+    private static final java.util.Set<String> RESOLVABLE_SIMPLE_TYPES = java.util.Set.of(
+            "String", "Object", "Integer", "Long", "Double", "Float", "Boolean", "Character", "Byte", "Short",
+            "Number", "Math", "StringBuilder", "StringBuffer", "Comparable", "Iterable", "Class", "Enum",
+            "Exception", "RuntimeException", "Void", "Thread", "System", "Record",
+            "Map", "HashMap", "LinkedHashMap", "TreeMap", "List", "ArrayList", "Set", "HashSet",
+            "LinkedHashSet", "TreeSet", "Collection", "Iterator", "Optional", "Date", "UUID",
+            "Arrays", "Objects", "Collections", "Stack", "Queue", "Deque", "ArrayDeque",
+            "BigDecimal", "BigInteger",
+            "LocalDate", "LocalDateTime", "LocalTime", "Duration", "Instant");
 
     /** 推导接收者表达式的静态类型（仅识别转译器会生成的几种形态） */
     private static TypeName receiverType(PlanModel model, ProcInfo proc,

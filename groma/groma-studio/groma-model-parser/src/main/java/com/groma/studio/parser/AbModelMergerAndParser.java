@@ -1097,6 +1097,9 @@ public final class AbModelMergerAndParser {
                 visualOrder.put(text(cell, "id"), i);
                 raws.put(text(cell, "id"), readNode(def, view, cell));
             }
+            if (raws.isEmpty()) {
+                def.warn("设计视图上没有可解析的过程节点（可能只有上下文图元），按空流程处理: viewId=" + view.viewId);
+            }
 
             // 3. 控制流：全部调用线
             for (JsonNode cell : view.cells) {
@@ -1889,7 +1892,8 @@ public final class AbModelMergerAndParser {
                     }
                 }
             }
-            if (entries.isEmpty()) {
+            // 视图可能只有上下文图元（常量/关联对象/连线）而无过程节点（增量包常见），此时按空流程处理
+            if (entries.isEmpty() && !all.isEmpty()) {
                 entries.add(all.get(0));
             }
             List<NodeRaw> ordered = new ArrayList<>(all.size());

@@ -142,7 +142,7 @@ public final class JavacParityVerifier {
      * 缓存键 = 本 jar 的绝对路径 + 大小 + 修改时间（jar 变更自动失效重建）。
      */
     static String verificationClasspath() {
-        String base = System.getProperty("java.class.path", "");
+        String base = expandManifestOnlyBooter(System.getProperty("java.class.path", ""));
         java.nio.file.Path selfJar = selfExecutableJar();
         if (selfJar == null) {
             return base;
@@ -172,6 +172,46 @@ public final class JavacParityVerifier {
             return cp.toString();
         } catch (java.io.IOException ex) {
             // 解包失败退回原语义（java.class.path）——ECJ 仍是运行态编译门禁
+            return base;
+        }
+    }
+
+    /**
+     * surefire/manifest-only 启动器形态（第三形态，2026-11-30 讯汇V1 语料入库后 mvn test 实证）：
+     * {@code java.class.path} 只有一个 booter jar，真实类路径全在其 MANIFEST.MF 的 Class-Path
+     * 属性里（file: URL 列表，含各模块 target/classes 与依赖 jar）——javac 的
+     * StandardJavaFileManager 不读 manifest，必须展开成真实文件路径。Spring Boot fat jar 的
+     * manifest 无 Class-Path 属性，此处原样返回不受影响。
+     */
+    static String expandManifestOnlyBooter(String base) {
+        if (base.indexOf(java.io.File.pathSeparatorChar) >= 0 || !base.endsWith(".jar")) {
+            return base;
+        }
+        java.nio.file.Path booter = java.nio.file.Path.of(base);
+        if (!Files.isRegularFile(booter)) {
+            return base;
+        }
+        try (java.util.jar.JarFile jar = new java.util.jar.JarFile(booter.toFile())) {
+            java.util.jar.Manifest manifest = jar.getManifest();
+            String classPath = manifest == null ? null : manifest.getMainAttributes().getValue("Class-Path");
+            if (classPath == null || classPath.isBlank()) {
+                return base;
+            }
+            StringBuilder cp = new StringBuilder();
+            for (String entry : classPath.trim().split("\\s+")) {
+                String path = entry.startsWith("file:") ? java.net.URI.create(entry).getPath() : entry;
+                java.nio.file.Path resolved = java.nio.file.Path.of(path);
+                if (!resolved.isAbsolute()) {
+                    resolved = booter.toAbsolutePath().getParent().resolve(path);
+                }
+                if (cp.length() > 0) {
+                    cp.append(java.io.File.pathSeparatorChar);
+                }
+                cp.append(resolved);
+            }
+            return cp.toString();
+        } catch (RuntimeException | java.io.IOException ex) {
+            // 展开失败退回原语义（java.class.path）——ECJ 仍是运行态编译门禁
             return base;
         }
     }

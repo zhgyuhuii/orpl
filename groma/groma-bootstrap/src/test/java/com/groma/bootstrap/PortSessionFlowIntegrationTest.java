@@ -64,12 +64,16 @@ class PortSessionFlowIntegrationTest {
 
             // 1. 构建 → 热挂载
             var report = pipeline.buildFromCorpus(corpus.resolve("data-a.json"), corpus.resolve("data-b.json"));
-            Assertions.assertTrue(report.modelCode().startsWith("emergency-deduction-"),
+            // 编码形态断言与语料解耦：{基础码}-{8位小写十六进制}（2026-11-30 起仓内样例语料为讯汇V1）
+            Assertions.assertTrue(report.modelCode().matches(".+-[0-9a-f]{8}"),
                     "模型编码应带语料摘要短哈希后缀: " + report.modelCode());
             Assertions.assertTrue(report.javacParity(), "javac 对拍应一致: " + report.javacNote());
 
-            // 2. 端口建会话（热挂载模型解析）
-            var summary = port.startSession(report.modelCode(), "场景2", Map.of(), 42L, true);
+            // 2. 端口建会话（热挂载模型解析；场景取挂载模型自身的第一个场景，与语料解耦）
+            String sceneCode = registry.peekRuntime(report.modelCode()).orElseThrow()
+                    .scenes().stream().findFirst().map(GromaModuleRuntime.SceneDescriptor::sceneCode)
+                    .orElseThrow(() -> new AssertionError("挂载模型应至少有一个场景"));
+            var summary = port.startSession(report.modelCode(), sceneCode, Map.of(), 42L, true);
             Assertions.assertEquals(0L, summary.tickIndex(), "暂停起步应停在 0 拍");
 
             // 3. 推步与快照
@@ -78,13 +82,12 @@ class PortSessionFlowIntegrationTest {
             Assertions.assertEquals(60L, snapshot.tickIndex(), "应精确推进到第 60 拍");
             Assertions.assertFalse(snapshot.instances().isEmpty(), "快照应有实例");
 
-            // 4. 实例改值（外部干预：区域实例的枚举状态按中文名改写）
-            String areaId = snapshot.instances().entrySet().stream()
+            // 4. 实例改值（外部干预：区域实例的枚举状态按中文名改写；该领域概念仅应急决策推演语料有，按存在性守卫）
+            snapshot.instances().entrySet().stream()
                     .filter(e -> "Area".equals(e.getValue().get("type")))
                     .map(Map.Entry::getKey).findFirst()
-                    .orElseThrow(() -> new AssertionError("场景应有区域实例"));
-            Assertions.assertDoesNotThrow(() -> port.setInstanceState(summary.sessionId(), areaId,
-                    "积水状态", "无积水"), "状态按枚举中文名改写应成功");
+                    .ifPresent(areaId -> Assertions.assertDoesNotThrow(() -> port.setInstanceState(
+                            summary.sessionId(), areaId, "积水状态", "无积水"), "状态按枚举中文名改写应成功"));
 
             // 5. 存档导出 → 冷会话回收 → 落盘列表
             SimulationArchiveBundle archive = ArchiveCheckpointCoordinatorHolder
