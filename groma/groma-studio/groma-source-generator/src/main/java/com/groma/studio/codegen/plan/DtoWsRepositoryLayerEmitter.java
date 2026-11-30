@@ -64,10 +64,30 @@ public final class DtoWsRepositoryLayerEmitter {
                         .addMember("id", "$S", scene.type().typeId())
                         .addMember("zhName", "$S", scene.zhName() + "启动参数")
                         .addMember("kind", "$S", "SCENE_START_DTO")
+                        .build())
+                .addAnnotation(AnnotationSpec.builder(PlanModel.SCHEMA)
+                        .addMember("title", "$S", scene.zhName() + "启动参数")
+                        .addMember("description", "$S", "创建并启动" + scene.zhName() + "推演会话的参数")
                         .build());
-        dto.addField(FieldSpec.builder(ClassName.get(Long.class), "seed", Modifier.PRIVATE).build());
-        dto.addField(FieldSpec.builder(ClassName.get(Boolean.class), "startPaused", Modifier.PRIVATE).build());
+        dto.addField(FieldSpec.builder(ClassName.get(Long.class), "seed", Modifier.PRIVATE)
+                .addAnnotation(AnnotationSpec.builder(PlanModel.SCHEMA)
+                        .addMember("title", "$S", "随机种子")
+                        .addMember("description", "$S", "可选；用于复现相同的随机序列")
+                        .addMember("example", "$S", "0")
+                        .build()).build());
+        dto.addField(FieldSpec.builder(ClassName.get(Boolean.class), "startPaused", Modifier.PRIVATE)
+                .addAnnotation(AnnotationSpec.builder(PlanModel.SCHEMA)
+                        .addMember("title", "$S", "暂停启动")
+                        .addMember("description", "$S", "为 true 时创建会话后保持暂停，等待显式步进")
+                        .addMember("defaultValue", "$S", "false")
+                        .addMember("example", "$S", "false")
+                        .build()).build());
         dto.addField(FieldSpec.builder(mapOfObjects, "initialOverrides", Modifier.PRIVATE)
+                .addAnnotation(AnnotationSpec.builder(PlanModel.SCHEMA)
+                        .addMember("title", "$S", "初始实体覆盖参数")
+                        .addMember("description", "$S", "按模型成员语义传入的初始想定覆盖键值")
+                        .addMember("example", "$S", "{}")
+                        .build())
                 .initializer("new $T<>(16)", linkedMap).build());
         dto.addMethod(MethodSpec.methodBuilder("fromMap").addModifiers(Modifier.PUBLIC, Modifier.STATIC)
                 .returns(ClassName.get(dtoPkg, startDtoSimple(scene)))

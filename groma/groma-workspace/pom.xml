@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.groma</groupId>
+        <artifactId>groma</artifactId>
+        <version>1.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>groma-workspace</artifactId>
+    <packaging>pom</packaging>
+    <name>Groma Runnable Workspace</name>
+    <description>可直接打开的工作区：复用唯一底座源码，组合运行宿主与生成的业务模型。</description>
+
+    <modules>
+        <module>../groma-base</module>
+        <module>groma-models</module>
+        <module>groma-runtime</module>
+    </modules>
+</project>

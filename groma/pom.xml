@@ -11,9 +11,7 @@
     <name>Groma Simulation Workspace</name>
 
     <modules>
-        <module>groma-base</module>
-        <module>groma-models</module>
-        <module>groma-runtime</module>
+        <module>groma-workspace</module>
         <module>groma-bootstrap</module>
         <module>groma-studio</module>
     </modules>
@@ -30,6 +28,7 @@
         <commons-rng.version>1.6</commons-rng.version>
         <jsqlparser.version>5.0</jsqlparser.version>
         <springdoc.version>2.8.0</springdoc.version>
+        <swagger-annotations.version>2.2.25</swagger-annotations.version>
         <jacoco.version>0.8.12</jacoco.version>
         <pinyin4j.version>2.5.1</pinyin4j.version>
         <!-- 默认严格：-Dtest 定向跑时未命中测试即失败；
@@ -172,12 +171,44 @@
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
                 <version>${springdoc.version}</version>
             </dependency>
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-annotations-jakarta</artifactId>
+                <version>${swagger-annotations.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
     <build>
         <pluginManagement>
             <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-antrun-plugin</artifactId>
+                    <version>3.1.0</version>
+                    <executions>
+                        <execution>
+                            <id>stage-model-plugin-jar</id>
+                            <phase>package</phase>
+                            <goals>
+                                <goal>run</goal>
+                            </goals>
+                            <configuration>
+                                <target>
+                                    <mkdir dir="${project.basedir}/../../dist/plugins"/>
+                                    <copy todir="${project.basedir}/../../dist/plugins" overwrite="true" failonerror="false">
+                                        <fileset dir="${project.build.directory}" erroronmissingdir="false">
+                                            <include name="${project.build.finalName}.jar"/>
+                                            <exclude name="*-sources.jar"/>
+                                            <exclude name="*-javadoc.jar"/>
+                                            <exclude name="original-*.jar"/>
+                                        </fileset>
+                                    </copy>
+                                </target>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>

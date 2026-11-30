@@ -26,7 +26,7 @@ import java.util.Locale;
  *   <li>GET /api/v1/studio/workspace/export-zip?models=a[,b]&amp;flavor=source|runtime|full[&amp;projectName=x]
  *       —— 流式 ZIP；flavor=source（默认）为与引擎隔离的纯源码独立工程；</li>
  *   <li>GET|POST /api/v1/studio/workspace/export-folder?models=..[&amp;targetDir=..]
- *       —— 物化纯源码工程到磁盘（默认 groma-workspace/export/&lt;安全工程名&gt;/），返回 path 供 IDEA 打开；</li>
+ *       —— 物化纯源码工程到磁盘（默认 groma-workspace/.groma-data/exports/&lt;安全工程名&gt;/），返回 path 供 IDEA 打开；</li>
  *   <li>POST /api/v1/studio/workspace/sync-standalone —— 原地把 workspaceRoot 补齐为 IDEA 可直接
  *       打开的自包含 Maven 工程（buildFromCorpus 每次构建后亦自动触发，见 ModelPipelineService）。</li>
  * </ul>

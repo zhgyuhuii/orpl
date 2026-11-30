@@ -26,7 +26,7 @@ import java.util.Map;
 public final class WorkspaceSyncService {
 
     private static final Logger log = LoggerFactory.getLogger(WorkspaceSyncService.class);
-    private static final String BASELINE_META_FILE = ".groma-sync-baseline.json";
+    private static final String BASELINE_META_FILE = ".groma/sync-baseline.json";
 
     private final UserCodeRegionMerger regionMerger = new UserCodeRegionMerger();
     private final ParentPomModuleRegistrar pomRegistrar = new ParentPomModuleRegistrar();

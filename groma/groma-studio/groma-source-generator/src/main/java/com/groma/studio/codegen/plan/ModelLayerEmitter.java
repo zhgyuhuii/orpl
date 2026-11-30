@@ -12,6 +12,7 @@ import com.palantir.javapoet.CodeBlock;
 import com.palantir.javapoet.FieldSpec;
 import com.palantir.javapoet.JavaFile;
 import com.palantir.javapoet.MethodSpec;
+import com.palantir.javapoet.ParameterSpec;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import com.palantir.javapoet.TypeSpec;
@@ -49,6 +50,10 @@ public final class ModelLayerEmitter {
                     .addModifiers(Modifier.PUBLIC)
                     .addJavadoc("方圆枚举类型：$L（状态顺序与画布一致；默认初始状态：$L）\n", info.zhName(),
                             nvl(info.initialLabel()))
+                    .addAnnotation(AnnotationSpec.builder(PlanModel.SCHEMA)
+                            .addMember("title", "$S", info.zhName())
+                            .addMember("description", "$S", "方圆枚举类型：" + info.zhName()
+                                    + "；状态顺序与画布一致").build())
                     .addAnnotation(ProcessTaskEmitter.meta(info.enumId(), info.zhName(), "ENUM"))
                     .addField(String.class, "zhLabel", Modifier.PRIVATE, Modifier.FINAL);
             eb.addMethod(MethodSpec.constructorBuilder().addParameter(String.class, "zhLabel")
@@ -140,7 +145,7 @@ public final class ModelLayerEmitter {
             Modifier fieldVisibility = hasSubclass(type) ? Modifier.PROTECTED : Modifier.PRIVATE;
             tb.addField(FieldSpec.builder(member.type(), member.field(), fieldVisibility)
                     .addJavadoc(memberJavadoc(type, member))
-                    .addAnnotation(AnnotationSpec.builder(PlanModel.SCHEMA).addMember("title", "$S", member.zhName()).build())
+                    .addAnnotation(memberSchema(member))
                     .addAnnotation(memberMeta(member))
                     .initializer(fieldInitializer(member)).build());
         }
@@ -365,6 +370,67 @@ public final class ModelLayerEmitter {
             }
         }
         return out;
+    }
+
+    private AnnotationSpec memberSchema(MemberInfo member) {
+        AnnotationSpec.Builder sb = AnnotationSpec.builder(PlanModel.SCHEMA)
+                .addMember("title", "$S", member.zhName())
+                .addMember("description", "$S", memberDescription(member));
+        String example = memberSchemaExample(member);
+        if (!example.isEmpty()) {
+            sb.addMember("example", "$S", example);
+        }
+        return sb.build();
+    }
+
+    private String memberSchemaExample(MemberInfo member) {
+        if (PlanModel.KIND_ENUM.equals(member.kind())) {
+            return nvl(member.initialState());
+        }
+        if (PlanModel.KIND_LIST.equals(member.kind())) {
+            return "[]";
+        }
+        if (PlanModel.KIND_MAP.equals(member.kind())) {
+            return "{}";
+        }
+        if (PlanModel.KIND_REF.equals(member.kind())) {
+            return member.field() + "_01";
+        }
+        String type = member.type().toString();
+        if ("boolean".equals(type) || "java.lang.Boolean".equals(type)) {
+            return "false";
+        }
+        if ("double".equals(type) || "java.lang.Double".equals(type)
+                || "float".equals(type) || "java.lang.Float".equals(type)) {
+            return "0.0";
+        }
+        if ("int".equals(type) || "java.lang.Integer".equals(type)
+                || "long".equals(type) || "java.lang.Long".equals(type)
+                || "short".equals(type) || "java.lang.Short".equals(type)) {
+            String field = member.field().toLowerCase();
+            return field.contains("step") || field.contains("tick") ? "1" : "0";
+        }
+        if ("char".equals(type) || "java.lang.Character".equals(type)) {
+            return "A";
+        }
+        if ("java.lang.String".equals(type)) {
+            return member.field();
+        }
+        return "";
+    }
+
+    private String memberDescription(MemberInfo member) {
+        StringBuilder sb = new StringBuilder(member.zhName());
+        if (!member.unit().isEmpty()) {
+            sb.append("；单位：").append(member.unit());
+        }
+        if (!member.defaultValue().isEmpty()) {
+            sb.append("；默认值：").append(member.defaultValue());
+        }
+        if (PlanModel.KIND_ENUM.equals(member.kind()) && member.initialState() != null && !member.initialState().isEmpty()) {
+            sb.append("；初始状态：").append(member.initialState());
+        }
+        return sb.toString();
     }
 
     private AnnotationSpec memberMeta(MemberInfo member) {
@@ -602,15 +668,25 @@ public final class ModelLayerEmitter {
 
     public JavaFile emitVo(TypeInfo type) {
         MethodSpec.Builder ctor = MethodSpec.constructorBuilder().addModifiers(Modifier.PUBLIC);
-        ctor.addParameter(String.class, "instanceId");
-        ctor.addParameter(boolean.class, "alive");
+        ctor.addParameter(ParameterSpec.builder(String.class, "instanceId")
+                .addAnnotation(AnnotationSpec.builder(PlanModel.SCHEMA)
+                        .addMember("title", "$S", "对象实例标识")
+                        .addMember("description", "$S", "推演世界内唯一且稳定的对象实例标识").build()).build());
+        ctor.addParameter(ParameterSpec.builder(boolean.class, "alive")
+                .addAnnotation(AnnotationSpec.builder(PlanModel.SCHEMA)
+                        .addMember("title", "$S", "实例存活状态")
+                        .addMember("description", "$S", "对象实例当前是否仍在推演世界中存活")
+                        .addMember("requiredMode", "$T.RequiredMode.REQUIRED", PlanModel.SCHEMA).build()).build());
         for (MemberInfo member : type.allMembers()) {
-            ctor.addParameter(voType(member), member.field());
+            ctor.addParameter(ParameterSpec.builder(voType(member), member.field())
+                    .addAnnotation(memberSchema(member)).build());
         }
         TypeSpec record = TypeSpec.recordBuilder(type.vo()).addModifiers(Modifier.PUBLIC)
                 .addJavadoc("对外展示不可变视图 VO（方圆对象类型原名：$L）：对象关联一律扁平化为对端实例标识，杜绝 JSON 循环引用\n",
                         type.zhName())
-                .addAnnotation(AnnotationSpec.builder(PlanModel.SCHEMA).addMember("title", "$S", type.zhName()).build())
+                .addAnnotation(AnnotationSpec.builder(PlanModel.SCHEMA)
+                        .addMember("title", "$S", type.zhName())
+                        .addMember("description", "$S", "方圆对象类型：" + type.zhName()).build())
                 .recordConstructor(ctor.build())
                 .build();
         return JavaFile.builder(type.vo().packageName(), record).indent("    ").build();

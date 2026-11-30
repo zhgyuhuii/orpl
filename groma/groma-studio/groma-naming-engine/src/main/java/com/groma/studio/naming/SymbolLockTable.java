@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 /**
- * 持久化符号锁表（读写 groma-symbols.lock.json；一旦写入锁表，后续重导入或大模型回填均不得篡改已锁定符号！）
+ * 持久化符号锁表（一旦写入锁表，后续重导入或大模型回填均不得篡改已锁定符号！）
  */
 public final class SymbolLockTable {
 

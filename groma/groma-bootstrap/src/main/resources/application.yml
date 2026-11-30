@@ -35,6 +35,9 @@ spring:
         instructions: "先读资源 groma://models 了解已挂载模型与场景，再用 sim.* 管理会话或用 run.process 执行过程，用完调用 sim.stop。"
         streamable-http:
           mcp-endpoint: /mcp
+  doc:
+    cache:
+      disabled: true
 
 groma:
   engine:

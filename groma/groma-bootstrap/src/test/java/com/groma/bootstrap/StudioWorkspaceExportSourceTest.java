@@ -44,6 +44,7 @@ class StudioWorkspaceExportSourceTest {
         exportService = new StudioWorkspaceExportService(locateRepoRoot(), tempWorkspace);
         createDummyModel("model-alpha");
         createDummyModel("model-beta");
+        createDummyRuntime();
     }
 
     @Test
@@ -66,6 +67,10 @@ class StudioWorkspaceExportSourceTest {
         assertTrue(rootPom.contains("<module>groma-runtime</module>"));
         assertFalse(rootPom.contains("<module>groma-studio</module>"));
         assertFalse(rootPom.contains("<module>groma-bootstrap</module>"));
+        assertTrue(rootPom.contains("<swagger-annotations.version>2.2.25</swagger-annotations.version>"));
+        String modelsPom = Files.readString(root.resolve("groma-models/pom.xml"), StandardCharsets.UTF_8);
+        assertTrue(modelsPom.contains("<artifactId>swagger-annotations-jakarta</artifactId>"));
+        assertFalse(modelsPom.contains("<version>2.2.25</version>"), "模型聚合器应继承统一版本管理");
         // 3. 模型父 POM 已收敛至 com.groma:groma-models (../pom.xml)
         String alphaPom = Files.readString(root.resolve("groma-models/model-alpha/pom.xml"), StandardCharsets.UTF_8);
         assertTrue(alphaPom.contains("<artifactId>groma-models</artifactId>"));
@@ -76,7 +81,7 @@ class StudioWorkspaceExportSourceTest {
         assertFalse(runtimePom.contains("<classifier>exec</classifier>"));
         assertTrue(runtimePom.contains("<artifactId>model-alpha</artifactId>"));
         assertTrue(runtimePom.contains("<artifactId>model-beta</artifactId>"));
-        // 5. 重复物化幂等且清除脏文件
+        // 5. 重复物化幂等且清除导出目录内的旧文件
         Path stale = root.resolve("stale.tmp");
         Files.writeString(stale, "x", StandardCharsets.UTF_8);
         exportService.materializeSourceProject(plan, null);
@@ -103,17 +108,19 @@ class StudioWorkspaceExportSourceTest {
     }
 
     @Test
-    void syncWorkspaceInPlacePreservesExistingTargetCompiledClasses() throws IOException {
+    void syncWorkspaceUsesSingleBaseAndPreservesRuntimeArtifacts() throws IOException {
         exportService.syncWorkspaceAsStandaloneProject();
         assertTrue(Files.isRegularFile(tempWorkspace.resolve("pom.xml")));
         assertTrue(Files.isRegularFile(tempWorkspace.resolve("groma-runtime/pom.xml")));
-        // 模拟 IDEA 已编译生成的 target/classes 产物，再次触发原地同步不得将其删除
-        Path simulatedCompiledClass = tempWorkspace.resolve("groma-base/groma-base-common/target/classes/Dummy.class");
+        assertFalse(Files.exists(tempWorkspace.resolve("groma-base")), "工作区不得复制唯一底座源码");
+        Path simulatedCompiledClass = tempWorkspace.resolve("groma-runtime/target/classes/Dummy.class");
         Files.createDirectories(simulatedCompiledClass.getParent());
         Files.writeString(simulatedCompiledClass, "compiled-bytecode", StandardCharsets.UTF_8);
+        Path userFile = tempWorkspace.resolve("user-notes.txt");
+        Files.writeString(userFile, "keep", StandardCharsets.UTF_8);
         exportService.syncWorkspaceAsStandaloneProject();
         assertTrue(Files.isRegularFile(simulatedCompiledClass), "原地同步必须保留 target/ 编译产物");
-        // workspace 原有模型模块不应被原地同步破坏
+        assertTrue(Files.isRegularFile(userFile), "原地同步不得清理用户文件");
         assertTrue(Files.isRegularFile(tempWorkspace.resolve("groma-models/model-alpha/pom.xml")));
     }
 
@@ -127,6 +134,29 @@ class StudioWorkspaceExportSourceTest {
         assertTrue(safe.length() <= 80, "折叠后目录名超长: " + safe);
         assertTrue(safe.contains("-plus-11-models-"));
         assertEquals(safe, exportService.buildSafeProjectName(manyModels, null));
+    }
+
+    private void createDummyRuntime() throws IOException {
+        Path dir = tempWorkspace.resolve("groma-runtime");
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("pom.xml"), """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <project xmlns="http://maven.apache.org/POM/4.0.0">
+                <modelVersion>4.0.0</modelVersion>
+                <parent>
+                <groupId>com.groma</groupId>
+                <artifactId>groma-workspace</artifactId>
+                <version>1.0.0</version>
+                <relativePath>../pom.xml</relativePath>
+                </parent>
+                <artifactId>groma-runtime</artifactId>
+                <build><plugins><plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration><classifier>exec</classifier></configuration>
+                </plugin></plugins></build>
+                </project>
+                """, StandardCharsets.UTF_8);
     }
 
     private void createDummyModel(String modelDirName) throws IOException {

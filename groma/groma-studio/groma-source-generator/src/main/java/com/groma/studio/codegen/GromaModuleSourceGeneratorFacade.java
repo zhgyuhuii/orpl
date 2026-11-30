@@ -129,7 +129,7 @@ public final class GromaModuleSourceGeneratorFacade {
         bundle.putFile("src/main/resources/META-INF/groma/GROMA_MODEL_INDEX.md", index);
         bundle.putFile("src/main/resources/META-INF/services/com.groma.base.engine.GromaModuleRuntime",
                 manifestEmitter.serviceRegistration());
-        bundle.putFile("groma-symbols.lock.json", lockMapper.writeValueAsString(model.lockTable.snapshot()));
+        bundle.putFile(".groma/groma-symbols.lock.json", lockMapper.writeValueAsString(model.lockTable.snapshot()));
 
         // 6. 扫描全部生成的 .java，构建精确到行列的双向 AstSourceMap（画布实体 id ↔ 源码文件与起止行）
         for (Map.Entry<String, String> entry : bundle.getFiles().entrySet()) {

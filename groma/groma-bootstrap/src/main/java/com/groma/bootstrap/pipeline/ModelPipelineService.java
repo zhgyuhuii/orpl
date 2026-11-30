@@ -32,7 +32,7 @@ import java.util.Map;
  * 宿主内模型构建流水线（阶段 2-C3）：语料文件 → 解析 → 校验 → 五层出码 → 工程落盘 →
  * ECJ 编译热挂载 → javac 一致性对拍。
  * <p>
- * 落盘目标是独立工作区目录（{@code groma.pipeline.workspace-root}，默认 ./groma-workspace），
+ * 落盘目标是仓库顶层 {@code groma-workspace}（{@code groma.pipeline.workspace-root} 可覆盖），
  * 与手写示例模型模块隔离（E1 决策：示例模块保持不动，生成模块落独立工作区）。
  * </p>
  */
@@ -46,48 +46,40 @@ public class ModelPipelineService {
     private final GromaModelRegistry modelRegistry;
     private final Path workspaceRoot;
     private final ObjectMapper mapper = new ObjectMapper();
-    /** 工作区自包含工程同步（1030-4 收割缺陷三收口）；@Autowired(required=false) 兼容单测缺 Bean 场景 */
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    private StudioWorkspaceExportService workspaceExportService;
-    @org.springframework.beans.factory.annotation.Value("${groma.pipeline.standalone-sync:true}")
-    private boolean standaloneSyncEnabled = true;
+    private final StudioWorkspaceExportService workspaceExportService;
 
     @org.springframework.beans.factory.annotation.Autowired
     public ModelPipelineService(VersionPinnedHotSwapManager hotSwap,
                                 WorkspaceSyncService workspaceSync,
                                 JavacParityVerifier javacVerifier,
                                 GromaModelRegistry modelRegistry,
-                                RepoModelsSyncService repoModelsSync,
-                                @org.springframework.beans.factory.annotation.Value(
-                                        "${groma.pipeline.workspace-root:groma-workspace}") String workspaceRoot) {
-        this(hotSwap, workspaceSync, javacVerifier, modelRegistry, workspaceRoot, repoModelsSync);
+                                StudioWorkspaceExportService workspaceExportService) {
+        this(hotSwap, workspaceSync, javacVerifier, modelRegistry,
+                workspaceExportService.getWorkspaceRoot(), workspaceExportService);
     }
 
-    /** 单测便捷构造：仓内合包同步未启用（E2 收割后集成测试默认不落仓） */
+    /** 单测便捷构造：工作区自包含同步关闭 */
     public ModelPipelineService(VersionPinnedHotSwapManager hotSwap,
                                 WorkspaceSyncService workspaceSync,
                                 JavacParityVerifier javacVerifier,
                                 GromaModelRegistry modelRegistry,
                                 String workspaceRoot) {
-        this(hotSwap, workspaceSync, javacVerifier, modelRegistry, workspaceRoot, null);
+        this(hotSwap, workspaceSync, javacVerifier, modelRegistry, Path.of(workspaceRoot), null);
     }
 
     private ModelPipelineService(VersionPinnedHotSwapManager hotSwap,
                                  WorkspaceSyncService workspaceSync,
                                  JavacParityVerifier javacVerifier,
                                  GromaModelRegistry modelRegistry,
-                                 String workspaceRoot,
-                                 RepoModelsSyncService repoModelsSync) {
+                                 Path workspaceRoot,
+                                 StudioWorkspaceExportService workspaceExportService) {
         this.hotSwap = hotSwap;
         this.workspaceSync = workspaceSync;
         this.javacVerifier = javacVerifier;
         this.modelRegistry = modelRegistry;
-        this.workspaceRoot = Path.of(workspaceRoot);
-        this.repoModelsSync = repoModelsSync == null
-                ? new RepoModelsSyncService("") : repoModelsSync;
+        this.workspaceRoot = workspaceRoot.toAbsolutePath().normalize();
+        this.workspaceExportService = workspaceExportService;
     }
-
-    private final RepoModelsSyncService repoModelsSync;
 
     /** 构建结果报告（REST 返回体，全部为可序列化字段） */
     public record BuildReport(
@@ -157,7 +149,7 @@ public class ModelPipelineService {
         }
         // 3.5 工作区自包含同步（1030-4 收割缺陷三收口）：原地补齐 IDEA 可直接打开的独立工程骨架，
         //      每次构建自动触发（groma.pipeline.standalone-sync 可关）；失败记告警不阻断主流程
-        if (standaloneSyncEnabled && workspaceExportService != null) {
+        if (workspaceExportService != null) {
             try {
                 workspaceExportService.syncWorkspaceAsStandaloneProject();
             } catch (Exception syncEx) {
@@ -182,17 +174,6 @@ public class ModelPipelineService {
                 ir.compilePlan().types().size(), ir.compilePlan().processDefs().size(), ir.scenes().size(), "hotswap"));
         // 通知注册中心：刷新 MCP 动态工具清单（ModelToolRegistrar.onModelMountedAsync）
         modelRegistry.onModelMounted(modelCode);
-        // 4.5 仓内合包同步（code4.html E2 收割）：repo-models-root 已配置时镜像进仓库 groma-models
-        //      并重写聚合 pom 模块清单，兑现"下载即 mvn clean package 合包运行"（说明书 1.3 模式一）。
-        //      同步失败不阻断流水线（workspace 热挂载路径不受影响），记入 problems 供部署侧感知。
-        if (repoModelsSync.enabled()) {
-            try {
-                repoModelsSync.syncModule(bundle.getModuleDirName(),
-                        Path.of(workspaceModuleDir));
-            } catch (IOException ex) {
-                problems.add("仓内合包同步失败: " + ex.getMessage());
-            }
-        }
         // 5. javac 一致性对拍（JDK 可用时）
         boolean javacParity = false;
         String javacNote;

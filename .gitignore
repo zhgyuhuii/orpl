@@ -46,5 +46,11 @@ groma/groma-bootstrap/groma-workspace/
 **/data-*.json
 **/scene-*.json
 
-# --- 运行期工作区（真机冒烟的 workspace-root 实际落点，v9 瘦身漏网）---
-groma/groma-workspace/
+# --- 运行期工作区 ---
+# 顶层工作区是可直接打开的 Maven 工程；仅忽略运行产物，源码与模型入库
+groma/groma-workspace/.groma-data/
+groma/groma-workspace/archives/
+groma/groma-workspace/dist/
+groma/groma-workspace/export/
+groma/groma-workspace/exports/
+groma/groma-workspace/.staging-*/

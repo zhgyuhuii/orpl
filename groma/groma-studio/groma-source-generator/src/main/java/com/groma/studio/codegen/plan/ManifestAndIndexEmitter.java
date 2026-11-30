@@ -169,35 +169,7 @@ public final class ManifestAndIndexEmitter {
 
                     <artifactId>%s</artifactId>
                     <name>Groma Compiled Model :: %s (v%s)</name>
-                    <description>由方圆模型「%s」编译产出的独立五层业务模块（模型 id：%s）。只依赖 groma-base 公共底座，不依赖其它模型子模块。</description>
-
-                    <!-- 严格遵循 NP-GEN-005：模型子模块只依赖 groma-base 公共底座 -->
-                    <dependencies>
-                        <dependency>
-                            <groupId>com.groma</groupId>
-                            <artifactId>groma-base-common</artifactId>
-                            <version>${project.version}</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>com.groma</groupId>
-                            <artifactId>groma-base-engine</artifactId>
-                            <version>${project.version}</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>com.groma</groupId>
-                            <artifactId>groma-base-websocket</artifactId>
-                            <version>${project.version}</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                        <dependency>
-                            <groupId>io.swagger.core.v3</groupId>
-                            <artifactId>swagger-annotations-jakarta</artifactId>
-                            <version>2.2.25</version>
-                        </dependency>
-                    </dependencies>
+                    <description>由方圆模型「%s」编译产出的独立五层业务模块（模型 id：%s）。公共依赖由 groma-models 聚合器统一继承。</description>
 
                     <build>
                         <plugins>
@@ -205,6 +177,10 @@ public final class ManifestAndIndexEmitter {
                             <plugin>
                                 <groupId>org.apache.maven.plugins</groupId>
                                 <artifactId>maven-source-plugin</artifactId>
+                            </plugin>
+                            <plugin>
+                                <groupId>org.apache.maven.plugins</groupId>
+                                <artifactId>maven-antrun-plugin</artifactId>
                             </plugin>
                         </plugins>
                     </build>

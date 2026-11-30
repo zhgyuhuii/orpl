@@ -71,6 +71,8 @@ public final class PlanModel {
     /** 受观察集合视图（方案 C：集合成员增删接双视角事件总线） */
     public static final ClassName OBSERVABLE_LIST = ClassName.get("com.groma.base.common.container", "ObservableEntityList");
     public static final ClassName OPERATION = ClassName.get("io.swagger.v3.oas.annotations", "Operation");
+    public static final ClassName API_RESPONSE = ClassName.get("io.swagger.v3.oas.annotations.responses", "ApiResponse");
+    public static final ClassName PARAMETER = ClassName.get("io.swagger.v3.oas.annotations", "Parameter");
     public static final ClassName TAG = ClassName.get("io.swagger.v3.oas.annotations.tags", "Tag");
 
     public static final String KIND_BASE = "BASE";

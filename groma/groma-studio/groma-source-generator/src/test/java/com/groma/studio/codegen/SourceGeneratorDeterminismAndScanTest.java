@@ -37,7 +37,8 @@ class SourceGeneratorDeterminismAndScanTest {
         Map<String, String> files = run1.getFiles();
         Assertions.assertTrue(files.containsKey("pom.xml"));
         Assertions.assertTrue(files.containsKey("GROMA_MODEL_INDEX.md"));
-        Assertions.assertTrue(files.containsKey("groma-symbols.lock.json"));
+        Assertions.assertTrue(files.containsKey(".groma/groma-symbols.lock.json"));
+        Assertions.assertFalse(files.containsKey("groma-symbols.lock.json"));
         Assertions.assertTrue(files.containsKey("src/main/resources/META-INF/groma/mcp/manifest.json"));
 
         // 验证布尔属性遵循阿里巴巴规约去掉了“是否/is”前缀：是否放行 -> releaseAllowed + isReleaseAllowed()
@@ -45,6 +46,41 @@ class SourceGeneratorDeterminismAndScanTest {
         Assertions.assertNotNull(sectionEntityCode);
         Assertions.assertTrue(sectionEntityCode.contains("private boolean releaseAllowed"));
         Assertions.assertTrue(sectionEntityCode.contains("public boolean isReleaseAllowed()"));
+        Assertions.assertTrue(sectionEntityCode.contains("description = \"积水深度；单位：m；默认值：0.0\""));
+
+        String voCode = files.entrySet().stream()
+                .filter(entry -> entry.getKey().contains("/model/vo/") && entry.getKey().endsWith("VO.java"))
+                .map(Map.Entry::getValue).findFirst().orElseThrow();
+        Assertions.assertTrue(voCode.contains("@Schema("), "VO 类型应提供 OpenAPI Schema");
+        Assertions.assertTrue(voCode.contains("title = \"对象实例标识\""));
+        Assertions.assertTrue(voCode.contains("description = \"积水深度；单位：m；默认值：0.0\""));
+        Assertions.assertTrue(voCode.contains("example = \"0.0\""));
+        Assertions.assertTrue(voCode.contains("requiredMode = Schema.RequiredMode.REQUIRED"));
+
+        String enumCode = files.entrySet().stream()
+                .filter(entry -> entry.getKey().contains("/model/enums/") && entry.getKey().endsWith("Enum.java"))
+                .map(Map.Entry::getValue).findFirst().orElseThrow();
+        Assertions.assertTrue(enumCode.contains("@Schema("));
+        Assertions.assertTrue(enumCode.contains("title = \"积水状态\""));
+
+        String dtoCode = files.entrySet().stream()
+                .filter(entry -> entry.getKey().contains("/model/dto/") && entry.getKey().endsWith("StartDTO.java"))
+                .map(Map.Entry::getValue).findFirst().orElseThrow();
+        Assertions.assertTrue(dtoCode.contains("title = \"随机种子\""));
+        Assertions.assertTrue(dtoCode.contains("title = \"初始实体覆盖参数\""));
+        Assertions.assertTrue(dtoCode.contains("example = \"0\""));
+        Assertions.assertTrue(dtoCode.contains("example = \"{}\""));
+
+        String controllerCode = files.entrySet().stream()
+                .filter(entry -> entry.getKey().contains("/controller/") && entry.getKey().endsWith("Controller.java"))
+                .map(Map.Entry::getValue).findFirst().orElseThrow();
+        Assertions.assertTrue(controllerCode.contains(
+                "operationId = \"emergency_deduction_threeStationTwoSectionWaterloggingYuTrainRunning_startSession\""));
+        Assertions.assertTrue(controllerCode.contains("responseCode = \"200\""));
+        Assertions.assertTrue(controllerCode.contains("description = \"调用成功，返回统一 Result 载荷\""));
+        Assertions.assertTrue(controllerCode.contains("description = \"推演会话 ID\""));
+        Assertions.assertTrue(controllerCode.contains(
+                "modelCode=emergency-deduction, sceneCode=threeStationTwoSectionWaterloggingYuTrainRunning"));
 
         // 验证异构 Python 脚本被安全剥离到 resources/scripts/，没有污染 Java 编译单元
         boolean hasExtractedPy = files.keySet().stream().anyMatch(k -> k.startsWith("src/main/resources/scripts/") && k.endsWith(".py"));

@@ -179,7 +179,9 @@ public final class ServiceLayerEmitter {
                 .addJavadoc("场景 REST 控制器：$L（统一挂载 /api/v1/models/$L/scenes/$L；无认证直接可达，"
                         + "后期由微服务网关按交接清单统一管控）\n", scene.zhName(), model.modelCode, scene.sceneCode())
                 .addAnnotation(AnnotationSpec.builder(PlanModel.TAG)
-                        .addMember("name", "$S", "[模型:" + model.modelLabel + "] " + scene.zhName()).build())
+                        .addMember("name", "$S", "[模型:" + model.modelLabel + "] " + scene.zhName())
+                        .addMember("description", "$S", "方圆语言自动生成推演场景接口 [modelCode="
+                                + model.modelCode + ", sceneCode=" + scene.sceneCode() + "]").build())
                 .addAnnotation(REST_CONTROLLER)
                 .addAnnotation(AnnotationSpec.builder(REQUEST_MAPPING)
                         .addMember("value", "$S", "/api/v1/models/" + model.modelCode + "/scenes/" + scene.sceneCode()).build())
@@ -198,10 +200,10 @@ public final class ServiceLayerEmitter {
                 .addStatement("this.moduleRuntime = moduleRuntime").addStatement("this.sessionManager = sessionManager").build());
 
         // POST /sessions
-        cb.addMethod(operation("startSession", "启动场景推演会话（startPaused=true 时创建为暂停态，仅响应逐步推进）")
+        cb.addMethod(operation(scene, "startSession", "启动场景推演会话（startPaused=true 时创建为暂停态，仅响应逐步推进）")
                 .addAnnotation(AnnotationSpec.builder(POST_MAPPING).addMember("value", "$S", "/sessions").build())
-                .addParameter(ParameterSpec.builder(PlanModel.mapOfObjects(), "startParams")
-                        .addAnnotation(AnnotationSpec.builder(REQUEST_BODY).addMember("required", "false").build()).build())
+                .addParameter(requestBodyParameter(PlanModel.mapOfObjects(), "startParams",
+                        "场景启动参数；支持 seed、startPaused 与初始实体覆盖键值"))
                 .returns(PlanModel.resultOf(PlanModel.STRING_TYPE))
                 .addCode("""
                         // 强类型启动参数收口（设计说明书 3.1 三件套）：线格式与既有 REST 契约完全一致
@@ -211,23 +213,27 @@ public final class ServiceLayerEmitter {
                         ClassName.get(model.basePkg + ".model.dto", DtoWsRepositoryLayerEmitter.startDtoSimple(scene)),
                         PlanModel.RESULT, scene.sceneCode()).build());
         // GET /sessions
-        cb.addMethod(operation("listSessions", "列出本场景在途会话摘要")
+        cb.addMethod(operation(scene, "listSessions", "列出本场景在途会话摘要")
                 .addAnnotation(AnnotationSpec.builder(GET_MAPPING).addMember("value", "$S", "/sessions").build())
                 .returns(ParameterizedTypeName.get(PlanModel.RESULT, PlanModel.listOf(summaryCn)))
                 .addStatement("return $T.ok(sessionManager.listSessions(moduleRuntime.modelCode()).stream()"
                                 + ".filter(s -> $S.equals(s.sceneCode())).toList())", PlanModel.RESULT, scene.sceneCode()).build());
         // POST /sessions/{id}/step
-        cb.addMethod(operation("stepSession", "精确推进 N 个仿真步进并停在步末，返回步进边界不可变快照")
+        cb.addMethod(operation(scene, "stepSession", "精确推进 N 个仿真步进并停在步末，返回步进边界不可变快照")
                 .addAnnotation(AnnotationSpec.builder(POST_MAPPING).addMember("value", "$S", "/sessions/{sessionId}/step").build())
-                .addParameter(ParameterSpec.builder(String.class, "sessionId").addAnnotation(PATH_VARIABLE).build())
+                .addParameter(sessionIdParameter())
                 .addParameter(ParameterSpec.builder(TypeName.INT, "steps")
-                        .addAnnotation(AnnotationSpec.builder(REQUEST_PARAM).addMember("defaultValue", "$S", "1").build()).build())
+                        .addAnnotation(AnnotationSpec.builder(REQUEST_PARAM).addMember("defaultValue", "$S", "1").build())
+                        .addAnnotation(AnnotationSpec.builder(PlanModel.PARAMETER)
+                                .addMember("description", "$S", "推进步数")
+                                .addMember("required", "false")
+                                .addMember("example", "$S", "1").build()).build())
                 .returns(PlanModel.resultOf(PlanModel.SNAPSHOT))
                 .addStatement("return $T.ok(sessionManager.stepSession(sessionId, steps))", PlanModel.RESULT).build());
         // GET snapshot
-        cb.addMethod(operation("getSnapshot", "获取步进边界一致性快照（实例、在途过程、近期事件）")
+        cb.addMethod(operation(scene, "getSnapshot", "获取步进边界一致性快照（实例、在途过程、近期事件）")
                 .addAnnotation(AnnotationSpec.builder(GET_MAPPING).addMember("value", "$S", "/sessions/{sessionId}/snapshot").build())
-                .addParameter(ParameterSpec.builder(String.class, "sessionId").addAnnotation(PATH_VARIABLE).build())
+                .addParameter(sessionIdParameter())
                 .returns(PlanModel.resultOf(PlanModel.SNAPSHOT))
                 .addCode("""
                         var snapshot = sessionManager.getSnapshot(sessionId);
@@ -235,25 +241,30 @@ public final class ServiceLayerEmitter {
                         return $T.ok(snapshot);
                         """, PlanModel.RESULT).build());
         // speed / pause / resume / stop
-        cb.addMethod(operation("setSpeed", "设置期望倍速（孪生过程运行期间由底座强制锁 1x）")
+        cb.addMethod(operation(scene, "setSpeed", "设置期望倍速（孪生过程运行期间由底座强制锁 1x）")
                 .addAnnotation(AnnotationSpec.builder(POST_MAPPING).addMember("value", "$S", "/sessions/{sessionId}/speed/{speed}").build())
-                .addParameter(ParameterSpec.builder(String.class, "sessionId").addAnnotation(PATH_VARIABLE).build())
-                .addParameter(ParameterSpec.builder(double.class, "speed").addAnnotation(PATH_VARIABLE).build())
+                .addParameter(sessionIdParameter())
+                .addParameter(ParameterSpec.builder(double.class, "speed")
+                        .addAnnotation(PATH_VARIABLE)
+                        .addAnnotation(AnnotationSpec.builder(PlanModel.PARAMETER)
+                                .addMember("description", "$S", "推演倍速；孪生过程运行期间由底座锁定为 1x")
+                                .addMember("required", "true")
+                                .addMember("example", "$S", "1.0").build()).build())
                 .returns(PlanModel.resultOf(ClassName.get(Void.class)))
                 .addStatement("sessionManager.setSpeed(sessionId, speed)").addStatement("return $T.ok(null)", PlanModel.RESULT).build());
-        cb.addMethod(operation("pause", "暂停推演")
+        cb.addMethod(operation(scene, "pause", "暂停推演")
                 .addAnnotation(AnnotationSpec.builder(POST_MAPPING).addMember("value", "$S", "/sessions/{sessionId}/pause").build())
-                .addParameter(ParameterSpec.builder(String.class, "sessionId").addAnnotation(PATH_VARIABLE).build())
+                .addParameter(sessionIdParameter())
                 .returns(PlanModel.resultOf(ClassName.get(Void.class)))
                 .addStatement("sessionManager.pause(sessionId)").addStatement("return $T.ok(null)", PlanModel.RESULT).build());
-        cb.addMethod(operation("resume", "恢复实时推进")
+        cb.addMethod(operation(scene, "resume", "恢复实时推进")
                 .addAnnotation(AnnotationSpec.builder(POST_MAPPING).addMember("value", "$S", "/sessions/{sessionId}/resume").build())
-                .addParameter(ParameterSpec.builder(String.class, "sessionId").addAnnotation(PATH_VARIABLE).build())
+                .addParameter(sessionIdParameter())
                 .returns(PlanModel.resultOf(ClassName.get(Void.class)))
                 .addStatement("sessionManager.resume(sessionId)").addStatement("return $T.ok(null)", PlanModel.RESULT).build());
-        cb.addMethod(operation("stopSession", "结束并移除推演会话")
+        cb.addMethod(operation(scene, "stopSession", "结束并移除推演会话")
                 .addAnnotation(AnnotationSpec.builder(DELETE_MAPPING).addMember("value", "$S", "/sessions/{sessionId}").build())
-                .addParameter(ParameterSpec.builder(String.class, "sessionId").addAnnotation(PATH_VARIABLE).build())
+                .addParameter(sessionIdParameter())
                 .returns(PlanModel.resultOf(ClassName.get(Void.class)))
                 .addStatement("sessionManager.stopSession(sessionId)")
                 .addStatement("snapshotRepository.remove(sessionId)")
@@ -261,9 +272,33 @@ public final class ServiceLayerEmitter {
         return JavaFile.builder(scene.controllerCn().packageName(), cb.build()).indent("    ").build();
     }
 
-    private static MethodSpec.Builder operation(String name, String summary) {
+    private MethodSpec.Builder operation(SceneInfo scene, String name, String summary) {
+        String operationId = (model.modelCode + "_" + scene.sceneCode() + "_" + name)
+                .replaceAll("[^A-Za-z0-9_]", "_");
         return MethodSpec.methodBuilder(name).addModifiers(Modifier.PUBLIC)
-                .addAnnotation(AnnotationSpec.builder(PlanModel.OPERATION).addMember("summary", "$S", summary).build());
+                .addAnnotation(AnnotationSpec.builder(PlanModel.OPERATION)
+                        .addMember("operationId", "$S", operationId)
+                        .addMember("summary", "$S", summary).build())
+                .addAnnotation(AnnotationSpec.builder(PlanModel.API_RESPONSE)
+                        .addMember("responseCode", "$S", "200")
+                        .addMember("description", "$S", "调用成功，返回统一 Result 载荷").build());
+    }
+
+    private static ParameterSpec sessionIdParameter() {
+        return ParameterSpec.builder(String.class, "sessionId")
+                .addAnnotation(PATH_VARIABLE)
+                .addAnnotation(AnnotationSpec.builder(PlanModel.PARAMETER)
+                        .addMember("description", "$S", "推演会话 ID")
+                        .addMember("required", "true")
+                        .addMember("example", "$S", "session-001").build()).build();
+    }
+
+    private static ParameterSpec requestBodyParameter(TypeName type, String name, String description) {
+        return ParameterSpec.builder(type, name)
+                .addAnnotation(AnnotationSpec.builder(REQUEST_BODY).addMember("required", "false").build())
+                .addAnnotation(AnnotationSpec.builder(PlanModel.PARAMETER)
+                        .addMember("description", "$S", description)
+                        .addMember("required", "false").build()).build();
     }
 
     // ------------------------------------------------------------------ 模块装配

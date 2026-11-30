@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.groma</groupId>
+        <artifactId>groma-workspace</artifactId>
+        <version>1.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>groma-runtime</artifactId>
+    <packaging>jar</packaging>
+    <name>Groma Runtime Host</name>
+    <properties>
+        <groma.runtime.packaged-jar>groma-runtime-exec.jar</groma.runtime.packaged-jar>
+    </properties>
+    <description>Groma 纯运行宿主（零 groma-studio 依赖，收割 1030-4）：会话 REST/WS/MCP 运行面 +
+        插件目录 JAR 挂载（引擎对齐 RuntimeMountSource 体系）。主仓保留 exec classifier 供
+        groma-bootstrap 编译引用；独立导出工程由 ExportService 自动移除该节点后直接产出可执行 JAR。</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.groma</groupId>
+            <artifactId>groma-base-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.groma</groupId>
+            <artifactId>groma-base-connector</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.groma</groupId>
+            <artifactId>groma-base-engine</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.groma</groupId>
+            <artifactId>groma-base-mcp</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.groma</groupId>
+            <artifactId>groma-base-websocket</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>groma-runtime</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.groma.runtime.GromaRuntimeApplication</mainClass>
+                    <!-- 主仓保留 exec classifier 供 groma-bootstrap 编译引用；独立导出工程由 ExportService 自动移除该节点 -->
+                    <classifier>exec</classifier>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>repackage</id>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>stage-model-plugin-jar</id>
+                        <phase>none</phase>
+                    </execution>
+                    <execution>
+                        <id>stage-runtime-host-jar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <mkdir dir="${project.basedir}/../dist"/>
+                                <copy file="${project.build.directory}/${groma.runtime.packaged-jar}"
+                                      tofile="${project.basedir}/../dist/groma-runtime.jar"
+                                      overwrite="true" failonerror="false"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>bundle-models</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <dependencies>
+                <!-- 独立工程导出/原地同步时自动注入所选 model-* 坐标 -->
+            </dependencies>
+        </profile>
+    </profiles>
+</project>
