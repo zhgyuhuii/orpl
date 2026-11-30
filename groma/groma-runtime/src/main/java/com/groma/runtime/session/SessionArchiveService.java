@@ -1,5 +1,6 @@
-package com.groma.bootstrap.pipeline;
+package com.groma.runtime.session;
 
+import com.groma.runtime.registry.GromaModelRegistry;
 import com.groma.base.engine.archive.ArchiveCheckpointCoordinator;
 import com.groma.base.engine.archive.SimulationArchiveBundle;
 import com.groma.base.engine.runtime.GromaSessionManager;

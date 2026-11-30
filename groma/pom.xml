@@ -13,6 +13,7 @@
     <modules>
         <module>groma-base</module>
         <module>groma-models</module>
+        <module>groma-runtime</module>
         <module>groma-bootstrap</module>
         <module>groma-studio</module>
     </modules>

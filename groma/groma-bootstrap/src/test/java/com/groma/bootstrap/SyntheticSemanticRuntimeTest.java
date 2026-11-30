@@ -36,7 +36,7 @@ class SyntheticSemanticRuntimeTest {
 
     /** 搭建完整流水线（解析→校验→出码→ECJ 编译热挂载），返回 [pipeline, registry, sessions, hotSwap, workspace] */
     private record Fixture(com.groma.bootstrap.pipeline.ModelPipelineService pipeline,
-                           com.groma.bootstrap.pipeline.GromaModelRegistry registry,
+                           com.groma.runtime.registry.GromaModelRegistry registry,
                            GromaSessionManager sessions,
                            VersionPinnedHotSwapManager hotSwap,
                            Path workspace,
@@ -53,7 +53,7 @@ class SyntheticSemanticRuntimeTest {
         VersionPinnedHotSwapManager hotSwap = new VersionPinnedHotSwapManager(new EcjInMemoryCompiler(),
                 new AtomicBytecodeCache(Files.createTempDirectory("groma-syn-bc"), "ecj", "test"),
                 SyntheticSemanticRuntimeTest.class.getClassLoader());
-        var registry = new com.groma.bootstrap.pipeline.GromaModelRegistry(sessions, hotSwap,
+        var registry = new com.groma.runtime.registry.GromaModelRegistry(sessions, java.util.List.of(hotSwap),
                 nullRegistrar(), nullScriptIoExecutor());
         var pipeline = new com.groma.bootstrap.pipeline.ModelPipelineService(hotSwap, new WorkspaceSyncService(),
                 new com.groma.studio.compiler.JavacParityVerifier(), registry, workspace.toString());
@@ -68,7 +68,7 @@ class SyntheticSemanticRuntimeTest {
             // ---- 单会话确定性验收（seed 42）：psf / paa / 互斥分支恰一 / 翻译赋值落盘 / 熔断兜底 ----
             String modelCode = fx.report().modelCode();
             com.groma.base.mcp.port.GromaMcpEnginePort port =
-                    new com.groma.bootstrap.pipeline.GromaMcpEnginePortImpl(fx.sessions(), fx.registry(), null);
+                    new com.groma.runtime.mcp.GromaMcpEnginePortImpl(fx.sessions(), fx.registry(), null);
             var summary = port.startSession(modelCode, null, Map.of(), 42L, false);
             String sid = summary.sessionId();
             java.util.List<WorldSnapshot.SimEventRecord> all = new java.util.ArrayList<>();
@@ -141,7 +141,7 @@ class SyntheticSemanticRuntimeTest {
         try (Fixture fx = fixture("rm-c2")) {
             String modelCode = fx.report().modelCode();
             com.groma.base.mcp.port.GromaMcpEnginePort port =
-                    new com.groma.bootstrap.pipeline.GromaMcpEnginePortImpl(fx.sessions(), fx.registry(), null);
+                    new com.groma.runtime.mcp.GromaMcpEnginePortImpl(fx.sessions(), fx.registry(), null);
             // 默认启动即真画布自环：零时间配额熔断 → 任务 FAILED；嵌套自递归的 SOE 由会话级兜底（§10.3 存量边界）
             String terminal;
             String sid;
@@ -180,7 +180,7 @@ class SyntheticSemanticRuntimeTest {
             VersionPinnedHotSwapManager hotSwap = new VersionPinnedHotSwapManager(new EcjInMemoryCompiler(),
                     new AtomicBytecodeCache(Files.createTempDirectory("groma-syn-mv-bc"), "ecj", "test"),
                     SyntheticSemanticRuntimeTest.class.getClassLoader());
-            var registry = new com.groma.bootstrap.pipeline.GromaModelRegistry(sessions, hotSwap,
+            var registry = new com.groma.runtime.registry.GromaModelRegistry(sessions, java.util.List.of(hotSwap),
                     nullRegistrar(), nullScriptIoExecutor());
             var pipeline = new com.groma.bootstrap.pipeline.ModelPipelineService(hotSwap, new WorkspaceSyncService(),
                     new com.groma.studio.compiler.JavacParityVerifier(), registry, workspace.toString());

@@ -28,6 +28,11 @@
         </dependency>
         <dependency>
             <groupId>com.groma</groupId>
+            <artifactId>groma-runtime</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.groma</groupId>
             <artifactId>groma-base-connector</artifactId>
             <version>${project.version}</version>
         </dependency>

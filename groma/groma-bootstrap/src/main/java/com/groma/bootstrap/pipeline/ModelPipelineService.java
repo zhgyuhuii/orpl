@@ -1,5 +1,6 @@
 package com.groma.bootstrap.pipeline;
 
+import com.groma.runtime.registry.GromaModelRegistry;
 import com.groma.base.engine.GromaModuleRuntime;
 import com.groma.studio.codegen.GeneratedModuleBundle;
 import com.groma.studio.codegen.GromaModuleSourceGeneratorFacade;
@@ -45,6 +46,11 @@ public class ModelPipelineService {
     private final GromaModelRegistry modelRegistry;
     private final Path workspaceRoot;
     private final ObjectMapper mapper = new ObjectMapper();
+    /** 工作区自包含工程同步（1030-4 收割缺陷三收口）；@Autowired(required=false) 兼容单测缺 Bean 场景 */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private StudioWorkspaceExportService workspaceExportService;
+    @org.springframework.beans.factory.annotation.Value("${groma.pipeline.standalone-sync:true}")
+    private boolean standaloneSyncEnabled = true;
 
     @org.springframework.beans.factory.annotation.Autowired
     public ModelPipelineService(VersionPinnedHotSwapManager hotSwap,
@@ -148,6 +154,16 @@ public class ModelPipelineService {
             }
         } catch (IOException ex) {
             throw new UncheckedIOException("工程落盘失败: " + ex.getMessage(), ex);
+        }
+        // 3.5 工作区自包含同步（1030-4 收割缺陷三收口）：原地补齐 IDEA 可直接打开的独立工程骨架，
+        //      每次构建自动触发（groma.pipeline.standalone-sync 可关）；失败记告警不阻断主流程
+        if (standaloneSyncEnabled && workspaceExportService != null) {
+            try {
+                workspaceExportService.syncWorkspaceAsStandaloneProject();
+            } catch (Exception syncEx) {
+                LOG.warn("[Pipeline] 工作区自包含工程同步告警（不阻断主流程）: {}", syncEx.getMessage(), syncEx);
+                warnings.add("STANDALONE_WORKSPACE_SYNC_WARN: " + syncEx.getMessage());
+            }
         }
         // 4. ECJ 编译并热挂载（同摘要 O(1) 跳过）
         VersionPinnedHotSwapManager.HotSwapReport hotSwapReport;

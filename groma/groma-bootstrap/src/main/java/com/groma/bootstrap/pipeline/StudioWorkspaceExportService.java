@@ -2,209 +2,412 @@ package com.groma.bootstrap.pipeline;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.PosixFilePermission;
+import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
 /**
- * 一键源码工程 ZIP 打包导出（落实建议 9：兑现说明书"勾选单个或多个模型模块下载完整可独立
- * {@code mvn clean package} 的源码工程 .zip"承诺）。
+ * 源码工程导出与工作区自包含同步服务（收割 1030-4 定稿）。
  * <p>
- * 打包内容：根 pom（模块已按 base/studio/models/bootstrap 四组裁剪）+ {@code groma-base/} +
- * {@code groma-studio/} + 所选<b>生成模型</b>（workspace 内含 SPI 运行时入口的模块，静态合包）+
- * {@code groma-bootstrap/}（pom 自动注入所选模型依赖，SPI 随包，启动即挂载）。
- * 产出工程解压后直接 {@code mvn clean package} 即得内置所选模型的宿主 JAR。
- * 手写示例模块（无运行时入口，E1 决策保持不动）不参与合包。
- * 排除：{@code target/}、{@code node_modules/}、{@code .git/}、运行期工作区 {@code groma-workspace/}。
+ * 三种形态（{@link ExportFlavor}）：
+ * <ul>
+ *   <li><b>SOURCE</b>（默认）：纯源码独立工程——裁剪版根 pom（modules=groma-base,groma-models,groma-runtime）
+ *       + groma-base 整体源码 + groma-models（聚合 pom 归一化 parent relativePath）+ groma-runtime 源码
+ *       （剥离 exec classifier + 注入 bundle-models 所选模型）+ README + 运维脚本。与建模编译引擎
+ *       （groma-studio / groma-bootstrap）完全物理隔离，IDEA 一次打开即可编辑调试运行；</li>
+ *   <li><b>RUNTIME</b>：纯运行态精简交付（要求宿主以可执行 fat jar 运行，E4 收割契约不变）；</li>
+ *   <li><b>FULL</b>：全量源码工程（base + studio + 所选模型 + bootstrap 注入版 pom，E1 决策契约不变）。</li>
+ * </ul>
+ * ZIP 下载与磁盘物化（{@code materializeSourceProject}）共用同一套 {@link ProjectEntry} 条目清单；
+ * 目录替换采用 staging 兄弟目录 + 原子迁移 + .backup 回滚。{@code syncWorkspaceAsStandaloneProject}
+ * 原地把 workspaceRoot 补齐为 IDEA 可直接打开的自包含 Maven 工程（增量同步保留 target/ 与文件时间戳）。
  * </p>
  */
 @Service
 public class StudioWorkspaceExportService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(StudioWorkspaceExportService.class);
+    private static final Logger log = LoggerFactory.getLogger(StudioWorkspaceExportService.class);
 
-    private static final Set<String> EXCLUDED_DIR_NAMES = Set.of("target", "node_modules", ".git", ".idea", "groma-workspace");
+    private static final Set<String> EXCLUDED_DIRS = Set.of(
+            "target", ".git", ".idea", ".vscode", "node_modules", "groma-workspace", "export", "exports", "dist");
+    private static final Set<String> EXCLUDED_SUFFIXES = Set.of(".iml", ".DS_Store", ".log");
+
+    public enum ExportFlavor {
+        SOURCE,
+        RUNTIME,
+        FULL;
+
+        public static ExportFlavor parse(String raw) {
+            if (raw == null || raw.isBlank()) {
+                return SOURCE;
+            }
+            return switch (raw.trim().toLowerCase(Locale.ROOT)) {
+                case "source", "src", "standalone" -> SOURCE;
+                case "runtime" -> RUNTIME;
+                case "full" -> FULL;
+                default -> throw new IllegalArgumentException("不支持的导出 flavor=" + raw + "，可选值: source | runtime | full");
+            };
+        }
+    }
+
+    /** 模型构件坐标（从模型 pom 解析；bundle-models 注入用） */
+    public record ModelCoordinate(String groupId, String artifactId, String version, String dirName) {
+    }
+
+    /**
+     * 导出计划。保留旧契约访问名：{@code modelModules()} / {@code modelDirs()} / {@code runtimeFlavor()}。
+     */
+    public record ExportPlan(
+            ExportFlavor flavor,
+            List<String> modelModules,
+            List<Path> modelDirs,
+            List<ModelCoordinate> modelCoordinates,
+            String rootVersion
+    ) {
+        /** 旧契约兼容：RUNTIME 形态判定 */
+        public boolean runtimeFlavor() {
+            return flavor == ExportFlavor.RUNTIME;
+        }
+    }
+
+    /** 磁盘物化 / 原地同步结果 */
+    public record ExportFolderResult(String path, List<String> models) {
+    }
+
+    /** 工程条目（ZIP 与目录两个 sink 共用；相对路径统一 '/' 分隔） */
+    public sealed interface ProjectEntry permits FileEntry, TextEntry {
+        String relativePath();
+
+        boolean executable();
+    }
+
+    public record FileEntry(String relativePath, Path sourceFile, boolean executable) implements ProjectEntry {
+    }
+
+    public record TextEntry(String relativePath, String content, boolean executable) implements ProjectEntry {
+    }
 
     private final Path repoRoot;
     private final Path workspaceRoot;
 
+    @Autowired
     public StudioWorkspaceExportService(
-            @Value("${groma.pipeline.workspace-root:groma-workspace}") String workspaceRoot) {
-        this.workspaceRoot = Path.of(workspaceRoot).toAbsolutePath().normalize();
-        this.repoRoot = locateRepoRoot(this.workspaceRoot);
+            @Value("${groma.repo.root:}") String configuredRepoRoot,
+            @Value("${groma.pipeline.workspace-root:groma-workspace}") String configuredWorkspaceDir) {
+        this.repoRoot = resolveRepoRoot(configuredRepoRoot);
+        this.workspaceRoot = resolveWorkspaceRoot(configuredWorkspaceDir, this.repoRoot);
     }
 
-    /** 导出清单校验结果（runtimeFlavor=true 为纯运行态精简交付） */
-    public record ExportPlan(List<String> modelModules, List<Path> modelDirs, boolean runtimeFlavor) {}
+    /** 测试与显式装配用 */
+    public StudioWorkspaceExportService(Path repoRoot, Path workspaceRoot) {
+        this.repoRoot = Objects.requireNonNull(repoRoot, "repoRoot").toAbsolutePath().normalize();
+        this.workspaceRoot = Objects.requireNonNull(workspaceRoot, "workspaceRoot").toAbsolutePath().normalize();
+    }
+
+    public Path getRepoRoot() {
+        return repoRoot;
+    }
+
+    public Path getWorkspaceRoot() {
+        return workspaceRoot;
+    }
+
+    // ===================== 计划构建 =====================
 
     /**
-     * 校验所选模型（workspace 生成模块必须已构建落盘），返回可导出清单。
-     * 模型名可传 {@code model-a} 或 {@code a}，统一归一为 {@code model-a}。
+     * 构建导出计划：校验所选模型已落盘（workspace 内含 pom 与 src 的模块目录）。
+     * 模型名可传 {@code model-a} 或 {@code a}，"all" 选全部。
      */
-    public ExportPlan plan(List<String> models) {
-        return plan(models, false);
+    public ExportPlan createPlan(List<String> requestedModels, ExportFlavor flavor) throws IOException {
+        Path modelsRoot = workspaceRoot.resolve("groma-models");
+        List<String> available = discoverModelDirs(modelsRoot);
+        if (available.isEmpty()) {
+            throw new IllegalStateException("EXPORT_MODEL_NOT_FOUND: 工作区中尚无已生成的模型: " + modelsRoot
+                    + "（请先经 /api/v1/studio/models/build|upload 构建）");
+        }
+        List<String> selected = selectModels(requestedModels, available);
+        if (flavor == ExportFlavor.RUNTIME && hostExecutableJar() == null) {
+            throw new IllegalStateException(
+                    "EXPORT_RUNTIME_JAR_MISSING: flavor=runtime 要求当前服务以可执行 fat-jar 启动；"
+                            + "请改用 flavor=source 导出纯源码工程");
+        }
+        String rawRootPom = Files.readString(repoRoot.resolve("pom.xml"), StandardCharsets.UTF_8);
+        String rootVersion = extractRootVersion(rawRootPom);
+        List<ModelCoordinate> coords = new ArrayList<>();
+        for (String dir : selected) {
+            coords.add(parseModelCoordinate(modelsRoot.resolve(dir).resolve("pom.xml"), dir, rootVersion));
+        }
+        List<Path> dirs = selected.stream().map(modelsRoot::resolve).toList();
+        return new ExportPlan(flavor, List.copyOf(selected), List.copyOf(dirs), List.copyOf(coords), rootVersion);
     }
 
-    /** 同上，runtimeFlavor=true 时校验运行态交付前提（宿主可执行 JAR 存在） */
-    public ExportPlan plan(List<String> models, boolean runtimeFlavor) {
-        if (models == null || models.isEmpty()) {
-            throw new IllegalArgumentException("EXPORT_BAD_REQUEST: 至少选择一个模型模块");
-        }
-        List<String> modules = new ArrayList<>();
-        List<Path> dirs = new ArrayList<>();
-        Path workspaceModels = workspaceRoot.resolve("groma-models");
-        for (String raw : models) {
-            String name = normalizeModule(raw);
-            Path dir = workspaceModels.resolve(name);
-            if (!Files.isDirectory(dir.resolve("src")) || !Files.isRegularFile(dir.resolve("pom.xml"))) {
-                throw new IllegalArgumentException("EXPORT_MODEL_NOT_FOUND: 模型 " + name
-                        + " 尚未构建落盘（workspace 内未找到可合包模块），请先经 /api/v1/studio/models/build 构建");
+    /** 旧契约兼容：布尔运行态形态 */
+    public ExportPlan plan(List<String> models) throws IOException {
+        return createPlan(models, ExportFlavor.SOURCE);
+    }
+
+    public ExportPlan plan(List<String> models, boolean runtimeFlavor) throws IOException {
+        return createPlan(models, runtimeFlavor ? ExportFlavor.RUNTIME : ExportFlavor.SOURCE);
+    }
+
+    // ===================== ZIP 导出 =====================
+
+    /** 写出 ZIP 流（与磁盘物化共用同一套 ProjectEntry 清单；SOURCE 形态带工程名根目录，RUNTIME/FULL 保持仓内根级条目旧契约） */
+    public void exportZip(ExportPlan plan, String customFolderName, OutputStream out) throws IOException {
+        boolean prefixed = plan.flavor() == ExportFlavor.SOURCE;
+        String rootPrefix = prefixed ? buildSafeProjectName(plan.modelModules(), customFolderName) : null;
+        List<ProjectEntry> entries = buildEntries(plan);
+        try (ZipOutputStream zos = new ZipOutputStream(out, StandardCharsets.UTF_8)) {
+            for (ProjectEntry entry : entries) {
+                String name = rootPrefix == null ? entry.relativePath() : rootPrefix + "/" + entry.relativePath();
+                ZipEntry ze = new ZipEntry(name);
+                zos.putNextEntry(ze);
+                if (entry instanceof FileEntry fe) {
+                    Files.copy(fe.sourceFile(), zos);
+                } else if (entry instanceof TextEntry te) {
+                    zos.write(te.content().getBytes(StandardCharsets.UTF_8));
+                }
+                zos.closeEntry();
             }
-            modules.add(name);
-            dirs.add(dir);
         }
-        if (runtimeFlavor && hostExecutableJar() == null) {
-            throw new IllegalArgumentException(
-                    "EXPORT_RUNTIME_JAR_MISSING: 运行态交付需宿主以可执行 JAR 启动（未定位到运行中的 fat jar；"
-                            + "IDE/exploded classes 运行时请用 flavor=full 源码工程导出）");
-        }
-        return new ExportPlan(List.copyOf(modules), List.copyOf(dirs), runtimeFlavor);
+        log.info("[WorkspaceExport] ZIP 导出完成: flavor={}, models={}", plan.flavor(), plan.modelModules());
     }
 
-    /** 流式写出导出 ZIP（不落中间文件） */
+    /** 旧契约兼容（无自定义工程名） */
     public void exportZip(ExportPlan plan, OutputStream out) throws IOException {
-        try (ZipOutputStream zip = new ZipOutputStream(out, StandardCharsets.UTF_8)) {
-            if (plan.runtimeFlavor()) {
-                exportRuntimeZip(zip, plan);
-            } else {
-                exportFullZip(zip, plan);
-            }
-        }
-        LOG.info("[Export] 源码工程 ZIP 导出完成：模型 {} flavor={}", plan.modelModules(),
-                plan.runtimeFlavor() ? "runtime" : "full");
+        exportZip(plan, null, out);
     }
 
-    /** 完整源码工程导出（全量：base + studio + 所选模型 + bootstrap 注入版 pom） */
-    private void exportFullZip(ZipOutputStream zip, ExportPlan plan) throws IOException {
-        putFile(zip, repoRoot.resolve("pom.xml"), "pom.xml");
-        putTree(zip, repoRoot.resolve("groma-base"), "groma-base");
-        putTree(zip, repoRoot.resolve("groma-studio"), "groma-studio");
-        putModelsAggregator(zip, plan.modelModules());
-        for (int i = 0; i < plan.modelDirs().size(); i++) {
-            putTree(zip, plan.modelDirs().get(i), "groma-models/" + plan.modelModules().get(i));
+    // ===================== 磁盘物化与原地同步 =====================
+
+    /**
+     * 物化 SOURCE 纯源码工程至本地磁盘目录（默认落盘 groma-workspace/export/&lt;安全工程名&gt;/）：
+     * staging 兄弟目录 → 原子替换（.backup 回滚）。
+     */
+    public ExportFolderResult materializeSourceProject(ExportPlan plan, Path explicitTargetDir) throws IOException {
+        if (plan.flavor() != ExportFlavor.SOURCE) {
+            throw new IllegalArgumentException("materializeSourceProject 仅支持 ExportFlavor.SOURCE");
         }
-        putBootstrap(zip, plan.modelModules());
+        String safeName = buildSafeProjectName(plan.modelModules(), null);
+        Path targetDir = (explicitTargetDir != null)
+                ? explicitTargetDir.toAbsolutePath().normalize()
+                : workspaceRoot.resolve("export").resolve(safeName).toAbsolutePath().normalize();
+        List<ProjectEntry> entries = buildSourceEntries(plan);
+        Path parentDir = targetDir.getParent();
+        Files.createDirectories(parentDir);
+        Path stagingDir = parentDir.resolve(".staging-" + safeName + "-" + UUID.randomUUID().toString().substring(0, 8));
+        try {
+            writeEntriesToDirectory(entries, stagingDir);
+            atomicReplaceWithBackupRollback(stagingDir, targetDir);
+        } finally {
+            if (Files.exists(stagingDir)) {
+                deleteRecursively(stagingDir);
+            }
+        }
+        log.info("[WorkspaceExport] 独立源码工程已物化至: {}, models={}", targetDir, plan.modelModules());
+        return new ExportFolderResult(targetDir.toString(), plan.modelModules());
     }
 
     /**
-     * 纯运行态精简导出（code4.html E4 收割，说明书 1.3 模式二"单模型精简独立交付"）：
-     * <ul>
-     *   <li>{@code dist/groma-bootstrap.jar}：正在运行的宿主可执行 JAR 原样随包（建模编译器源码零泄露）；</li>
-     *   <li>{@code groma-base/} + {@code groma-models/<所选>} + 裁剪版根 pom（modules=groma-base,groma-models）：
-     *       解压后 {@code mvn clean package} 仅重建底座与模型源码（二次开发零 groma-studio 泄露）；</li>
-     *   <li>{@code README-RUNTIME.txt}：运行与模型二次开发热挂载指引。</li>
-     * </ul>
+     * 原地将 workspaceRoot 补齐同步为可被 IDEA 直接打开的自包含 Maven 工程：
+     * 增量同步源码并保留各模块下的 target/ 目录与未变更文件时间戳，避免打断 IDEA 索引或触发 Windows 文件锁异常。
      */
-    private void exportRuntimeZip(ZipOutputStream zip, ExportPlan plan) throws IOException {
-        java.nio.file.Path jar = hostExecutableJar();
-        putFile(zip, jar, "dist/groma-bootstrap.jar");
-        putText(zip, "pom.xml", trimmedRootPom());
-        putTree(zip, repoRoot.resolve("groma-base"), "groma-base");
-        putModelsAggregator(zip, plan.modelModules());
-        for (int i = 0; i < plan.modelDirs().size(); i++) {
-            putTree(zip, plan.modelDirs().get(i), "groma-models/" + plan.modelModules().get(i));
+    public synchronized ExportFolderResult syncWorkspaceAsStandaloneProject() throws IOException {
+        Path modelsRoot = workspaceRoot.resolve("groma-models");
+        Files.createDirectories(modelsRoot);
+        List<String> modelDirs = discoverModelDirs(modelsRoot);
+        String rawRootPom = Files.readString(repoRoot.resolve("pom.xml"), StandardCharsets.UTF_8);
+        String rootVersion = extractRootVersion(rawRootPom);
+        List<ModelCoordinate> coords = new ArrayList<>();
+        for (String dir : modelDirs) {
+            Path modelPom = modelsRoot.resolve(dir).resolve("pom.xml");
+            String normalized = normalizeModelPom(Files.readString(modelPom, StandardCharsets.UTF_8), rootVersion);
+            writeTextIfChanged(modelPom, normalized, false);
+            coords.add(parseModelCoordinate(modelPom, dir, rootVersion));
         }
-        putText(zip, "README-RUNTIME.txt", runtimeReadme(plan.modelModules()));
+        // 1. 根级工程文件与运维脚本
+        writeTextIfChanged(workspaceRoot.resolve("pom.xml"), buildStandaloneRootPom(rawRootPom), false);
+        writeTextIfChanged(workspaceRoot.resolve(".gitignore"), sourceGitignore(), false);
+        writeTextIfChanged(workspaceRoot.resolve("README-PROJECT.md"), sourceReadme(modelDirs), false);
+        writeTextIfChanged(workspaceRoot.resolve("scripts/package-plugins.sh"), packagePluginsSh(), true);
+        writeTextIfChanged(workspaceRoot.resolve("scripts/run-runtime.sh"), runRuntimeSh(), true);
+        // 2. groma-models 聚合 POM（parent relativePath 归一）
+        writeTextIfChanged(modelsRoot.resolve("pom.xml"), buildModelsAggregatorPom(rootVersion, modelDirs), false);
+        // 3. 干净增量同步 groma-base 与 groma-runtime 源码（跳过 target/，保留已编译产物）
+        syncModuleTreePreservingTarget(repoRoot.resolve("groma-base"), workspaceRoot.resolve("groma-base"));
+        Path runtimeSrc = repoRoot.resolve("groma-runtime");
+        Path runtimeDst = workspaceRoot.resolve("groma-runtime");
+        if (Files.isDirectory(runtimeSrc) && Files.isRegularFile(runtimeSrc.resolve("pom.xml"))) {
+            syncModuleTreePreservingTarget(runtimeSrc, runtimeDst);
+            String rawRuntimePom = Files.readString(runtimeSrc.resolve("pom.xml"), StandardCharsets.UTF_8);
+            writeTextIfChanged(runtimeDst.resolve("pom.xml"),
+                    prepareStandaloneRuntimePom(rawRuntimePom, coords), false);
+        } else {
+            log.warn("[WorkspaceExport] 主仓未找到 groma-runtime 模块，原地同步跳过运行宿主: {}", runtimeSrc);
+        }
+        return new ExportFolderResult(workspaceRoot.toString(), modelDirs);
     }
 
-    /** 裁剪版根 pom：模块仅 groma-base + groma-models（运行态二次开发重建用） */
-    private String trimmedRootPom() throws IOException {
-        String root = Files.readString(repoRoot.resolve("pom.xml"), StandardCharsets.UTF_8);
-        return root.replaceAll("(?s)<modules>.*?</modules>",
-                """
-                        <modules>
-                            <module>groma-base</module>
-                            <module>groma-models</module>
-                        </modules>""");
+    // ===================== 条目清单组装 =====================
+
+    public List<ProjectEntry> buildEntries(ExportPlan plan) throws IOException {
+        return switch (plan.flavor()) {
+            case SOURCE -> buildSourceEntries(plan);
+            case RUNTIME -> buildRuntimeEntries(plan);
+            case FULL -> buildFullEntries(plan);
+        };
     }
 
-    private String runtimeReadme(List<String> modules) {
-        String names = String.join("、", modules);
-        return """
-                Groma 单模型精简独立交付包（flavor=runtime）
-                ================================================
-
-                内容：
-                  dist/groma-bootstrap.jar   宿主可执行 JAR（内置 REST/WS 推演接口、MCP 服务与模型热挂载）
-                  groma-base/                公共底座源码（模型编译依赖）
-                  groma-models/              所选模型源码（%s）
-                  pom.xml                    根 POM（modules 仅 groma-base 与 groma-models）
-
-                快速运行：
-                  java -jar dist/groma-bootstrap.jar
-                  （若模型未内置，先经 POST /api/v1/studio/models/upload 上传语料构建热挂载）
-
-                模型二次开发：
-                  1. mvn clean package          （只重建底座与模型源码，无建模编译器泄露）
-                  2. 修改 groma-models/<模型>/src 下源码或直接上传新语料；
-                  3. 经宿主 /api/v1/studio/models/build|upload 重新构建热挂载（多版本短哈希并存）。
-                """.formatted(names);
+    private List<ProjectEntry> buildSourceEntries(ExportPlan plan) throws IOException {
+        Map<String, ProjectEntry> manifest = new LinkedHashMap<>();
+        String rawRootPom = Files.readString(repoRoot.resolve("pom.xml"), StandardCharsets.UTF_8);
+        putText(manifest, "pom.xml", buildStandaloneRootPom(rawRootPom), false);
+        putText(manifest, ".gitignore", sourceGitignore(), false);
+        putText(manifest, "README-PROJECT.md", sourceReadme(plan.modelModules()), false);
+        putText(manifest, "scripts/package-plugins.sh", packagePluginsSh(), true);
+        putText(manifest, "scripts/run-runtime.sh", runRuntimeSh(), true);
+        // 1. groma-base 整体源码（5 子模块完整可编辑）
+        putTree(manifest, repoRoot.resolve("groma-base"), "groma-base");
+        // 2. groma-models 聚合 POM + 所选模型源码（归一化 parent relativePath）
+        putModelsAggregatorAndSelectedModels(manifest, plan.rootVersion(), plan.modelModules());
+        // 3. groma-runtime 纯运行宿主源码（移除 exec classifier，注入 bundle-models 所选模型坐标）
+        Path runtimeDir = repoRoot.resolve("groma-runtime");
+        if (!Files.isDirectory(runtimeDir) || !Files.isRegularFile(runtimeDir.resolve("pom.xml"))) {
+            throw new IllegalStateException("未找到 groma-runtime 模块目录: " + runtimeDir);
+        }
+        putTree(manifest, runtimeDir, "groma-runtime");
+        String rawRuntimePom = Files.readString(runtimeDir.resolve("pom.xml"), StandardCharsets.UTF_8);
+        putText(manifest, "groma-runtime/pom.xml",
+                prepareStandaloneRuntimePom(rawRuntimePom, plan.modelCoordinates()), false);
+        return new ArrayList<>(manifest.values());
     }
 
-    /** 定位正在运行的宿主可执行 JAR（fat jar 直启时存在；IDE exploded 运行为 null） */
-    private Path hostExecutableJar() {
-        try {
-            org.springframework.boot.system.ApplicationHome home =
-                    new org.springframework.boot.system.ApplicationHome(StudioWorkspaceExportService.class);
-            java.io.File source = home.getSource();
-            if (source != null && source.isFile() && source.getName().endsWith(".jar")) {
-                return source.toPath().toAbsolutePath().normalize();
+    /** RUNTIME 形态（E4 收割契约不变）：fat jar + 裁剪根 pom + base + 模型 */
+    private List<ProjectEntry> buildRuntimeEntries(ExportPlan plan) throws IOException {
+        Map<String, ProjectEntry> manifest = new LinkedHashMap<>();
+        String rawRootPom = Files.readString(repoRoot.resolve("pom.xml"), StandardCharsets.UTF_8);
+        putText(manifest, "pom.xml", trimmedRootPom(rawRootPom, List.of("groma-base", "groma-models")), false);
+        putText(manifest, ".gitignore", sourceGitignore(), false);
+        putText(manifest, "README-PROJECT.md", sourceReadme(plan.modelModules()), false);
+        putTree(manifest, repoRoot.resolve("groma-base"), "groma-base");
+        putModelsAggregatorAndSelectedModels(manifest, plan.rootVersion(), plan.modelModules());
+        Path hostJar = Objects.requireNonNull(hostExecutableJar(), "hostExecutableJar");
+        putFile(manifest, "dist/" + hostJar.getFileName().toString(), hostJar, false);
+        return new ArrayList<>(manifest.values());
+    }
+
+    /** FULL 形态（E1 决策契约不变）：根 pom + base + studio + 聚合器 + 所选模型 + bootstrap 注入版 pom */
+    private List<ProjectEntry> buildFullEntries(ExportPlan plan) throws IOException {
+        Map<String, ProjectEntry> manifest = new LinkedHashMap<>();
+        putText(manifest, "pom.xml", Files.readString(repoRoot.resolve("pom.xml"), StandardCharsets.UTF_8), false);
+        putTree(manifest, repoRoot.resolve("groma-base"), "groma-base");
+        putTree(manifest, repoRoot.resolve("groma-studio"), "groma-studio");
+        putModelsAggregatorAndSelectedModels(manifest, plan.rootVersion(), plan.modelModules());
+        // bootstrap：pom 写注入版（追加所选模型依赖），src 整棵打包
+        Path bootstrap = repoRoot.resolve("groma-bootstrap");
+        String originalPom = Files.readString(bootstrap.resolve("pom.xml"), StandardCharsets.UTF_8);
+        putText(manifest, "groma-bootstrap/pom.xml",
+                bootstrapPomWithModels(originalPom, plan.modelModules()), false);
+        putTree(manifest, bootstrap.resolve("src"), "groma-bootstrap/src");
+        return new ArrayList<>(manifest.values());
+    }
+
+    private void putModelsAggregatorAndSelectedModels(
+            Map<String, ProjectEntry> manifest, String rootVersion, List<String> selectedModels) throws IOException {
+        putText(manifest, "groma-models/pom.xml", buildModelsAggregatorPom(rootVersion, selectedModels), false);
+        Path modelsRoot = workspaceRoot.resolve("groma-models");
+        for (String modelDir : selectedModels) {
+            Path srcDir = modelsRoot.resolve(modelDir);
+            String prefix = "groma-models/" + modelDir;
+            putTree(manifest, srcDir, prefix);
+            String rawModelPom = Files.readString(srcDir.resolve("pom.xml"), StandardCharsets.UTF_8);
+            putText(manifest, prefix + "/pom.xml", normalizeModelPom(rawModelPom, rootVersion), false);
+        }
+    }
+
+    // ===================== 安全 XML 解析与 POM 转换 =====================
+
+    /** 独立工程根 pom：modules 严格限定三模块 + dependencyManagement 剔除引擎构件 */
+    public String buildStandaloneRootPom(String rawRootPom) {
+        return trimmedRootPom(rawRootPom, List.of("groma-base", "groma-models", "groma-runtime"));
+    }
+
+    private String trimmedRootPom(String rawRootPom, List<String> modules) {
+        Document doc = parseXmlSecurely(rawRootPom);
+        Element project = doc.getDocumentElement();
+        Element modulesEl = findDirectChild(project, "modules");
+        if (modulesEl == null) {
+            modulesEl = doc.createElement("modules");
+            project.appendChild(modulesEl);
+        } else {
+            clearChildren(modulesEl);
+        }
+        for (String m : modules) {
+            appendTextChild(doc, modulesEl, "module", m);
+        }
+        Element depMgmt = findDirectChild(project, "dependencyManagement");
+        if (depMgmt != null) {
+            Element deps = findDirectChild(depMgmt, "dependencies");
+            if (deps != null) {
+                removeDependenciesByArtifactId(deps, Set.of("groma-studio", "groma-bootstrap"));
             }
-        } catch (RuntimeException ignored) {
-            // 非 jar 运行（IDE/exploded）：运行态交付不可用
         }
-        return null;
+        return serializeXml(doc);
     }
 
-    // ---------------- 内部 ----------------
-
-    /** 从工作区向上定位仓库根（含 groma-base 与 groma-bootstrap 与根 pom 的目录） */
-    private static Path locateRepoRoot(Path workspace) {
-        for (Path candidate = workspace.getParent(); candidate != null; candidate = candidate.getParent()) {
-            if (Files.isDirectory(candidate.resolve("groma-base"))
-                    && Files.isDirectory(candidate.resolve("groma-bootstrap"))
-                    && Files.isRegularFile(candidate.resolve("pom.xml"))) {
-                return candidate;
-            }
-        }
-        // 兜底：工作区默认落在 <repo>/groma/groma-bootstrap 下，取上两级
-        Path parent = workspace.getParent();
-        return parent == null || parent.getParent() == null ? workspace : parent.getParent();
-    }
-
-    private String normalizeModule(String raw) {
-        String name = raw == null ? "" : raw.trim();
-        return name.startsWith("model-") ? name : "model-" + name;
-    }
-
-    /** 生成 groma-models 聚合 pom：默认 profile 的 modules 裁剪为所选模型 */
-    private void putModelsAggregator(ZipOutputStream zip, List<String> modules) throws IOException {
+    /** groma-models 聚合 pom：parent 相对指回根 pom + 动态 modules（缺陷四收口） */
+    public String buildModelsAggregatorPom(String rootVersion, List<String> models) {
         StringBuilder modulesXml = new StringBuilder();
-        for (String module : modules) {
-            modulesXml.append("                <module>").append(module).append("</module>\n");
+        for (String m : models) {
+            modulesXml.append("        <module>").append(m).append("</module>\n");
         }
-        String pom = """
+        return """
                 <?xml version="1.0" encoding="UTF-8"?>
                 <project xmlns="http://maven.apache.org/POM/4.0.0"
                          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -213,37 +416,119 @@ public class StudioWorkspaceExportService {
                     <parent>
                         <groupId>com.groma</groupId>
                         <artifactId>groma</artifactId>
-                        <version>1.0.0</version>
+                        <version>%s</version>
+                        <relativePath>../pom.xml</relativePath>
                     </parent>
                     <artifactId>groma-models</artifactId>
                     <packaging>pom</packaging>
-                    <name>Groma Compiled Business Models (exported bundle)</name>
-
-                    <profiles>
-                        <profile>
-                            <id>multi-models-default</id>
-                            <activation>
-                                <activeByDefault>true</activeByDefault>
-                            </activation>
-                            <modules>
-                %s                </modules>
-                        </profile>
-                    </profiles>
+                    <name>Groma Compiled Business Models (standalone)</name>
+                    <modules>
+                    %s    </modules>
                 </project>
-                """.formatted(modulesXml);
-        putText(zip, "groma-models/pom.xml", pom);
+                """.formatted(rootVersion, modulesXml.toString());
     }
 
-    /** bootstrap：pom 写注入版（追加所选模型依赖），src 整棵打包 */
-    private void putBootstrap(ZipOutputStream zip, List<String> modules) throws IOException {
-        Path bootstrap = repoRoot.resolve("groma-bootstrap");
-        Path originalPom = bootstrap.resolve("pom.xml");
-        String injected = bootstrapPomWithModels(Files.readString(originalPom, StandardCharsets.UTF_8), modules);
-        putText(zip, "groma-bootstrap/pom.xml", injected);
-        putTree(zip, bootstrap.resolve("src"), "groma-bootstrap/src");
+    /**
+     * 归一化模型 pom（缺陷四收口）：parent 统一收敛至 com.groma:groma-models +
+     * {@code <relativePath>../pom.xml</relativePath>}，剔除引擎构件依赖。
+     */
+    public String normalizeModelPom(String rawModelPom, String rootVersion) {
+        Document doc = parseXmlSecurely(rawModelPom);
+        Element project = doc.getDocumentElement();
+        Element parent = findDirectChild(project, "parent");
+        if (parent == null) {
+            parent = doc.createElement("parent");
+            project.insertBefore(parent, project.getFirstChild());
+        } else {
+            clearChildren(parent);
+        }
+        appendTextChild(doc, parent, "groupId", "com.groma");
+        appendTextChild(doc, parent, "artifactId", "groma-models");
+        appendTextChild(doc, parent, "version", rootVersion);
+        appendTextChild(doc, parent, "relativePath", "../pom.xml");
+        Element deps = findDirectChild(project, "dependencies");
+        if (deps != null) {
+            removeDependenciesByArtifactId(deps, Set.of("groma-studio", "groma-bootstrap"));
+        }
+        return serializeXml(doc);
     }
 
-    /** bootstrap pom 注入所选模型的静态合包依赖（插在 </dependencies> 之前） */
+    /**
+     * 生成独立工程内的 groma-runtime/pom.xml：
+     * 1. 移除主仓用于兼容 groma-bootstrap 编译的 {@code <classifier>exec</classifier>}，
+     *    使 mvn clean package 直接产出可执行 target/groma-runtime.jar；
+     * 2. 在 bundle-models Profile（默认激活）中注入所选模型坐标。
+     */
+    public String prepareStandaloneRuntimePom(String rawRuntimePom, List<ModelCoordinate> coordinates) {
+        Document doc = parseXmlSecurely(rawRuntimePom);
+        Element project = doc.getDocumentElement();
+        Element depsRoot = findDirectChild(project, "dependencies");
+        if (depsRoot != null) {
+            removeDependenciesByArtifactId(depsRoot, Set.of("groma-studio", "groma-bootstrap"));
+        }
+        // 移除 spring-boot-maven-plugin 下的 <classifier>exec</classifier>
+        Element build = findDirectChild(project, "build");
+        if (build != null) {
+            Element plugins = findDirectChild(build, "plugins");
+            if (plugins != null) {
+                NodeList pluginList = plugins.getChildNodes();
+                for (int i = 0; i < pluginList.getLength(); i++) {
+                    if (pluginList.item(i) instanceof Element plugin && "plugin".equals(plugin.getTagName())) {
+                        String aid = childText(plugin, "artifactId");
+                        if ("spring-boot-maven-plugin".equals(aid)) {
+                            Element cfg = findDirectChild(plugin, "configuration");
+                            if (cfg != null) {
+                                Element classifier = findDirectChild(cfg, "classifier");
+                                if (classifier != null) {
+                                    cfg.removeChild(classifier);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // 注入所选模型至 bundle-models Profile
+        Element profiles = findDirectChild(project, "profiles");
+        if (profiles == null) {
+            profiles = doc.createElement("profiles");
+            project.appendChild(profiles);
+        }
+        Element bundleProfile = null;
+        NodeList pList = profiles.getChildNodes();
+        for (int i = 0; i < pList.getLength(); i++) {
+            if (pList.item(i) instanceof Element prof && "profile".equals(prof.getTagName())) {
+                if ("bundle-models".equals(childText(prof, "id"))) {
+                    bundleProfile = prof;
+                    break;
+                }
+            }
+        }
+        if (bundleProfile == null) {
+            bundleProfile = doc.createElement("profile");
+            appendTextChild(doc, bundleProfile, "id", "bundle-models");
+            Element activation = doc.createElement("activation");
+            appendTextChild(doc, activation, "activeByDefault", "true");
+            bundleProfile.appendChild(activation);
+            profiles.appendChild(bundleProfile);
+        }
+        Element profileDeps = findDirectChild(bundleProfile, "dependencies");
+        if (profileDeps == null) {
+            profileDeps = doc.createElement("dependencies");
+            bundleProfile.appendChild(profileDeps);
+        }
+        clearChildren(profileDeps);
+        for (ModelCoordinate coord : coordinates) {
+            Element dep = doc.createElement("dependency");
+            appendTextChild(doc, dep, "groupId", coord.groupId());
+            appendTextChild(doc, dep, "artifactId", coord.artifactId());
+            appendTextChild(doc, dep, "version", coord.version());
+            profileDeps.appendChild(dep);
+        }
+        return serializeXml(doc);
+    }
+
+    /** bootstrap pom 注入所选模型的静态合包依赖（FULL 形态保留 E1 契约；插在 </dependencies> 之前） */
     static String bootstrapPomWithModels(String originalPom, List<String> modules) {
         StringBuilder deps = new StringBuilder();
         deps.append("        <!-- 选中模型静态合包（export-zip 自动注入；SPI 入口随包，启动即挂载） -->\n");
@@ -261,50 +546,546 @@ public class StudioWorkspaceExportService {
         return originalPom.substring(0, insertAt) + deps + originalPom.substring(insertAt);
     }
 
-    private boolean excluded(Path dir) {
-        String name = dir.getFileName() == null ? "" : dir.getFileName().toString();
-        return EXCLUDED_DIR_NAMES.contains(name);
+    // ===================== 安全工程名（缺陷五收口） =====================
+
+    /**
+     * 多模型导出工程名安全折叠：&gt;2 个模型或拼接超 64 字符时折叠为
+     * {@code 首模型前28字符-plus-N-models-<sha8>}；目录名上限 80 字符。
+     */
+    public String buildSafeProjectName(List<String> selectedModels, String customName) {
+        if (customName != null && !customName.isBlank()) {
+            return sanitizeFolderName(customName);
+        }
+        if (selectedModels == null || selectedModels.isEmpty()) {
+            return "groma-standalone-workspace";
+        }
+        if (selectedModels.size() <= 2) {
+            String joined = sanitizeFolderName(String.join("-", selectedModels));
+            if (joined.length() <= 64) {
+                return joined;
+            }
+        }
+        String first = sanitizeFolderName(selectedModels.get(0));
+        if (first.length() > 28) {
+            first = first.substring(0, 28).replaceAll("-+$", "");
+        }
+        int extraCount = Math.max(0, selectedModels.size() - 1);
+        String sha8 = shortSha256(String.join(",", selectedModels));
+        String folded = first + "-plus-" + extraCount + "-models-" + sha8;
+        return sanitizeFolderName(folded);
     }
 
-    private void putTree(ZipOutputStream zip, Path root, String prefix) throws IOException {
-        if (!Files.isDirectory(root)) {
+    public String sanitizeFolderName(String raw) {
+        String cleaned = raw.trim()
+                .replaceAll("[^a-zA-Z0-9._-]", "-")
+                .replaceAll("-{2,}", "-")
+                .replaceAll("^-+|-+$", "");
+        if (cleaned.isEmpty()) {
+            cleaned = "groma-project";
+        }
+        if (cleaned.length() > 80) {
+            cleaned = cleaned.substring(0, 71).replaceAll("-+$", "") + "-" + shortSha256(raw);
+        }
+        return cleaned;
+    }
+
+    public String shortSha256(String text) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest).substring(0, 8);
+        } catch (Exception ex) {
+            return String.format("%08x", text.hashCode());
+        }
+    }
+
+    // ===================== 文本模板（README / .gitignore / 运维脚本） =====================
+
+    private String sourceGitignore() {
+        return """
+                target/
+                dist/
+                .idea/
+                .vscode/
+                *.iml
+                .DS_Store
+                *.log
+                """;
+    }
+
+    private String sourceReadme(List<String> models) {
+        String modelItems = models.isEmpty()
+                ? "- （暂无模型，生成后自动写入 `groma-models/`）"
+                : models.stream().map(m -> "- `" + m + "`").collect(Collectors.joining("\n"));
+        return """
+                # Groma 模型独立运行工程
+
+                本工程包含 **底座核心库 (`groma-base`) + 纯运行宿主 (`groma-runtime`) + 业务模型 (`groma-models`)**，
+                与建模编译引擎 (`groma-studio`) 完全物理隔离。使用 IntelliJ IDEA 直接打开本目录即可编辑、调试、运行。
+
+                ## 当前模型清单
+                %s
+
+                ## 一、使用 IDEA 一次性打开与编辑调试
+                1. 使用 IntelliJ IDEA 直接打开本目录根部的 `pom.xml` 导入 Maven 工程。
+                2. 默认激活 `bundle-models` Profile，`groma-base`、`groma-models` 与 `groma-runtime` 在同一 Reactor 下联动解析。
+                3. 直接运行或 Debug `com.groma.runtime.GromaRuntimeApplication`（默认端口 `18080`）。
+
+                ## 二、运维方式 A：单包合编独立服务（底座 + 多模型打包为单一可执行 JAR）
+                ```bash
+                mvn clean package -DskipTests
+                java -jar groma-runtime/target/groma-runtime.jar
+                ```
+
+                ## 三、运维方式 B：插件分离部署（纯净底座 + 每个模型独立薄 JAR）
+                ```bash
+                ./scripts/package-plugins.sh
+                # 产物：
+                #   dist/groma-runtime.jar       （不含模型代码的纯净底座宿主）
+                #   dist/plugins/model-*.jar     （每个模型独立的薄 JAR，支持一个底座运行多个模型）
+                ./scripts/run-runtime.sh
+                ```
+
+                ## 四、核心运行与管理接口
+                - 健康状态：`GET /api/v1/runtime/health`
+                - 已挂载模型列表：`GET /api/v1/runtime/models`
+                - 扫描 `dist/plugins` 增量挂载/热替换：`POST /api/v1/runtime/plugins/scan`
+                - 指定加载单个插件 JAR：`POST /api/v1/runtime/plugins/load?jar=model-xxx-1.0.0.jar`
+                - 安全排空卸载模型：`DELETE /api/v1/runtime/plugins/{modelCode}`
+                - 推演会话栈入口：`/api/v1/studio/sessions`
+                """.formatted(modelItems);
+    }
+
+    private String packagePluginsSh() {
+        return """
+                #!/usr/bin/env bash
+                set -euo pipefail
+                ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+                cd "${ROOT_DIR}"
+                # 关闭 bundle-models Profile，使底座包保持零模型纯净，同时编译所有模型薄 JAR
+                mvn clean package -P!bundle-models -DskipTests
+                mkdir -p "${ROOT_DIR}/dist/plugins"
+                rm -f "${ROOT_DIR}/dist/plugins/"*.jar
+                cp "${ROOT_DIR}/groma-runtime/target/groma-runtime.jar" "${ROOT_DIR}/dist/groma-runtime.jar"
+                for jar in "${ROOT_DIR}"/groma-models/*/target/*.jar; do
+                [ -e "$jar" ] || continue
+                fname="$(basename "$jar")"
+                case "$fname" in
+                *-sources.jar|*-javadoc.jar|original-*.jar) continue ;;
+                esac
+                cp "$jar" "${ROOT_DIR}/dist/plugins/${fname}"
+                done
+                echo "[OK] 纯净宿主: dist/groma-runtime.jar"
+                echo "[OK] 模型插件目录: dist/plugins/"
+                ls -lh "${ROOT_DIR}/dist/plugins/"
+                """;
+    }
+
+    private String runRuntimeSh() {
+        return """
+                #!/usr/bin/env bash
+                set -euo pipefail
+                ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+                PLUGINS_DIR="${GROMA_PLUGINS_DIR:-${ROOT_DIR}/dist/plugins}"
+                mkdir -p "${PLUGINS_DIR}"
+                if [ -f "${ROOT_DIR}/dist/groma-runtime.jar" ]; then
+                HOST_JAR="${ROOT_DIR}/dist/groma-runtime.jar"
+                elif [ -f "${ROOT_DIR}/groma-runtime/target/groma-runtime.jar" ]; then
+                HOST_JAR="${ROOT_DIR}/groma-runtime/target/groma-runtime.jar"
+                else
+                echo "未检测到可执行宿主 JAR，请先执行 mvn clean package 或 ./scripts/package-plugins.sh" >&2
+                exit 1
+                fi
+                exec java -jar "${HOST_JAR}" --groma.runtime.plugins-dir="${PLUGINS_DIR}" "$@"
+                """;
+    }
+
+    // ===================== 模型发现 =====================
+
+    public List<String> discoverModelDirs(Path modelsRoot) throws IOException {
+        if (!Files.isDirectory(modelsRoot)) {
+            return List.of();
+        }
+        try (Stream<Path> s = Files.list(modelsRoot)) {
+            return s.filter(Files::isDirectory)
+                    .filter(d -> Files.isRegularFile(d.resolve("pom.xml")))
+                    .map(d -> d.getFileName().toString())
+                    .sorted()
+                    .toList();
+        }
+    }
+
+    private List<String> selectModels(List<String> requested, List<String> available) {
+        if (requested == null || requested.isEmpty()
+                || (requested.size() == 1 && "all".equalsIgnoreCase(requested.get(0).trim()))) {
+            return available;
+        }
+        Set<String> selected = new LinkedHashSet<>();
+        for (String raw : requested) {
+            if (raw == null || raw.isBlank()) {
+                continue;
+            }
+            for (String item : raw.split(",")) {
+                String token = item.trim();
+                if (token.isEmpty()) {
+                    continue;
+                }
+                if (available.contains(token)) {
+                    selected.add(token);
+                } else if (available.contains("model-" + token)) {
+                    selected.add("model-" + token);
+                } else {
+                    throw new IllegalArgumentException("EXPORT_MODEL_NOT_FOUND: 未找到指定模型: " + token
+                            + "，可用模型: " + available);
+                }
+            }
+        }
+        if (selected.isEmpty()) {
+            throw new IllegalArgumentException("EXPORT_BAD_REQUEST: 未指定有效模型");
+        }
+        return new ArrayList<>(selected);
+    }
+
+    /** 定位正在运行的宿主可执行 JAR（fat jar 直启时存在；IDE/exploded 运行为 null） */
+    public Path hostExecutableJar() {
+        try {
+            org.springframework.boot.system.ApplicationHome home =
+                    new org.springframework.boot.system.ApplicationHome(StudioWorkspaceExportService.class);
+            java.io.File source = home.getSource();
+            if (source != null && source.isFile() && source.getName().endsWith(".jar")) {
+                return source.toPath().toAbsolutePath().normalize();
+            }
+        } catch (RuntimeException ignored) {
+            // 非 jar 运行（IDE/exploded）：运行态交付不可用
+        }
+        return null;
+    }
+
+    private ModelCoordinate parseModelCoordinate(Path modelPom, String dirName, String fallbackVersion)
+            throws IOException {
+        Document doc = parseXmlSecurely(Files.readString(modelPom, StandardCharsets.UTF_8));
+        Element project = doc.getDocumentElement();
+        Element parent = findDirectChild(project, "parent");
+        String groupId = childText(project, "groupId");
+        if (groupId == null && parent != null) {
+            groupId = childText(parent, "groupId");
+        }
+        String artifactId = childText(project, "artifactId");
+        String version = childText(project, "version");
+        if (version == null && parent != null) {
+            version = childText(parent, "version");
+        }
+        return new ModelCoordinate(
+                groupId != null ? groupId : "com.groma",
+                artifactId != null ? artifactId : dirName,
+                version != null ? version : fallbackVersion,
+                dirName);
+    }
+
+    private String extractRootVersion(String rootPomXml) {
+        Document doc = parseXmlSecurely(rootPomXml);
+        String ver = childText(doc.getDocumentElement(), "version");
+        return (ver != null && !ver.isBlank()) ? ver : "1.0.0";
+    }
+
+    // ===================== 安全 XML 底层工具 =====================
+
+    private Document parseXmlSecurely(String xml) {
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+            factory.setExpandEntityReferences(false);
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            return builder.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception ex) {
+            throw new IllegalStateException("安全解析 POM XML 失败", ex);
+        }
+    }
+
+    private String serializeXml(Document doc) {
+        try {
+            stripBlankTextNodes(doc.getDocumentElement());
+            TransformerFactory tf = TransformerFactory.newInstance();
+            tf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            Transformer t = tf.newTransformer();
+            t.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
+            t.setOutputProperty(OutputKeys.INDENT, "yes");
+            t.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
+            StringWriter sw = new StringWriter();
+            t.transform(new DOMSource(doc), new StreamResult(sw));
+            return sw.toString();
+        } catch (Exception ex) {
+            throw new IllegalStateException("序列化 POM XML 失败", ex);
+        }
+    }
+
+    private void stripBlankTextNodes(Node node) {
+        NodeList nl = node.getChildNodes();
+        for (int i = nl.getLength() - 1; i >= 0; i--) {
+            Node c = nl.item(i);
+            if (c.getNodeType() == Node.TEXT_NODE && c.getTextContent().trim().isEmpty()) {
+                node.removeChild(c);
+            } else if (c.getNodeType() == Node.ELEMENT_NODE) {
+                stripBlankTextNodes(c);
+            }
+        }
+    }
+
+    private Element findDirectChild(Element parent, String tagName) {
+        NodeList nl = parent.getChildNodes();
+        for (int i = 0; i < nl.getLength(); i++) {
+            if (nl.item(i) instanceof Element el && tagName.equals(el.getTagName())) {
+                return el;
+            }
+        }
+        return null;
+    }
+
+    private String childText(Element parent, String tagName) {
+        Element el = findDirectChild(parent, tagName);
+        return el != null ? el.getTextContent().trim() : null;
+    }
+
+    private void appendTextChild(Document doc, Element parent, String tag, String text) {
+        Element el = doc.createElement(tag);
+        el.setTextContent(text);
+        parent.appendChild(el);
+    }
+
+    private void clearChildren(Element el) {
+        while (el.hasChildNodes()) {
+            el.removeChild(el.getFirstChild());
+        }
+    }
+
+    private void removeDependenciesByArtifactId(Element depsEl, Set<String> forbidden) {
+        NodeList nl = depsEl.getChildNodes();
+        for (int i = nl.getLength() - 1; i >= 0; i--) {
+            if (nl.item(i) instanceof Element dep && "dependency".equals(dep.getTagName())) {
+                String aid = childText(dep, "artifactId");
+                if (aid != null && forbidden.contains(aid)) {
+                    depsEl.removeChild(dep);
+                }
+            }
+        }
+    }
+
+    // ===================== 条目写出、原子替换与保留 target 增量同步 =====================
+
+    private boolean isExcludedFile(Path file) {
+        String name = file.getFileName().toString();
+        return EXCLUDED_SUFFIXES.stream().anyMatch(name::endsWith);
+    }
+
+    private String normalizePath(String raw) {
+        String p = raw.replace('\\', '/');
+        while (p.startsWith("/")) {
+            p = p.substring(1);
+        }
+        return p;
+    }
+
+    private void markExecutableIfPosix(Path file) {
+        try {
+            if (file.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+                Files.setPosixFilePermissions(file, EnumSet.of(
+                        PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE, PosixFilePermission.OWNER_EXECUTE,
+                        PosixFilePermission.GROUP_READ, PosixFilePermission.GROUP_EXECUTE,
+                        PosixFilePermission.OTHERS_READ, PosixFilePermission.OTHERS_EXECUTE));
+            }
+        } catch (IOException ignored) {
+        }
+    }
+
+    private void putTree(Map<String, ProjectEntry> manifest, Path sourceDir, String prefix) throws IOException {
+        if (!Files.isDirectory(sourceDir)) {
+            throw new IllegalArgumentException("目录不存在: " + sourceDir);
+        }
+        Files.walkFileTree(sourceDir, new SimpleFileVisitor<>() {
+            @Override
+            public java.nio.file.FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                if (!dir.equals(sourceDir) && EXCLUDED_DIRS.contains(dir.getFileName().toString())) {
+                    return java.nio.file.FileVisitResult.SKIP_SUBTREE;
+                }
+                return java.nio.file.FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public java.nio.file.FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+                if (isExcludedFile(file)) {
+                    return java.nio.file.FileVisitResult.CONTINUE;
+                }
+                String rel = normalizePath(sourceDir.relativize(file).toString());
+                String full = (prefix == null || prefix.isEmpty()) ? rel : prefix + "/" + rel;
+                putFile(manifest, full, file, full.endsWith(".sh"));
+                return java.nio.file.FileVisitResult.CONTINUE;
+            }
+        });
+    }
+
+    private void putFile(Map<String, ProjectEntry> manifest, String relPath, Path file, boolean executable) {
+        String key = normalizePath(relPath);
+        manifest.put(key, new FileEntry(key, file, executable));
+    }
+
+    private void putText(Map<String, ProjectEntry> manifest, String relPath, String content, boolean executable) {
+        String key = normalizePath(relPath);
+        manifest.put(key, new TextEntry(key, content, executable));
+    }
+
+    private void writeEntriesToDirectory(List<ProjectEntry> entries, Path rootDir) throws IOException {
+        Files.createDirectories(rootDir);
+        for (ProjectEntry entry : entries) {
+            Path dest = rootDir.resolve(entry.relativePath()).normalize();
+            if (!dest.startsWith(rootDir)) {
+                throw new SecurityException("非法导出路径: " + entry.relativePath());
+            }
+            Files.createDirectories(dest.getParent());
+            if (entry instanceof FileEntry fe) {
+                Files.copy(fe.sourceFile(), dest, StandardCopyOption.REPLACE_EXISTING);
+            } else if (entry instanceof TextEntry te) {
+                Files.writeString(dest, te.content(), StandardCharsets.UTF_8);
+            }
+            if (entry.executable()) {
+                markExecutableIfPosix(dest);
+            }
+        }
+    }
+
+    private void atomicReplaceWithBackupRollback(Path stagingDir, Path targetDir) throws IOException {
+        Path backupDir = null;
+        if (Files.exists(targetDir)) {
+            backupDir = targetDir.resolveSibling(
+                    ".backup-" + targetDir.getFileName() + "-" + UUID.randomUUID().toString().substring(0, 8));
+            moveWithFallback(targetDir, backupDir);
+        }
+        try {
+            moveWithFallback(stagingDir, targetDir);
+            if (backupDir != null && Files.exists(backupDir)) {
+                deleteRecursively(backupDir);
+            }
+        } catch (IOException ex) {
+            if (backupDir != null && Files.exists(backupDir) && !Files.exists(targetDir)) {
+                try {
+                    moveWithFallback(backupDir, targetDir);
+                } catch (IOException rollbackEx) {
+                    ex.addSuppressed(rollbackEx);
+                }
+            }
+            throw ex;
+        }
+    }
+
+    private void moveWithFallback(Path src, Path dst) throws IOException {
+        try {
+            Files.move(src, dst, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (AtomicMoveNotSupportedException ignored) {
+            Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    /**
+     * 增量同步源码树但跳过任何层级下的 target/.idea/.vscode 目录，且仅在字节内容不一致时覆写；
+     * 并清理目标侧已被上游删除的陈旧源码文件（严格保护 target/ 与 IDE 配置目录不碰）。
+     */
+    private void syncModuleTreePreservingTarget(Path sourceDir, Path targetDir) throws IOException {
+        Map<String, ProjectEntry> sourceEntries = new LinkedHashMap<>();
+        putTree(sourceEntries, sourceDir, "");
+        Files.createDirectories(targetDir);
+        for (ProjectEntry entry : sourceEntries.values()) {
+            Path dest = targetDir.resolve(entry.relativePath()).normalize();
+            Files.createDirectories(dest.getParent());
+            if (entry instanceof FileEntry fe) {
+                copyFileIfChanged(fe.sourceFile(), dest, fe.executable());
+            } else if (entry instanceof TextEntry te) {
+                writeTextIfChanged(dest, te.content(), te.executable());
+            }
+        }
+        Set<String> validRelPaths = sourceEntries.keySet();
+        Set<String> protectedDirs = Set.of("target", ".idea", ".vscode", ".git");
+        Files.walkFileTree(targetDir, new SimpleFileVisitor<>() {
+            @Override
+            public java.nio.file.FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                if (!dir.equals(targetDir) && protectedDirs.contains(dir.getFileName().toString())) {
+                    return java.nio.file.FileVisitResult.SKIP_SUBTREE;
+                }
+                return java.nio.file.FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public java.nio.file.FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                String rel = normalizePath(targetDir.relativize(file).toString());
+                if (!validRelPaths.contains(rel)) {
+                    Files.deleteIfExists(file);
+                }
+                return java.nio.file.FileVisitResult.CONTINUE;
+            }
+        });
+    }
+
+    private void writeTextIfChanged(Path target, String content, boolean executable) throws IOException {
+        byte[] desired = content.getBytes(StandardCharsets.UTF_8);
+        if (Files.isRegularFile(target) && Arrays.equals(Files.readAllBytes(target), desired)) {
             return;
         }
-        try (Stream<Path> stream = Files.walk(root)) {
-            for (Path file : stream.sorted().toList()) {
-                if (file.equals(root)) {
-                    continue;
-                }
-                if (Files.isDirectory(file)) {
-                    continue; // 目录条目由文件路径隐式创建
-                }
-                if (isInsideExcludedDir(root, file)) {
-                    continue;
-                }
-                putFile(zip, file, prefix + "/" + root.relativize(file));
+        Files.createDirectories(target.getParent());
+        Files.write(target, desired);
+        if (executable) {
+            markExecutableIfPosix(target);
+        }
+    }
+
+    private void copyFileIfChanged(Path source, Path target, boolean executable) throws IOException {
+        if (Files.isRegularFile(target) && Arrays.equals(Files.readAllBytes(source), Files.readAllBytes(target))) {
+            return;
+        }
+        Files.createDirectories(target.getParent());
+        Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+        if (executable) {
+            markExecutableIfPosix(target);
+        }
+    }
+
+    private static void deleteRecursively(Path dir) throws IOException {
+        if (!Files.exists(dir)) {
+            return;
+        }
+        try (Stream<Path> walk = Files.walk(dir)) {
+            for (Path p : walk.sorted(Comparator.reverseOrder()).toList()) {
+                Files.deleteIfExists(p);
             }
         }
     }
 
-    /** 祖先链上任一目录命中排除名单则整棵跳过 */
-    private boolean isInsideExcludedDir(Path root, Path file) {
-        for (Path part : root.relativize(file)) {
-            if (excluded(part)) {
-                return true;
+    /** 从工作区向上定位仓库根（含根 pom 与 groma-base 的目录；groma.repo.root 显式配置优先） */
+    private static Path resolveRepoRoot(String configured) {
+        if (configured != null && !configured.isBlank()) {
+            return Paths.get(configured).toAbsolutePath().normalize();
+        }
+        Path cur = Paths.get("").toAbsolutePath().normalize();
+        for (Path p = cur; p != null; p = p.getParent()) {
+            if (Files.isRegularFile(p.resolve("pom.xml")) && Files.isDirectory(p.resolve("groma-base"))) {
+                return p;
             }
         }
-        return false;
+        return cur;
     }
 
-    private void putFile(ZipOutputStream zip, Path file, String entryName) throws IOException {
-        zip.putNextEntry(new ZipEntry(entryName));
-        Files.copy(file, zip);
-        zip.closeEntry();
-    }
-
-    private void putText(ZipOutputStream zip, String entryName, String text) throws IOException {
-        zip.putNextEntry(new ZipEntry(entryName));
-        zip.write(text.getBytes(StandardCharsets.UTF_8));
-        zip.closeEntry();
+    private static Path resolveWorkspaceRoot(String configured, Path repoRoot) {
+        Path raw = Paths.get(configured);
+        if (raw.isAbsolute()) {
+            return raw.normalize();
+        }
+        Path cwd = Paths.get("").toAbsolutePath().resolve(raw).normalize();
+        if (Files.isDirectory(cwd.resolve("groma-models"))) {
+            return cwd;
+        }
+        Path nested = repoRoot.resolve("groma-bootstrap").resolve(raw).normalize();
+        if (Files.isDirectory(nested.resolve("groma-models"))) {
+            return nested;
+        }
+        return cwd;
     }
 }

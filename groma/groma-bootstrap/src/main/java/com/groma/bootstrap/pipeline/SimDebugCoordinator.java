@@ -5,6 +5,7 @@ import com.groma.base.engine.GromaTraceListener;
 import com.groma.base.engine.GromaWorldContext;
 import com.groma.base.engine.WorldSnapshot;
 import com.groma.base.engine.runtime.GromaSessionManager;
+import com.groma.runtime.mcp.GromaMcpEnginePortImpl;
 import com.groma.studio.debug.DapProtocolModels;
 import com.groma.studio.debug.DapWebSocketRouter;
 import com.groma.studio.debug.VirtualThreadDebugSession;

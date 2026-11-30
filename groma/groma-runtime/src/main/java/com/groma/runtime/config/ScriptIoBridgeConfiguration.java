@@ -1,4 +1,4 @@
-package com.groma.bootstrap.pipeline;
+package com.groma.runtime.config;
 
 import com.groma.base.connector.ExternalProgramConnector;
 import com.groma.base.engine.GromaWorldContext;

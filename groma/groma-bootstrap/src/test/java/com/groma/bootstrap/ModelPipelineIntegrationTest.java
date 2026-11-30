@@ -1,6 +1,6 @@
 package com.groma.bootstrap;
 
-import com.groma.bootstrap.pipeline.GromaModelRegistry;
+import com.groma.runtime.registry.GromaModelRegistry;
 import com.groma.bootstrap.pipeline.ModelPipelineService;
 import com.groma.studio.compiler.AtomicBytecodeCache;
 import com.groma.studio.compiler.EcjInMemoryCompiler;
@@ -53,7 +53,7 @@ class ModelPipelineIntegrationTest {
             VersionPinnedHotSwapManager hotSwap = new VersionPinnedHotSwapManager(
                     new EcjInMemoryCompiler(), cache, ModelPipelineIntegrationTest.class.getClassLoader());
             GromaModelRegistry registry = new GromaModelRegistry(
-                    new com.groma.base.engine.runtime.GromaSessionManager(null, 8), hotSwap, nullRegistrar(),
+                    new com.groma.base.engine.runtime.GromaSessionManager(null, 8), java.util.List.of(hotSwap), nullRegistrar(),
                     nullScriptIoExecutor());
             ModelPipelineService service = new ModelPipelineService(
                     hotSwap, new WorkspaceSyncService(), new JavacParityVerifier(), registry, workspace.toString());

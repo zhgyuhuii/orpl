@@ -6,7 +6,7 @@ import com.groma.base.engine.WorldSnapshot;
 import com.groma.base.engine.archive.SimulationArchiveBundle;
 import com.groma.base.engine.runtime.GromaSessionManager;
 import com.groma.bootstrap.pipeline.ModelPipelineService;
-import com.groma.bootstrap.pipeline.SessionArchiveService;
+import com.groma.runtime.session.SessionArchiveService;
 import com.groma.studio.compiler.AtomicBytecodeCache;
 import com.groma.studio.compiler.EcjInMemoryCompiler;
 import com.groma.studio.compiler.JavacParityVerifier;
@@ -54,11 +54,11 @@ class PortSessionFlowIntegrationTest {
             VersionPinnedHotSwapManager hotSwap = new VersionPinnedHotSwapManager(new EcjInMemoryCompiler(),
                     new AtomicBytecodeCache(Files.createTempDirectory("groma-bc"), "ecj", "test"),
                     PortSessionFlowIntegrationTest.class.getClassLoader());
-            var registry = new com.groma.bootstrap.pipeline.GromaModelRegistry(sessions, hotSwap, nullRegistrar(),
+            var registry = new com.groma.runtime.registry.GromaModelRegistry(sessions, java.util.List.of(hotSwap), nullRegistrar(),
                     nullScriptIoExecutor());
             ModelPipelineService pipeline = new ModelPipelineService(hotSwap, new WorkspaceSyncService(),
                     new JavacParityVerifier(), registry, workspace.toString());
-            var port = new com.groma.bootstrap.pipeline.GromaMcpEnginePortImpl(sessions, registry,
+            var port = new com.groma.runtime.mcp.GromaMcpEnginePortImpl(sessions, registry,
                     new com.groma.base.websocket.WsRoomSubscriptionManager(50));
             var archives = new SessionArchiveService(sessions, registry, workspace.toString());
 

@@ -46,7 +46,7 @@ class TopLevelCompensationRuntimeTest {
             VersionPinnedHotSwapManager hotSwap = new VersionPinnedHotSwapManager(new EcjInMemoryCompiler(),
                     new AtomicBytecodeCache(Files.createTempDirectory("groma-c4-bc"), "ecj", "test"),
                     TopLevelCompensationRuntimeTest.class.getClassLoader());
-            var registry = new com.groma.bootstrap.pipeline.GromaModelRegistry(sessions, hotSwap,
+            var registry = new com.groma.runtime.registry.GromaModelRegistry(sessions, java.util.List.of(hotSwap),
                     nullRegistrar(), nullScriptIoExecutor());
             var pipeline = new com.groma.bootstrap.pipeline.ModelPipelineService(hotSwap, new WorkspaceSyncService(),
                     new com.groma.studio.compiler.JavacParityVerifier(), registry, workspace.toString());
@@ -55,7 +55,7 @@ class TopLevelCompensationRuntimeTest {
             LOG.info("RM-C4 诊断: {}", report.warnings());
 
             com.groma.base.mcp.port.GromaMcpEnginePort port =
-                    new com.groma.bootstrap.pipeline.GromaMcpEnginePortImpl(sessions, registry, null);
+                    new com.groma.runtime.mcp.GromaMcpEnginePortImpl(sessions, registry, null);
             var summary = port.startSession(report.modelCode(), null, Map.of(), 42L, false);
             String sid = summary.sessionId();
 

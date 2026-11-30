@@ -1,10 +1,9 @@
-package com.groma.bootstrap.pipeline;
+package com.groma.runtime.ws;
 
 import com.groma.base.engine.WorldSnapshot;
 import com.groma.base.mcp.port.GromaMcpEnginePort;
 import com.groma.base.websocket.WsInboundCommandDispatcher;
 import com.groma.base.websocket.WsRoomSubscriptionManager;
-import com.groma.studio.debug.DapWebSocketRouter;
 import jakarta.websocket.CloseReason;
 import jakarta.websocket.Endpoint;
 import jakarta.websocket.EndpointConfig;
@@ -24,9 +23,11 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * WebSocket 装配（阶段 2-E 第 4 项，协议以 groma/docs/ws-protocol.md 为准；base-websocket 为 JSR-356 组件）：
+ * 运行态 WebSocket 装配（阶段 2-E 第 4 项，协议以 groma/docs/ws-protocol.md 为准；base-websocket 为 JSR-356 组件）：
  * 态势与控制信令共用 /ws/groma/{modelCode}/{sceneCode}/{sessionId}（单会话默认最多 50 订阅端），
- * DAP 调试通道 /ws/debug/{sessionId}。帧协议 TP:v1 由 WsRoomSubscriptionManager 合流广播。
+ * 帧协议 TP:v1 由 WsRoomSubscriptionManager 合流广播。
+ * 1030-4 收割拆分：DAP 调试通道 /ws/debug/{sessionId} 依赖 groma-debug-server（groma-studio 域），
+ * 留在 groma-bootstrap 的 GromaDebugWebSocketConfiguration；本配置只承载纯运行面端点。
  * <p>
  * 依赖注入方式（修复原 static volatile 桥接在多 Spring Context 并行时的覆盖缺陷）：
  * JSR-356 容器不归 Spring 实例化，端点依赖在注册期写入 {@link ServerEndpointConfig#getUserProperties()}，
@@ -42,7 +43,6 @@ public class GromaWebSocketConfiguration {
     private static final String KEY_ROOMS = "groma.ws.rooms";
     private static final String KEY_DISPATCHER = "groma.ws.dispatcher";
     private static final String KEY_PORT = "groma.ws.port";
-    private static final String KEY_DEBUG_BRIDGE = "groma.ws.debugBridge";
 
     @Bean
     public WsRoomSubscriptionManager wsRoomSubscriptionManager(
@@ -55,11 +55,6 @@ public class GromaWebSocketConfiguration {
         return new WsInboundCommandDispatcher(new PortControlGateway(port));
     }
 
-    @Bean
-    public DapWebSocketRouter dapWebSocketRouter() {
-        return new DapWebSocketRouter();
-    }
-
     /**
      * 把程序化端点注册进嵌入式 Tomcat 的 WS 容器（依赖随端点配置下发，不经静态变量）。
      * ServerContainer 属性由容器 SCI 在上下文启动末段设置，因此挂到 WebServerInitializedEvent 后置注册。
@@ -68,8 +63,7 @@ public class GromaWebSocketConfiguration {
     public org.springframework.context.ApplicationListener<org.springframework.boot.web.server.context.WebServerInitializedEvent>
             gromaWsEndpointRegistrar(WsRoomSubscriptionManager rooms,
                                      WsInboundCommandDispatcher dispatcher,
-                                     GromaMcpEnginePort port,
-                                     SimDebugCoordinator debugBridge) {
+                                     GromaMcpEnginePort port) {
         return event -> {
             jakarta.servlet.ServletContext servletContext =
                     ((org.springframework.web.context.WebApplicationContext) event.getApplicationContext())
@@ -83,9 +77,7 @@ public class GromaWebSocketConfiguration {
             try {
                 container.addEndpoint(endpoint(SituationEndpoint.class, "/ws/groma/{modelCode}/{sceneCode}/{sessionId}",
                         Map.of(KEY_ROOMS, rooms, KEY_DISPATCHER, dispatcher, KEY_PORT, port)));
-                container.addEndpoint(endpoint(DebugEndpoint.class, "/ws/debug/{sessionId}",
-                        Map.of(KEY_DEBUG_BRIDGE, debugBridge)));
-                LOG.info("[WS] 端点已注册：/ws/groma/{{modelCode}}/{{sceneCode}}/{{sessionId}} 与 /ws/debug/{{sessionId}}");
+                LOG.info("[WS] 运行态端点已注册：/ws/groma/{{modelCode}}/{{sceneCode}}/{{sessionId}}");
             } catch (jakarta.websocket.DeploymentException ex) {
                 throw new IllegalStateException("WS 端点注册失败", ex);
             }
@@ -209,38 +201,6 @@ public class GromaWebSocketConfiguration {
             String simSessionId = session.getPathParameters().get("sessionId");
             if (rooms != null && simSessionId != null) {
                 rooms.unregisterSubscriber(simSessionId, session.getId());
-            }
-        }
-    }
-
-    /** DAP 调试通道端点：标准 JSON/DAP 报文 → SimDebugCoordinator / DapWebSocketRouter 真实路由 */
-    public static class DebugEndpoint extends Endpoint {
-
-        private SimDebugCoordinator debugBridge;
-
-        @Override
-        public void onOpen(Session session, EndpointConfig config) {
-            debugBridge = (SimDebugCoordinator) config.getUserProperties().get(KEY_DEBUG_BRIDGE);
-            String simSessionId = session.getPathParameters().get("sessionId");
-            if (debugBridge == null || simSessionId == null || simSessionId.isBlank()) {
-                closeQuietly(session, "ERR:DEBUG:NOT_REGISTERED");
-                return;
-            }
-            Consumer<String> dapRoute;
-            try {
-                dapRoute = debugBridge.attach(simSessionId, session);
-            } catch (IllegalArgumentException notFound) {
-                closeQuietly(session, "ERR:DEBUG:" + notFound.getMessage());
-                return;
-            }
-            session.addMessageHandler((MessageHandler.Whole<String>) dapRoute::accept);
-        }
-
-        @Override
-        public void onClose(Session session, CloseReason reason) {
-            String simSessionId = session.getPathParameters().get("sessionId");
-            if (debugBridge != null && simSessionId != null) {
-                debugBridge.detach(simSessionId, session);
             }
         }
     }

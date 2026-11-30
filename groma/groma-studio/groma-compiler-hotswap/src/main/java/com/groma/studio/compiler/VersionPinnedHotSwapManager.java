@@ -1,5 +1,9 @@
 package com.groma.studio.compiler;
 
+import com.groma.base.engine.GromaModuleRuntime;
+import com.groma.base.engine.runtime.RuntimeMountSource;
+import com.groma.base.engine.runtime.RuntimeMountSource.ModelLease;
+import com.groma.base.engine.runtime.RuntimeMountSource.MountedRuntimeView;
 import com.groma.studio.codegen.GeneratedModuleBundle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,15 +13,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.ServiceLoader;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * 模块级增量编译与“版本随会话”热切换中心（落实 NP-HOT-001 & NP-HOT-002）
+ * 模块级增量编译与“版本随会话”热切换中心（落实 NP-HOT-001 & NP-HOT-002）。
+ * 同时实现 {@link RuntimeMountSource} 窄接口（收割 1030-4）：把内部版本槽位映射为挂载源视图，
+ * 供 GromaModelRegistry 以统一挂载源语义消费（热替换源 kind="hotswap"，优先级高于 jar 源）。
  */
-public final class VersionPinnedHotSwapManager {
+public final class VersionPinnedHotSwapManager implements RuntimeMountSource {
 
     private static final Logger log = LoggerFactory.getLogger(VersionPinnedHotSwapManager.class);
 
@@ -276,5 +283,111 @@ public final class VersionPinnedHotSwapManager {
         if (removed != null) {
             removed.retire();
         }
+    }
+
+    // ===================== RuntimeMountSource 窄接口实现（收割 1030-4） =====================
+
+    @Override
+    public Optional<MountedRuntimeView> peek(String modelCode) {
+        MountedModelRevision revision = latestByModelCode.get(modelCode);
+        if (revision == null) {
+            return Optional.empty();
+        }
+        return discoverRuntime(revision.modelCode(), revision.classLoaderOrNull())
+                .map(rt -> toMountedView(revision, rt));
+    }
+
+    @Override
+    public Optional<GromaModuleRuntime> latest(String modelCode) {
+        MountedModelRevision revision = latestByModelCode.get(modelCode);
+        if (revision == null) {
+            return Optional.empty();
+        }
+        return discoverRuntime(revision.modelCode(), revision.classLoaderOrNull());
+    }
+
+    @Override
+    public Optional<ModelLease> lease(String modelCode) {
+        if (latestByModelCode.get(modelCode) == null) {
+            return Optional.empty();
+        }
+        SessionModelLease pinned;
+        try {
+            pinned = acquireLatestSessionLease(modelCode);
+        } catch (IllegalArgumentException notFoundOrRetired) {
+            // 与挂载源语义对齐：无激活版本（含已退役）返回空，而非抛"MODEL_NOT_FOUND"
+            return Optional.empty();
+        }
+        GromaModuleRuntime runtime = discoverRuntime(pinned.modelCode(), pinned.loader()).orElse(null);
+        if (runtime == null) {
+            pinned.close();
+            return Optional.empty();
+        }
+        return Optional.of(new ModelLease() {
+            @Override
+            public String modelCode() {
+                return pinned.modelCode();
+            }
+
+            @Override
+            public String version() {
+                return pinned.modelVersion();
+            }
+
+            @Override
+            public String kind() {
+                return "hotswap";
+            }
+
+            @Override
+            public GromaModuleRuntime runtime() {
+                return runtime;
+            }
+
+            @Override
+            public ClassLoader classLoader() {
+                return pinned.loader();
+            }
+
+            @Override
+            public void close() {
+                pinned.close();
+            }
+        });
+    }
+
+    @Override
+    public List<MountedRuntimeView> listMounted() {
+        return latestRevisions().stream()
+                .flatMap(revision -> discoverRuntime(revision.modelCode(), revision.classLoaderOrNull())
+                        .map(rt -> toMountedView(revision, rt))
+                        .stream())
+                .toList();
+    }
+
+    /** 按激活修订装配只读挂载视图（不占用租约；租约计数取当前活跃会话数） */
+    private MountedRuntimeView toMountedView(MountedModelRevision revision, GromaModuleRuntime runtime) {
+        return new MountedRuntimeView(
+                revision.modelCode(),
+                revision.modelVersion(),
+                "hotswap",
+                "memory@" + revision.modelVersion(),
+                runtime,
+                revision.classLoaderOrNull(),
+                revision.activeSessionCount(),
+                revision.isRetired());
+    }
+
+    /** 经租约类加载器 ServiceLoader 发现该修订的运行时入口（与注册中心原发现逻辑同源） */
+    private Optional<GromaModuleRuntime> discoverRuntime(String modelCode, ClassLoader classLoader) {
+        if (classLoader == null) {
+            return Optional.empty();
+        }
+        for (GromaModuleRuntime candidate : ServiceLoader.load(GromaModuleRuntime.class, classLoader)) {
+            if (modelCode.equals(candidate.modelCode())) {
+                return Optional.of(candidate);
+            }
+        }
+        return Optional.empty();
     }
 }

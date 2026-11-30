@@ -1,4 +1,4 @@
-package com.groma.bootstrap.pipeline;
+package com.groma.runtime.web;
 
 import com.groma.base.common.Result;
 import org.springframework.http.HttpStatus;

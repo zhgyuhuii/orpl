@@ -1,4 +1,4 @@
-package com.groma.bootstrap.pipeline;
+package com.groma.runtime.session;
 
 import com.groma.base.common.Result;
 import com.groma.base.engine.WorldSnapshot;
