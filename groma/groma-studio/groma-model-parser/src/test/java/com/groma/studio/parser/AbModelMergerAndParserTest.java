@@ -258,4 +258,58 @@ class AbModelMergerAndParserTest {
         // 模型 1 语料无 edge-control：控制规则为空集（解析器不虚构）
         Assertions.assertTrue(plan.types().stream().allMatch(t -> t.controls().isEmpty()));
     }
+
+    /**
+     * 1030-1.html GAP-01 死代码互斥修复的 parser 级裁判：PROCESS --[in-change]--> STATE 形态
+     * （前锚点"启动即切换到目标状态"）此前被 targetsThisProcess 过滤在锚点提取之前 continue 掉，
+     * ConditionRuleIR.anchorTargetState 恒为空、出码侧锚点分支不可达。修复后锚点三元组必须
+     * 进 IR（目标状态名 / 成员操作数 / 枚举 id）。
+     */
+    @Test
+    void inChangeAnchorTargetExtractedFromStateGraphCell() {
+        String dataA = """
+                {
+                  "obj": {
+                    "id": "m_anchor", "label": "锚点修复模型", "version": 1,
+                    "entities": [
+                      {"id": "t_pump", "label": "水泵", "type": "TYPE"},
+                      {"id": "m_state", "label": "泵状态", "type": "MEMBER", "typeEntityId": "t_pump",
+                       "typeRange": "ENUM", "customType": {"id": "e_state"}},
+                      {"id": "e_state", "label": "泵状态枚举", "type": "ENUM",
+                       "defineViewId": "dv_enum", "defaultValue": "停止"},
+                      {"id": "s_stop", "label": "停止", "type": "STATE"},
+                      {"id": "s_run", "label": "运行", "type": "STATE"},
+                      {"id": "p_clean", "label": "清洗", "type": "PROCESS", "typeEntityId": "t_pump",
+                       "designViewId": "dv_clean"}
+                    ],
+                    "cellMap": {
+                      "dv_enum": [
+                        {"id": "cell_stop", "type": "STATE", "data": "s_stop", "label": "停止"},
+                        {"id": "cell_run", "type": "STATE", "data": "s_run", "label": "运行"}
+                      ],
+                      "dv_clean": [
+                        {"id": "cell_p", "type": "PROCESS", "shape": "node-process",
+                         "data": "p_clean", "label": "清洗"},
+                        {"id": "cell_m", "type": "ATTRIBUTE", "shape": "node-attribute",
+                         "data": "m_state", "label": "泵状态"},
+                        {"id": "cell_stop2", "type": "STATE", "shape": "node-state",
+                         "data": "s_stop", "label": "停止"},
+                        {"id": "edge_anchor", "type": "LINK", "shape": "edge-in-change",
+                         "source": {"cell": "cell_p"}, "target": {"cell": "cell_stop2"}}
+                      ]
+                    }
+                  }
+                }
+                """;
+        GromaModuleIR ir = new AbModelMergerAndParser().parse(
+                dataA.getBytes(StandardCharsets.UTF_8), "{}".getBytes(StandardCharsets.UTF_8));
+        CompilePlanIR.ProcessDefIR proc = ir.compilePlan().processDefs().get(0);
+        Assertions.assertEquals(1, proc.startConditions().size(),
+                "in-change 前锚点线必须产出一条启动规则，实际：\n" + String.join("\n", ir.compilePlan().warnings()));
+        CompilePlanIR.ConditionRuleIR rule = proc.startConditions().get(0);
+        Assertions.assertEquals("停止", rule.anchorTargetState(), "锚点目标状态名");
+        Assertions.assertEquals("e_state", rule.anchorEnumTypeId(), "锚点枚举 id");
+        Assertions.assertNotNull(rule.anchorMember(), "锚点成员操作数必须解析自视图内枚举成员 cell");
+        Assertions.assertTrue(proc.maintainConditions().isEmpty(), "in-change 不是 agent，不进维持条件");
+    }
 }

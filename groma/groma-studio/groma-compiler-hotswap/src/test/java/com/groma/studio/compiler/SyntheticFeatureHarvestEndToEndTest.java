@@ -72,6 +72,15 @@ class SyntheticFeatureHarvestEndToEndTest {
         assertTrue(chargeTask.contains("||"), "G6：复合条件表达式 1&&(2||3) 应编译出 || 分支");
         assertTrue(chargeTask.contains(BuiltinJudgeRef), "G6：比较项应经 BuiltinTools.judge 安全求值");
 
+        String powerOnTask = bundle.getFiles().entrySet().stream()
+                .filter(e -> e.getKey().replace('\\', '/').endsWith("ProcessTask.java"))
+                .map(Map.Entry::getValue)
+                .filter(code -> code.contains("上电自检"))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("未找到上电自检过程任务源文件"));
+        assertTrue(powerOnTask.contains("前锚点切换"),
+                "R13/R15：锚点规则应生成前锚点切换语句（1030-1 GAP-01 收割）");
+
         String relationManager = bundle.getFiles().entrySet().stream()
                 .filter(e -> e.getKey().replace('\\', '/').contains("engine/relation/"))
                 .map(Map.Entry::getValue)
@@ -166,6 +175,36 @@ class SyntheticFeatureHarvestEndToEndTest {
             } finally {
                 mixin.close();
             }
+
+            // 8. R13/R15 前锚点（1030-1.html GAP-01 收割）：关机设备手动启动"上电自检"——
+            //    启动条件全过、首次步进前电源状态被锚定切到开机（sx/sv/sa 事件链）
+            GromaSessionManager anchor = new GromaSessionManager(null, 8);
+            try {
+                trace.clear();
+                String anchorSession = anchor.startSession(runtime, sceneCode, Map.of(), 20261128L, true, ctx -> {
+                    // 监听器必须先于 startManually：前锚点在 canStart 通过瞬间（启动期内）就切换状态，
+                    // 晚挂会漏掉 sx/sv/sa 事件链
+                    ctx.setTraceListener(new HarvestTrace(trace));
+                    BaseSimEntity dev = ctx.spawn(runtime.newEntity("Device", "dev-anchor"));
+                    Assertions.assertEquals("", ctx.setInstanceValue("dev-anchor", "电源状态", "@enum:POWER_OFF"));
+                    GromaProcessTask task = runtime.startManually("proc_power_on", ctx, dev, Map.of());
+                    Assertions.assertNotNull(task, "手动启动应返回上电自检任务");
+                    ctx.launch(task);
+                });
+                WorldSnapshot anchored = anchor.stepSession(anchorSession, 2);
+                Object power = anchored.instances().get("dev-anchor") == null
+                        ? null : anchored.instances().get("dev-anchor").get("电源状态");
+                Assertions.assertTrue(
+                        String.valueOf(power).contains("POWER_ON") || String.valueOf(power).contains("开机"),
+                        "前锚点应在首次步进前把电源状态切到开机，实际快照：" + anchored.instances());
+                Assertions.assertTrue(trace.stream().anyMatch(line -> line.contains("start 上电自检")),
+                        "锚点过程应真实启动，轨迹：\n" + String.join("\n", trace));
+                // 事件链说明：手动启动发生在会话初始化静默期内，成员 Setter 的 sx/sv/sa 按引擎
+                // 设计被抑制（ModelLayerEmitter setter Javadoc"初始化静默期不发事件"）——
+                // 事件链的运行期裁判由步进期启动（默认启动路径）与线上判断用例覆盖
+            } finally {
+                anchor.close();
+            }
         } finally {
             manager.close();
         }
@@ -258,16 +297,39 @@ class SyntheticFeatureHarvestEndToEndTest {
                 List.of(), List.of(), List.of(), List.of(),
                 List.of(compositeStart), List.of());
 
+        // R13/R15 前锚点合成裁判（1030-1.html GAP-01）：上电自检过程——启动条件全过、首次步进前
+        // 把电源状态锚定切到"开机"（anchor 三元组：目标状态 / 成员操作数 / 枚举 id）
+        CompilePlanIR.ConditionRuleIR anchorStart = new CompilePlanIR.ConditionRuleIR(
+                new CompilePlanIR.MemberPathIR(
+                        new CompilePlanIR.SelfIR(GromaTypes.entity("type_device")),
+                        List.of("m_power_state"), GromaTypes.enumType("enum_power")),
+                "",
+                List.of(),
+                "上电锚点", "",
+                "开机", new CompilePlanIR.MemberPathIR(
+                        new CompilePlanIR.SelfIR(GromaTypes.entity("type_device")),
+                        List.of("m_power_state"), GromaTypes.enumType("enum_power")),
+                "enum_power");
+
+        CompilePlanIR.ProcessDefIR powerOnProc = new CompilePlanIR.ProcessDefIR(
+                "proc_power_on", "proc_power_on", "上电自检", "R13 前锚点裁判过程", "TYPE", "type_device", "设备",
+                true, false, false, 0, "FIXED", 1.0D, "s", null, null, "", null, null, null, null, null,
+                1000L, "", "",
+                List.of(), List.of(), List.of(), List.of(),
+                List.of(anchorStart), List.of());
+
         CompilePlanIR.AssocTypeIR assoc = new CompilePlanIR.AssocTypeIR(
                 "assoc_uav_device", "无人机与设备", "m_callsign", "编号", "type_uav",
                 "m_battery", "电量", "type_device", "0..1", "0..*", "挂载", "被挂载");
 
         CompilePlanIR.ManualStartIR manualCharge = new CompilePlanIR.ManualStartIR(
                 "type_device", List.of(), "proc_charge", List.of(), List.of());
+        CompilePlanIR.ManualStartIR manualPowerOn = new CompilePlanIR.ManualStartIR(
+                "type_device", List.of(), "proc_power_on", List.of(), List.of());
 
         CompilePlanIR plan = new CompilePlanIR(
-                1000L, List.of(deviceType, uavType, advancedType, sceneType), List.of(chargeProc),
-                List.of(), List.of(assoc), List.of(), List.of(), List.of(manualCharge), List.of());
+                1000L, List.of(deviceType, uavType, advancedType, sceneType), List.of(chargeProc, powerOnProc),
+                List.of(), List.of(assoc), List.of(), List.of(), List.of(manualCharge, manualPowerOn), List.of());
 
         GromaModuleIR.EnumIR powerEnum = new GromaModuleIR.EnumIR(
                 "enum_power", "电源状态", List.of("开机", "关机"), "开机");

@@ -177,6 +177,44 @@ class ValidationRulesVal006to010Test {
                 "同组名不同节点应各自给出单分支 WARNING");
     }
 
+    /**
+     * VAL-008 补扫（1030-1.html GAP-08a 收割）：事件触发线（CompilePlanIR.TriggerIR）携带的互斥
+     * 概率组此前不在校验视野。按 作用域(属主|源|成员|事件码)|组名 聚合：和越界 ERROR；单分支
+     * WARNING（出码侧 ModuleRuntimeEmitter 对跨线互斥组按独立伯努利降级并记诊断，校验层提供
+     * 语料缺陷早期信号）。
+     */
+    @Test
+    void triggerProbabilityGroupScannedPerScope() {
+        CompilePlanIR.TriggerIR overA = new CompilePlanIR.TriggerIR(
+                "t1", "m_state", "sa", "", List.of(), null, List.of(), "", List.of(), List.of(),
+                List.of(), "t1", "触发甲", "", 0.6D, "g_trig");
+        CompilePlanIR.TriggerIR overB = new CompilePlanIR.TriggerIR(
+                "t1", "m_state", "sa", "", List.of(), null, List.of(), "", List.of(), List.of(),
+                List.of(), "t1", "触发乙", "", 0.7D, "g_trig");
+        var bad = validator.validate(irOf(List.of(), List.of(typeOf("t1", List.of())), Map.of())
+                .withCompilePlan(new CompilePlanIR(1000L, List.of(), List.of(),
+                        List.of(), List.of(), List.of(overA, overB), List.of(), List.of(), List.of())));
+        Assertions.assertFalse(bad.passedWithoutErrors());
+        Assertions.assertTrue(bad.issues().stream().anyMatch(i ->
+                "VAL-008".equals(i.ruleId()) && i.severity() == StaticModelValidator.Severity.ERROR
+                        && i.message().contains("事件触发互斥组")));
+
+        // 不同作用域的同名组不合并：各 1 分支 → 两条 WARNING 而非 1 条 ERROR
+        CompilePlanIR.TriggerIR memberA = new CompilePlanIR.TriggerIR(
+                "t1", "m_a", "sa", "", List.of(), null, List.of(), "", List.of(), List.of(),
+                List.of(), "t1", "成员甲触发", "", 0.4D, "g_same");
+        CompilePlanIR.TriggerIR memberB = new CompilePlanIR.TriggerIR(
+                "t1", "m_b", "sx", "", List.of(), null, List.of(), "", List.of(), List.of(),
+                List.of(), "t1", "成员乙触发", "", 0.6D, "g_same");
+        var scoped = validator.validate(irOf(List.of(), List.of(typeOf("t1", List.of())), Map.of())
+                .withCompilePlan(new CompilePlanIR(1000L, List.of(), List.of(),
+                        List.of(), List.of(), List.of(memberA, memberB), List.of(), List.of(), List.of())));
+        Assertions.assertTrue(scoped.passedWithoutErrors());
+        Assertions.assertEquals(2, scoped.issues().stream().filter(i ->
+                "VAL-008".equals(i.ruleId()) && i.severity() == StaticModelValidator.Severity.WARNING).count(),
+                "同组名不同作用域应各自给出单分支 WARNING");
+    }
+
     // ---------------- VAL-010：成员链深度 ----------------
 
     @Test

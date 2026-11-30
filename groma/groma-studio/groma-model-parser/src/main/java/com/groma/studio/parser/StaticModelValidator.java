@@ -256,6 +256,40 @@ public final class StaticModelValidator {
                     }
                 }
             }
+
+            // VAL-008 补扫（1030-1.html GAP-08a 收割）：事件触发线（CompilePlanIR.TriggerIR）携带的
+            // 互斥概率组此前同样不在校验视野。消费口径对齐：出码侧 ModuleRuntimeEmitter 目前把
+            // 跨触发线互斥组降级为独立伯努利并记诊断——校验层先按 作用域|组名 聚合给出语料缺陷
+            // 早期信号（概率和越界 = 语料本身违背标准 10.4，与出码降级与否无关）。
+            Map<String, List<CompilePlanIR.TriggerIR>> triggerGroups = new LinkedHashMap<>();
+            for (CompilePlanIR.TriggerIR trigger : ir.compilePlan().triggers()) {
+                if (trigger.probabilityGroup() != null && !trigger.probabilityGroup().isBlank()) {
+                    String scopeKey = trigger.ownerTypeId() + "|" + trigger.sourceTypeId() + "|"
+                            + trigger.memberToken() + "|" + trigger.eventCode() + "|" + trigger.probabilityGroup();
+                    triggerGroups.computeIfAbsent(scopeKey, k -> new ArrayList<>()).add(trigger);
+                }
+            }
+            for (Map.Entry<String, List<CompilePlanIR.TriggerIR>> entry : triggerGroups.entrySet()) {
+                List<CompilePlanIR.TriggerIR> group = entry.getValue();
+                double sum = 0.0D;
+                for (CompilePlanIR.TriggerIR trigger : group) {
+                    sum += trigger.probability();
+                }
+                CompilePlanIR.TriggerIR sample = group.get(0);
+                String elementId = sample.ownerTypeId() + "." + sample.memberToken();
+                String elementName = sample.describe();
+                if (group.size() >= 2 && (sum < PROBABILITY_SUM_MIN || sum > PROBABILITY_SUM_MAX)) {
+                    issues.add(new ValidationIssue(
+                            "VAL-008", "标准 10.4", Severity.ERROR, elementId, elementName,
+                            "事件触发互斥组 '" + sample.probabilityGroup() + "' 概率和 " + sum
+                                    + " 超出闭区间 [" + PROBABILITY_SUM_MIN + ", " + PROBABILITY_SUM_MAX + "]"));
+                } else if (group.size() == 1) {
+                    issues.add(new ValidationIssue(
+                            "VAL-008", "标准 10.4", Severity.WARNING, elementId, elementName,
+                            "事件触发互斥组 '" + sample.probabilityGroup()
+                                    + "' 仅 1 条分支，将退化为独立伯努利门控"));
+                }
+            }
         }
 
         // VAL-010：成员链与引用定位路径深度 ≤64（标准 9.6）

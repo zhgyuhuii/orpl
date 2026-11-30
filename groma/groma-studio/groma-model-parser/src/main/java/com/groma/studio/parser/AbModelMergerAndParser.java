@@ -247,6 +247,14 @@ public final class AbModelMergerAndParser {
         private String modelLabel = "";
         private int modelVersion = 1;
 
+        /**
+         * 本轮解析推导的步长毫秒（1030-1.html GAP-08b 收割）：取语料实体 timeAccuracyValue ×
+         * timeAccuracyUnit 换算后的最小毫秒精度（说明书"可达调用图最小时间精度步长"），
+         * 无任何精度实体时维持 {@link AbModelMergerAndParser#DEFAULT_STEP_MS}。FIXED 延迟
+         * 换算与 CompilePlanIR configuredStepMs 共用它，消除两处 1000L 硬编码。
+         */
+        private long derivedStepMs = DEFAULT_STEP_MS;
+
         Worker(byte[] bytesA, byte[] bytesB) {
             this.bytesA = bytesA;
             this.bytesB = bytesB;
@@ -263,6 +271,7 @@ public final class AbModelMergerAndParser {
             modelVersion = (int) longOf(objA, "version", 1L);
 
             indexEntities(objA);
+            derivePlanStepMs();
             collectCells(field(objA, "cellMap"));
             if (objB != null) {
                 collectCells(field(objB, "cellMap"));
@@ -276,7 +285,7 @@ public final class AbModelMergerAndParser {
             auditOrphanSemanticLinks();
 
             CompilePlanIR plan = new CompilePlanIR(
-                    DEFAULT_STEP_MS, buildTypeDefs(), List.copyOf(processDefs), buildInstances(), buildAssocTypes(),
+                    derivedStepMs, buildTypeDefs(), List.copyOf(processDefs), buildInstances(), buildAssocTypes(),
                     List.copyOf(triggers), List.copyOf(defaultStarts), List.copyOf(manualStarts), List.copyOf(warnings));
             log.info("[Parser] 模型 {} v{}：实体 {}，视图 {}，过程定义 {}，事件接线 {}，默认启动 {}，手动启动 {}，诊断 {}",
                     modelLabel, modelVersion, entities.size(), rawViews.size(), processDefs.size(),
@@ -600,6 +609,17 @@ public final class AbModelMergerAndParser {
             }
         }
 
+        /** 步长推导（GAP-08b）：全实体最小毫秒精度，无精度实体时回落默认步长 */
+        private void derivePlanStepMs() {
+            derivedStepMs = DEFAULT_STEP_MS;
+            for (JsonNode entity : entities.values()) {
+                Long acc = accuracyMillis(entity);
+                if (acc != null && acc > 0 && acc < derivedStepMs) {
+                    derivedStepMs = acc;
+                }
+            }
+        }
+
         private Long accuracyMillis(JsonNode entity) {
             JsonNode value = field(entity, "timeAccuracyValue");
             if (value == null || value.isNull()) {
@@ -747,9 +767,14 @@ public final class AbModelMergerAndParser {
                         continue;
                     }
                     String targetData = text(target, "data");
+                    // R13/R15 前锚点豁免（1030-1.html GAP-01 死代码互斥修复）：in-change/in-out 线
+                    // 的 target 端为 STATE 图元时表达"过程启动即切换到该状态"，不指向本过程节点——
+                    // 原 targetsThisProcess 过滤会在锚点提取之前把它 continue 掉，下方锚点分支成为
+                    // 不可达死代码（v12 轮挂账确认，说明书 7.2"首次步进前切换"）
+                    boolean anchorTarget = inChange && "STATE".equals(text(target, "type"));
                     boolean targetsThisProcess = repId.equals(targetData) || entityIds.contains(targetData)
                             || pcByCell.containsKey(text(target, "id"));
-                    if (!targetsThisProcess) {
+                    if (!targetsThisProcess && !anchorTarget) {
                         continue;
                     }
                     if (overtime || undertime) {
@@ -797,13 +822,13 @@ public final class AbModelMergerAndParser {
                     } else {
                         op = operandOf(def, v, source, edge);
                     }
-                    if (op == null) {
-                        continue;
-                    }
                     String describe = lt + ":" + text(source, "label");
                     // R13/R15 前锚点（code4.html M5 收割，说明书 7.2）：in-change/in-out 线的
                     // target 端为 STATE 图元时，过程启动（条件全过、首次步进前）把该成员切换到
-                    // 目标状态（引擎 transitionTo → sx/sv/sa 事件链）
+                    // 目标状态（引擎 transitionTo → sx/sv/sa 事件链）。
+                    // 锚点提取前移到 op 判空之前（GAP-01 修复的第二处）：PROCESS-->STATE 形态的
+                    // 源端是过程图元，operandOf 可返回 null——若仍在判空之后提取，锚点规则会连同
+                    // op 一起被丢弃
                     String anchorTargetState = "";
                     OperandIR anchorMember = null;
                     String anchorEnumTypeId = "";
@@ -827,6 +852,14 @@ public final class AbModelMergerAndParser {
                                 anchorMember = enumMemberOperand(def, v, targetEnumId);
                             }
                         }
+                    }
+                    if (op == null && anchorMember == null) {
+                        continue;
+                    }
+                    if (op == null) {
+                        // 锚点专属规则：源端（过程图元）无成员操作数可判定，判定侧退化为锚点成员自身
+                        //（空条件恒过，出码侧只消费 anchor 三元组）
+                        op = anchorMember;
                     }
                     ConditionRuleIR rule = new ConditionRuleIR(
                             op, stateLabel, conditionsOf(linkEntity), describe, expressionOf(linkEntity),
@@ -1122,7 +1155,7 @@ public final class AbModelMergerAndParser {
                     if ("STEP".equalsIgnoreCase(delayType) && delayValue > 0) {
                         delayTicks = Math.max(1L, StrictMath.round(delayValue));
                     } else if ("FIXED".equalsIgnoreCase(delayType) && delayValue > 0) {
-                        delayTicks = Math.max(1L, StrictMath.round(delayValue * 1000.0D / DEFAULT_STEP_MS));
+                        delayTicks = Math.max(1L, StrictMath.round(delayValue * 1000.0D / derivedStepMs));
                     }
                     NextIR next = new NextIR(
                             targetPc, conditional, conditional ? portName(portArgs(portOfId(raw.cell, sourcePort))) : "",
