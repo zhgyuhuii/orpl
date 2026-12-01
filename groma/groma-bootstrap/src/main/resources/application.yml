@@ -2,17 +2,17 @@
 server:
   port: ${GROMA_SERVER_PORT:18282}
   tomcat:
-    max-swallow-size: ${GROMA_UPLOAD_MAX_REQUEST:10MB}
-    max-http-form-post-size: ${GROMA_UPLOAD_MAX_REQUEST:10MB}
+    max-swallow-size: ${GROMA_UPLOAD_MAX_REQUEST:50MB}
+    max-http-form-post-size: ${GROMA_UPLOAD_MAX_REQUEST:50MB}
 
 spring:
   application:
     name: groma-simulation-service
   servlet:
     multipart:
-      # 请求体显式上限（NP-R09）：默认 10MB，全量模型语料部署可经环境变量上调（真机轮实测 10.8MB 语料被拦）
-      max-file-size: ${GROMA_UPLOAD_MAX_FILE:10MB}
-      max-request-size: ${GROMA_UPLOAD_MAX_REQUEST:10MB}
+      # 请求体显式上限（NP-R09）：默认 50MB，更大语料部署可经环境变量再上调（实测 10.8MB / 14.6MB 语料曾被 10MB 默认值拦截）
+      max-file-size: ${GROMA_UPLOAD_MAX_FILE:50MB}
+      max-request-size: ${GROMA_UPLOAD_MAX_REQUEST:50MB}
   autoconfigure:
     exclude:
       # 连接器的数据源由管理员在运行期受控注册（AnyTableQueryConnector），宿主不需要启动期 DataSource
