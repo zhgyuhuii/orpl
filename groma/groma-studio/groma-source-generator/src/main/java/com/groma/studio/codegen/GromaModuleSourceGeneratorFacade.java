@@ -1,5 +1,8 @@
 package com.groma.studio.codegen;
 
+import com.groma.studio.codegen.plan.CfgMethodBodyEmitter;
+import com.groma.studio.codegen.plan.CleanDomainServiceEmitter;
+import com.groma.studio.codegen.plan.CleanSceneLayerEmitter;
 import com.groma.studio.codegen.plan.DtoWsRepositoryLayerEmitter;
 import com.groma.studio.codegen.plan.LegacyPlanAdapter;
 import com.groma.studio.codegen.plan.ManifestAndIndexEmitter;
@@ -36,6 +39,27 @@ public final class GromaModuleSourceGeneratorFacade {
             .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
             .build();
 
+    /**
+     * 出码画像（1201-3 收割，取代 enableDirectSceneApi 布尔开关）：
+     * SIM_RUNTIME 在线推演内核态——100% 保持存量快照 SHA-256 与 300 拍步进门禁不变；
+     * CLEAN_SERVICE_EXPORT 标准五层微服务工程导出态（对接 export-folder）——
+     * Scene -> Controller + SceneService，过程 -> CFG 原生方法，各司其职。
+     */
+    public enum CodegenProfile {
+        SIM_RUNTIME,
+        CLEAN_SERVICE_EXPORT
+    }
+
+    private final CodegenProfile profile;
+
+    public GromaModuleSourceGeneratorFacade() {
+        this(CodegenProfile.SIM_RUNTIME);
+    }
+
+    public GromaModuleSourceGeneratorFacade(CodegenProfile profile) {
+        this.profile = profile == null ? CodegenProfile.SIM_RUNTIME : profile;
+    }
+
     public GeneratedModuleBundle generateModule(GromaModuleIR ir, Map<String, String> existingSymbolLocks) {
         return generateModule(ir, existingSymbolLocks, null);
     }
@@ -52,6 +76,15 @@ public final class GromaModuleSourceGeneratorFacade {
         CompilePlanIR plan = (ir.compilePlan() == null || CompilePlanIR.EMPTY.equals(ir.compilePlan()))
                 ? LegacyPlanAdapter.adapt(ir) : ir.compilePlan();
         PlanModel model = PlanModel.of(ir, plan, existingSymbolLocks, versionHash);
+        // 命名门面可能持有 ONNX 本地推理会话（Tier 3 卷积翻译器）：出码结束必须显式释放
+        try {
+            return emitBundle(model);
+        } finally {
+            model.naming.close();
+        }
+    }
+
+    private GeneratedModuleBundle emitBundle(PlanModel model) {
         ProcessCodeAstTranslator codeTranslator = new ProcessCodeAstTranslator();
 
         AstSourceMap sourceMap = new AstSourceMap();
@@ -87,23 +120,37 @@ public final class GromaModuleSourceGeneratorFacade {
             putJava(bundle, worldEmitter.emit(scene));
         }
 
-        // 3. 第 2 层与第 1 层：Service 接口与实现、REST 控制器、模块装配
+        // 3. 第 2 层与第 1 层：按 CodegenProfile 分流
         ServiceLayerEmitter serviceEmitter = new ServiceLayerEmitter(model);
-        for (PlanModel.TypeInfo type : model.types.values()) {
-            for (JavaFile file : serviceEmitter.emitService(type)) {
+        if (profile == CodegenProfile.CLEAN_SERVICE_EXPORT) {
+            CfgMethodBodyEmitter cfgEmitter = new CfgMethodBodyEmitter(model, codeTranslator);
+            CleanDomainServiceEmitter cleanDomainEmitter = new CleanDomainServiceEmitter(model, cfgEmitter);
+            for (JavaFile svcOrBo : cleanDomainEmitter.emitAllServicesAndOutBos()) {
+                putJava(bundle, svcOrBo);
+            }
+            CleanSceneLayerEmitter cleanSceneEmitter = new CleanSceneLayerEmitter(model, cfgEmitter, cleanDomainEmitter);
+            for (PlanModel.SceneInfo scene : model.scenes) {
+                for (JavaFile sceneFile : cleanSceneEmitter.emitSceneAll(scene)) {
+                    putJava(bundle, sceneFile);
+                }
+            }
+        } else {
+            for (PlanModel.TypeInfo type : model.types.values()) {
+                for (JavaFile file : serviceEmitter.emitService(type)) {
+                    putJava(bundle, file);
+                }
+            }
+            for (JavaFile file : serviceEmitter.emitIndependentService()) {
                 putJava(bundle, file);
             }
-        }
-        for (JavaFile file : serviceEmitter.emitIndependentService()) {
-            putJava(bundle, file);
+            for (PlanModel.SceneInfo scene : model.scenes) {
+                putJava(bundle, serviceEmitter.emitController(scene));
+            }
         }
         // R07~R10 关联管理器（收割外部设计稿方案 B）：associationTypes → engine/relation/*RelationManager
         RelationLayerEmitter relationEmitter = new RelationLayerEmitter(model);
         for (JavaFile relFile : relationEmitter.emitAll()) {
             putJava(bundle, relFile);
-        }
-        for (PlanModel.SceneInfo scene : model.scenes) {
-            putJava(bundle, serviceEmitter.emitController(scene));
         }
         // 标准分层契约补齐（code4.html M6 收割）：model/dto + ws + repository 三层逐场景产物
         DtoWsRepositoryLayerEmitter dtoWsEmitter = new DtoWsRepositoryLayerEmitter(model);

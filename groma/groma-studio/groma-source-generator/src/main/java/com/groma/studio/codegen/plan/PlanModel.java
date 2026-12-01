@@ -346,7 +346,9 @@ public final class PlanModel {
             existingSymbolLocks.forEach(this.lockTable::lockIfAbsent);
         }
         this.tokenizer = new DomainGlossaryTokenizer();
-        this.naming = new DeterministicNamingFacade(lockTable, tokenizer);
+        // Tier 3 生产接线（1201-1.html 收割）：挂载本地 ConvS2Seq 卷积网络翻译器；
+        // 无模型或断网时自动降级完整拼音（strictEnglish=false），生成标识符与既有离线出码保持一致
+        this.naming = DeterministicNamingFacade.createDefaultWithCnn(lockTable, tokenizer);
         this.triggers = plan.triggers();
         this.defaultStarts = plan.defaultStarts();
         this.manualStarts = plan.manualStarts();
@@ -638,8 +640,10 @@ public final class PlanModel {
         ClassName taskCn = ClassName.get(basePkg + ".engine.process", taskSimple);
         String boSimple = naming.resolveEntityClassName(def.entityId() + "#bo", "", def.zhName(), "RuntimeBO");
         ClassName boCn = ClassName.get(basePkg + ".model.bo", boSimple);
-        // 服务方法名按宿主类型去重（同一类型下可以有多个同名过程，如场景里的多个“过程1”）
-        String methodName = naming.resolveFieldName("method:" + def.ownerTypeId(), "method:" + def.entityId(), "", def.zhName(), null, false);
+        // 服务方法名按宿主类型去重（同一类型下可以有多个同名过程，如场景里的多个“过程1”）。
+        // 1201-2 收敛：走 resolveMethodName（锁键与原 resolveFieldName 写法 100% 一致），
+        // 离线（无 CNN 模型）时输出与既有出码逐字节相同；模型可用时仅 Tier 3 携带 METHOD_NAME 角色引导动宾翻译
+        String methodName = naming.resolveMethodName(def.ownerTypeId(), def.entityId(), "", def.zhName());
 
         // R16/R17 只读契约绑定（方案 E 收割）：IN 方向的对象引用形参解析为 ReadOnly 视图。
         // 绑定前做过程体写用例扫描：回写目标 / 后置动作目标 / 子过程宿主落在该形参上时，契约让位（保持实体类型），

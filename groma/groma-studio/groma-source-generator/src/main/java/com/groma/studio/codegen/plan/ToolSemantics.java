@@ -65,9 +65,41 @@ public final class ToolSemantics {
     }
 
     /**
+     * 工具输出与异常汇（1201-3 收割）：隔离 ProcessTask 运行帧与 Service 原生方法体两种落点，
+     * 让全部 50+ 内置工具语义可复用于 CLEAN_SERVICE_EXPORT 的结构化方法体。
+     */
+    public interface ToolOutputSink {
+        void onUnsupported(CodeBlock.Builder cb, String toolKey);
+
+        void onResult(CodeBlock.Builder cb, NodeSlot slot, OperandRenderer ops, OperandRenderer.Value computed);
+    }
+
+    /** 既有 ProcessTask 落点：不支持的语义走 fail()，结果写回运行帧槽位 frame.setOutN(...) */
+    private static final ToolOutputSink TASK_FRAME_SINK = new ToolOutputSink() {
+        @Override
+        public void onUnsupported(CodeBlock.Builder cb, String toolKey) {
+            cb.addStatement("fail($T.unsupported($S))", PlanModel.BUILTIN_TOOLS, toolKey);
+        }
+
+        @Override
+        public void onResult(CodeBlock.Builder cb, NodeSlot slot, OperandRenderer ops, OperandRenderer.Value computed) {
+            if (slot.storeOutput()) {
+                cb.addStatement("frame.$L($L)", OperandRenderer.setterOfOut(slot),
+                        ops.coerce(computed, slot.outType(), PlanModel.KIND_BASE));
+            }
+        }
+    };
+
+    /**
      * 生成工具节点 execNode 分支的语句体
      */
     public static CodeBlock emit(PlanModel model, ProcInfo proc, NodeSlot slot, OperandRenderer ops) {
+        return emit(model, proc, slot, ops, TASK_FRAME_SINK);
+    }
+
+    /** 可注入落点的通用发射（1201-3 收割）：原四参签名语义完全保留，存量调用方零感知 */
+    public static CodeBlock emit(PlanModel model, ProcInfo proc, NodeSlot slot,
+                                 OperandRenderer ops, ToolOutputSink sink) {
         Emitter e = new Emitter(model, proc, slot, ops);
         String key = slot.node().toolKey();
         CodeBlock.Builder cb = CodeBlock.builder();
@@ -86,7 +118,7 @@ public final class ToolSemantics {
         cb.add("// $L\n", note.toString().replace("$", "＄"));
 
         if (!isSupported(key)) {
-            cb.addStatement("fail($T.unsupported($S))", PlanModel.BUILTIN_TOOLS, key);
+            sink.onUnsupported(cb, key);
             return cb.build();
         }
         e.emit(key);
@@ -94,14 +126,11 @@ public final class ToolSemantics {
             cb.add(pre);
         }
         if (e.resultExpr != null) {
-            // 结果先按工具自身的类型求值，再按运行帧槽位类型转换后存入（槽位为装箱类型，调用处自动装箱）
+            // 结果先按工具自身的类型求值，再按输出落点类型转换后交由 Sink 写回
             cb.addStatement("$T $L = $L", e.resultType, "r", e.resultExpr);
-            if (slot.storeOutput()) {
-                OperandRenderer.Value computed = new OperandRenderer.Value(
-                        CodeBlock.of("r"), e.resultType, PlanModel.KIND_BASE, e.resultType.toString());
-                cb.addStatement("frame.$L($L)", OperandRenderer.setterOfOut(slot),
-                        ops.coerce(computed, slot.outType(), PlanModel.KIND_BASE));
-            }
+            OperandRenderer.Value computed = new OperandRenderer.Value(
+                    CodeBlock.of("r"), e.resultType, PlanModel.KIND_BASE, e.resultType.toString());
+            sink.onResult(cb, slot, ops, computed);
         }
         for (CodeBlock effect : e.effects) {
             cb.add(effect);

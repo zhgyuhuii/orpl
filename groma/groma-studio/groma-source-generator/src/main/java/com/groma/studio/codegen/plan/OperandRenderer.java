@@ -456,14 +456,14 @@ public abstract class OperandRenderer {
             if (slot == null) {
                 return CodeBlock.of("");
             }
-            return CodeBlock.of("this.$L = $L", slot.field(), coerce(value, slot.type(), slot.kind()));
+            return assignParam(slot, coerce(value, slot.type(), slot.kind()));
         }
         if (target instanceof CompilePlanIR.LocalIR local) {
             LocalSlot slot = localByEntityId(local.entityId());
             if (slot == null) {
                 return CodeBlock.of("");
             }
-            return CodeBlock.of("frame.set$L($L)", slot.cap(), coerce(value, slot.type(), slot.kind()));
+            return assignLocal(slot, coerce(value, slot.type(), slot.kind()));
         }
         model.diagnostic((proc == null ? "" : proc.zhName() + "：") + "写出目标 " + GromaTypes.describe(target) + " 不是可写位置，已跳过");
         return CodeBlock.of("");
@@ -471,6 +471,23 @@ public abstract class OperandRenderer {
 
     /** 成员路径目标的宿主对象与成员（用于“生成对象”等需要宿主与成员标识的后置动作） */
     public record WriteTarget(Value owner, MemberInfo member, LocalSlot local, ParamSlot param) {}
+
+    /**
+     * 写局部量的语句表达式（调用方 addStatement 补分号）。默认写 ProcessTask 运行帧槽位
+     * frame.setXxx(v)（现网行为不变）；方法栈帧落点（1201-3 收割的 CLEAN 画像）覆写为
+     * 局部变量赋值 {@code field = v}。
+     */
+    protected CodeBlock assignLocal(LocalSlot slot, CodeBlock value) {
+        return CodeBlock.of("frame.set$L($L)", slot.cap(), value);
+    }
+
+    /**
+     * 写过程形参的语句表达式。默认写 ProcessTask 基类字段 {@code this.field = v}（现网行为不变）；
+     * CLEAN 画像的 Service 方法形参不是字段，覆写为 {@code field = v}。
+     */
+    protected CodeBlock assignParam(ParamSlot slot, CodeBlock value) {
+        return CodeBlock.of("this.$L = $L", slot.field(), value);
+    }
 
     public WriteTarget writeTarget(CompilePlanIR.OperandIR target) {
         if (target instanceof CompilePlanIR.MemberPathIR path) {

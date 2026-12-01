@@ -16,6 +16,16 @@
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
+        <!-- Tier 3: 卷积神经网络 (ConvS2Seq) 跨平台本地推理引擎 -->
+        <dependency>
+            <groupId>com.microsoft.onnxruntime</groupId>
+            <artifactId>onnxruntime</artifactId>
+            <version>1.20.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
         <!-- Tier 4 完整拼音音节兜底 -->
         <dependency>
             <groupId>com.belerweb</groupId>

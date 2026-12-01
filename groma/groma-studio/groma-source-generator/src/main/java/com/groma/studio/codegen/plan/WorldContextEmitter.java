@@ -73,9 +73,17 @@ public final class WorldContextEmitter {
             // 换行后的文本变成裸 Java 语句、$ 会被 JavaPoet 当格式符（模型 2 153 个编译错误的根因）
             String comment = describe(member.value()).replaceAll("\\s*\\r?\\n\\s*", " ").replace("$", "＄");
             init.addCode("// $L = $L\n", member.member().zhName(), comment);
-            // 场景成员声明为集合而画布绑定单对象（模型 3 实证）：包成单元素受观察列表再写入
+            // 场景成员声明为集合的取值绑定分两态：
+            // ① RefSpec 指向集合实例（1201-6 收割修复，sc-b"5号线途径区间"形态）：整体引用该集合——
+            //    老代码在此走 namedInstance 单元素包裹，实际生成 List.of(实体实例) 的类型污染
+            //    （集合实例 id 落 newNamedInstance default 返回 null 时即 0 拍 NPE）；
+            // ② RefSpec 指向对象实例 / 内联对象（模型 3 实证）：包成单元素受观察列表再写入。
             if (PlanModel.KIND_LIST.equals(member.member().kind())
-                    && member.value() instanceof CompilePlanIR.RefSpec) {
+                    && member.value() instanceof CompilePlanIR.RefSpec listRef) {
+                boolean refIsCollection = model.instances.stream()
+                        .anyMatch(i -> i.instanceId().equals(listRef.instanceId())
+                                && (i.spec() instanceof CompilePlanIR.ListSpec
+                                        || i.spec() instanceof CompilePlanIR.MapSpec));
                 // backing 必须可变（List.of 不可变，后续 add/remove 会 UOE）
                 // G4 收割（code3.html）：初始集合路径此前只挂普通事件汇，R05 代理定义会漏发——
                 // 与 setter 路径对齐，成员被 PROXY 代理时挂 WithProxies 汇
@@ -83,15 +91,23 @@ public final class WorldContextEmitter {
                         .filter(px -> px.collectionMemberId().equals(member.member().tokenId()))
                         .map(CompilePlanIR.ProxyDefIR::proxyEntityId)
                         .toList();
+                CodeBlock backing;
+                if (refIsCollection) {
+                    // 整体引用：把命名集合内容拷入可变列表（namedCollection 按 id 分派构建；raw 形态
+                    // 避免 ObservableEntityList 泛型推断失败——ECJ 对 ? 通配嵌套推断实测不过）
+                    backing = CodeBlock.of("new $T((java.util.List) namedCollection($S))",
+                            java.util.ArrayList.class, listRef.instanceId());
+                } else {
+                    backing = CodeBlock.of("new $T<>($T.of($L))",
+                            java.util.ArrayList.class, java.util.List.class, value);
+                }
                 if (initProxyIds.isEmpty()) {
-                    init.addStatement("this.self.$L(new $T<>(new $T<>($T.of($L)), this.collectionSink(this.self, $S)), this)",
-                            member.member().setterCtx(), PlanModel.OBSERVABLE_LIST, java.util.ArrayList.class,
-                            java.util.List.class, value, member.member().tokenId());
+                    init.addStatement("this.self.$L(new $T<>($L, this.collectionSink(this.self, $S)), this)",
+                            member.member().setterCtx(), PlanModel.OBSERVABLE_LIST, backing, member.member().tokenId());
                 } else {
                     CodeBlock proxyList = CodeBlock.join(initProxyIds.stream().map(id -> CodeBlock.of("$S", id)).toList(), ", ");
-                    init.addStatement("this.self.$L(new $T<>(new $T<>($T.of($L)), this.collectionSinkWithProxies(this.self, $S, $T.of($L))), this)",
-                            member.member().setterCtx(), PlanModel.OBSERVABLE_LIST, java.util.ArrayList.class,
-                            java.util.List.class, value, member.member().tokenId(), java.util.List.class, proxyList);
+                    init.addStatement("this.self.$L(new $T<>($L, this.collectionSinkWithProxies(this.self, $S, $T.of($L))), this)",
+                            member.member().setterCtx(), PlanModel.OBSERVABLE_LIST, backing, member.member().tokenId(), java.util.List.class, proxyList);
                 }
                 // addRootMember 只收单实体；集合成员的元素由实例构建自行注册
                 continue;
@@ -261,6 +277,16 @@ public final class WorldContextEmitter {
             return model.literalCode(type, kind, scalar.rawValue());
         }
         if (spec instanceof CompilePlanIR.RefSpec ref) {
+            // 1201-6 收割修复：RefSpec 指向集合/映射实例时必须走 namedCollection——
+            // newNamedInstance 的 switch 只登记对象实例，集合 id 落 default 返回 null
+            // （成员引用处 0 拍即 NPE），或单实体强转集合直接编译失败（sc-b"5号线途径区间"实证形态）
+            boolean refIsCollection = model.instances.stream()
+                    .anyMatch(i -> i.instanceId().equals(ref.instanceId())
+                            && (i.spec() instanceof CompilePlanIR.ListSpec
+                                    || i.spec() instanceof CompilePlanIR.MapSpec));
+            if (refIsCollection) {
+                return CodeBlock.of("($T) namedCollection($S)", type, ref.instanceId());
+            }
             TypeInfo target = model.types.get(ref.typeId());
             TypeName cast = PlanModel.isEntity(type) ? type : (target == null ? type : target.entity());
             return CodeBlock.of("($T) namedInstance($S)", cast, ref.instanceId());

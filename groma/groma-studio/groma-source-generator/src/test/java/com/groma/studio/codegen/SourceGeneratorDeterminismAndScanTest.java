@@ -13,6 +13,11 @@ import java.util.regex.Pattern;
  */
 class SourceGeneratorDeterminismAndScanTest {
 
+    @org.junit.jupiter.api.AfterAll
+    static void resetCnnFlag() {
+        System.clearProperty("groma.naming.cnn.enabled");
+    }
+
     private static final Pattern NP_R01_STDOUT = Pattern.compile("System\\.(out|err)\\.|printStackTrace\\(");
     private static final Pattern NP_R02_UNSEEDED_SHUFFLE = Pattern.compile("Collections\\.shuffle\\(\\s*[A-Za-z0-9_.]+\\s*\\)");
     private static final Pattern NP_R04_UNSEEDED_RNG = Pattern.compile("ThreadLocalRandom|new Random\\(");
@@ -22,6 +27,9 @@ class SourceGeneratorDeterminismAndScanTest {
 
     @Test
     void sameIrProducesByteIdenticalFiveLayerCodeAndPassesAllScanRules() {
+        // 基线锁定：fixture 断言钉死"词典+拼音"命名（CNN 权重不入库，见 1201-2 收割）。
+        // 本地放置权重后 CNN 会改变派生名，这里显式禁用以保证基线稳定可复现。
+        System.setProperty("groma.naming.cnn.enabled", "false");
         GromaModuleIR sampleIr = buildEmergencyAndPythonHybridFixture();
         GromaModuleSourceGeneratorFacade generator = new GromaModuleSourceGeneratorFacade();
 
@@ -84,14 +92,18 @@ class SourceGeneratorDeterminismAndScanTest {
                 .filter(entry -> entry.getKey().contains("/controller/") && entry.getKey().endsWith("Controller.java"))
                 .map(Map.Entry::getValue).findFirst().orElseThrow();
         Assertions.assertTrue(controllerCode.contains(
-                "operationId = \"emergency_deduction_threeStationTwoSectionWaterloggingYuTrainRunning_startSession\""));
+                        "operationId = \"emergency_deduction_threeStationTwoSectionWaterloggingYuTrainRunning_startSession\""),
+                () -> "operationId 漂移，实际：\n" + controllerCode
+                        .lines().filter(l -> l.contains("operationId")).limit(3)
+                        .reduce("", (a, b) -> a + b + "\n"));
         Assertions.assertTrue(controllerCode.contains("responseCode = \"200\""));
         Assertions.assertTrue(controllerCode.contains("description = \"调用成功，返回统一 Result 载荷\""));
         Assertions.assertTrue(controllerCode.contains("description = \"推演会话 ID\""));
         Assertions.assertTrue(controllerCode.contains("implementation = "));
         Assertions.assertTrue(controllerCode.contains("StartDTO.class"));
         Assertions.assertTrue(controllerCode.contains(
-                "modelCode=emergency-deduction, sceneCode=threeStationTwoSectionWaterloggingYuTrainRunning"));
+                        "modelCode=emergency-deduction, sceneCode=threeStationTwoSectionWaterloggingYuTrainRunning"),
+                () -> "Controller 元数据漂移，实际片段：\n" + controllerCode.substring(0, Math.min(controllerCode.length(), 3000)));
 
         // 验证异构 Python 脚本被安全剥离到 resources/scripts/，没有污染 Java 编译单元
         boolean hasExtractedPy = files.keySet().stream().anyMatch(k -> k.startsWith("src/main/resources/scripts/") && k.endsWith(".py"));

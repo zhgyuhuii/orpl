@@ -679,8 +679,14 @@ cb.add("default -> { }\n");
                 acc += sum > 0.0D ? next.probability() / sum : 1.0D / entry.getValue().size();
                 String bound = String.valueOf(acc);
                 if (i == entry.getValue().size() - 1) {
-                    // 末成员兜底：概率归一后落在前面所有成员之外（浮点余量）时必中
-                    cb.addStatement("activate($L)", next.targetPc());
+                    // 末成员兜底：概率归一后落在前面所有成员之外（浮点余量）时必中。
+                    // 1201-6 收割修复：此前 else-if 链只开不闭（N-1 层 { 未闭合，潜伏编译雷
+                    // ——同构的 emitPostActions 已修闭合，此处漏网；真实语料互斥组 <2 未触发），
+                    // 末成员 activate 落在最内层 else 后统一收拢全部 opened 块。
+                    emitActivation(cb, next);
+                    for (int k = 0; k < entry.getValue().size() - 1; k++) {
+                        cb.endControlFlow();
+                    }
                 } else {
                     // palantir javapoet 0.5.0：else-if 链必须 nextControlFlow（endControlFlow("else")
                     // 是 do-while 收尾语义，生成 `} else;` 空语句，互斥采样会静默失效——实测踩雷）
