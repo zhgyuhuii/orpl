@@ -37,6 +37,11 @@ class CleanServiceExportAndEcjCompileTest {
     private static final Pattern NP_R05_SYNCHRONIZED = Pattern.compile("\\bsynchronized\\b");
     private static final Pattern NP_R08_HARDCODED_BEAN = Pattern.compile("@Qualifier\\(\"|@(Service|Component|RestController)\\(\"");
     private static final Pattern NP_R10_LEGACY_PKG = Pattern.compile("import\\s+com\\.okip\\.opm\\.");
+    // 1201-10 收割（AI 代码沙箱门禁内核）：CLEAN 出码产物同样严禁高危逃逸 API
+    private static final Pattern NP_R11_DANGEROUS_API = Pattern.compile(
+            "System\\.exit\\s*\\(|Runtime\\.getRuntime\\(\\)\\.exec|new\\s+ProcessBuilder"
+                    + "|sun\\.misc\\.Unsafe|setAccessible\\s*\\(\\s*true\\s*\\)"
+                    + "|new\\s+Thread\\s*\\(|Thread\\.sleep\\s*\\(");
 
     @TempDir
     Path tempDir;
@@ -210,6 +215,7 @@ class CleanServiceExportAndEcjCompileTest {
             Assertions.assertFalse(NP_R05_SYNCHRONIZED.matcher(code).find(), "违反 NP-R05 (禁止 synchronized): " + path);
             Assertions.assertFalse(NP_R08_HARDCODED_BEAN.matcher(code).find(), "违反 NP-R08 (禁止硬编码 Bean 名): " + path);
             Assertions.assertFalse(NP_R10_LEGACY_PKG.matcher(code).find(), "违反 NP-R10: " + path);
+            Assertions.assertFalse(NP_R11_DANGEROUS_API.matcher(code).find(), "违反 NP-R11 (高危逃逸 API): " + path);
         }
     }
 

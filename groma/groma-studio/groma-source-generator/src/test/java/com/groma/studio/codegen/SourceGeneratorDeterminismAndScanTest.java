@@ -24,6 +24,12 @@ class SourceGeneratorDeterminismAndScanTest {
     private static final Pattern NP_R05_SYNCHRONIZED = Pattern.compile("\\bsynchronized\\b");
     private static final Pattern NP_R08_HARDCODED_BEAN = Pattern.compile("@Qualifier\\(\"|@(Service|Component|RestController)\\(\"");
     private static final Pattern NP_R10_LEGACY_PKG = Pattern.compile("import\\s+com\\.okip\\.opm\\.");
+    // 1201-10 收割（AI 代码沙箱门禁内核）：生成产物严禁高危逃逸 API（平台自身不受限——
+    // connector 的 ProcessBuilder 外部程序桥是设计内能力；此门禁只针对出码产物）
+    private static final Pattern NP_R11_DANGEROUS_API = Pattern.compile(
+            "System\\.exit\\s*\\(|Runtime\\.getRuntime\\(\\)\\.exec|new\\s+ProcessBuilder"
+                    + "|sun\\.misc\\.Unsafe|setAccessible\\s*\\(\\s*true\\s*\\)"
+                    + "|new\\s+Thread\\s*\\(|Thread\\.sleep\\s*\\(");
 
     @Test
     void sameIrProducesByteIdenticalFiveLayerCodeAndPassesAllScanRules() {
@@ -128,6 +134,7 @@ class SourceGeneratorDeterminismAndScanTest {
             Assertions.assertFalse(NP_R05_SYNCHRONIZED.matcher(code).find(), "违反 NP-R05 (禁止 synchronized): " + path);
             Assertions.assertFalse(NP_R08_HARDCODED_BEAN.matcher(code).find(), "违反 NP-R08 (手写 Bean 前缀): " + path);
             Assertions.assertFalse(NP_R10_LEGACY_PKG.matcher(code).find(), "违反 NP-R10 (引用存量包): " + path);
+            Assertions.assertFalse(NP_R11_DANGEROUS_API.matcher(code).find(), "违反 NP-R11 (高危逃逸 API): " + path);
         }
     }
 
