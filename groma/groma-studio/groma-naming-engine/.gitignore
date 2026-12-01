@@ -1,0 +1,3 @@
+# CNN 翻译模型权重由 tools/cnn-zh2en-trainer/train_and_export.py 本地训练导出（约 4MB 二进制，不进 git），
+# 运行期由 JarSiblingModelLocator 从 classpath 释放至 jar 同级 models/cnn-zh2en/，缺失时降级拼音兜底
+src/main/resources/models/

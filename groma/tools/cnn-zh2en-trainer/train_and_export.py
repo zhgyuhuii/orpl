@@ -14,6 +14,7 @@ groma-naming-engine 的 CnnConvS2SeqTranslator 严丝合缝：
   groma-naming-engine/src/main/resources/models/cnn-zh2en/{encoder.onnx, decoder.onnx, vocab.json}
 （该目录已 gitignore；部署时放入 jar 同级 models/cnn-zh2en/ 或随包 resources 分发均自动生效）
 """
+import copy
 import json
 import math
 import random
@@ -131,7 +132,9 @@ def main():
         s_ids = [src_vocab[role]] + [src_vocab.get(c, 1) for c in zh[:28]] + [3]
         t_ids = [2] + [tgt_vocab[t] for t in en_tokens[:10]] + [3]
         encoded.append((s_ids, t_ids))
-    for epoch in range(45):
+    best_loss = float("inf")
+    best_states = None
+    for epoch in range(120):
         random.shuffle(encoded)
         total_loss = 0.0
         for i in range(0, len(encoded), 32):
@@ -145,10 +148,19 @@ def main():
             loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), tgt_tensor[:, 1:].reshape(-1), ignore_index=0)
             optim.zero_grad()
             loss.backward()
+            # 梯度裁剪：GLU 卷积栈 + lr=3e-3 在 45 轮内易发散（实测 epoch 30 loss 冲到 33 万），必须裁剪稳住
+            torch.nn.utils.clip_grad_norm_(list(encoder.parameters()) + list(decoder.parameters()), 1.0)
             optim.step()
             total_loss += loss.item()
+        # 保留历史最优权重：导出永远用 loss 最低一轮，后期发散不影响产物
+        if total_loss < best_loss:
+            best_loss = total_loss
+            best_states = (copy.deepcopy(encoder.state_dict()), copy.deepcopy(decoder.state_dict()))
         if (epoch + 1) % 15 == 0:
-            print(f"[Epoch {epoch + 1}/45] loss={total_loss:.4f}")
+            print(f"[Epoch {epoch + 1}/120] loss={total_loss:.4f} (best={best_loss:.4f})")
+    encoder.load_state_dict(best_states[0])
+    decoder.load_state_dict(best_states[1])
+    print(f"采用最优轮权重导出，best loss={best_loss:.4f}")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     encoder.eval()
