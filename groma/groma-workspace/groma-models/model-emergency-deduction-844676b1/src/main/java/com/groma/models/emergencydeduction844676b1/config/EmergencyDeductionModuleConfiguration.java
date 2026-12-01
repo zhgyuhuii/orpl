@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class EmergencyDeductionModuleConfiguration {
     @Bean
-    public GromaModuleRuntime moduleRuntime() {
+    public GromaModuleRuntime emergencyDeductionModuleRuntime() {
         return new EmergencyDeductionModuleRuntime();
     }
 }

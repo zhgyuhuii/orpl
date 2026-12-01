@@ -35,6 +35,13 @@ public class DefaultSceneSceneStartDTO {
         dto.startPaused = startParams != null && Boolean.TRUE.equals(startParams.get("startPaused"));
         if (startParams != null) {
             dto.initialOverrides.putAll(startParams);
+            dto.initialOverrides.remove("seed");
+            dto.initialOverrides.remove("startPaused");
+            Object overrides = startParams.get("initialOverrides");
+            if (overrides instanceof Map<?, ?> nestedOverrides) {
+                dto.initialOverrides.remove("initialOverrides");
+                nestedOverrides.forEach((key, value) -> dto.initialOverrides.put(String.valueOf(key), value));
+            }
         }
         return dto;
     }

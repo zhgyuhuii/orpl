@@ -1,7 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.groma</groupId>
@@ -9,7 +7,6 @@
         <version>1.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
     <artifactId>groma-runtime</artifactId>
     <packaging>jar</packaging>
     <name>Groma Runtime Host</name>
@@ -19,7 +16,6 @@
     <description>Groma 纯运行宿主（零 groma-studio 依赖，收割 1030-4）：会话 REST/WS/MCP 运行面 +
         插件目录 JAR 挂载（引擎对齐 RuntimeMountSource 体系）。主仓保留 exec classifier 供
         groma-bootstrap 编译引用；独立导出工程由 ExportService 自动移除该节点后直接产出可执行 JAR。</description>
-
     <dependencies>
         <dependency>
             <groupId>com.groma</groupId>
@@ -67,8 +63,12 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
-
     <build>
         <finalName>groma-runtime</finalName>
         <plugins>
@@ -106,9 +106,7 @@
                         <configuration>
                             <target>
                                 <mkdir dir="${project.basedir}/../dist"/>
-                                <copy file="${project.build.directory}/${groma.runtime.packaged-jar}"
-                                      tofile="${project.basedir}/../dist/groma-runtime.jar"
-                                      overwrite="true" failonerror="false"/>
+                                <copy failonerror="false" file="${project.build.directory}/${groma.runtime.packaged-jar}" overwrite="true" tofile="${project.basedir}/../dist/groma-runtime.jar"/>
                             </target>
                         </configuration>
                     </execution>
@@ -116,7 +114,6 @@
             </plugin>
         </plugins>
     </build>
-
     <profiles>
         <profile>
             <id>bundle-models</id>
@@ -124,7 +121,21 @@
                 <activeByDefault>true</activeByDefault>
             </activation>
             <dependencies>
-                <!-- 独立工程导出/原地同步时自动注入所选 model-* 坐标 -->
+                <dependency>
+                    <groupId>com.groma</groupId>
+                    <artifactId>model-emergency-deduction</artifactId>
+                    <version>1.0.0</version>
+                </dependency>
+                <dependency>
+                    <groupId>com.groma</groupId>
+                    <artifactId>model-info-hub-v1</artifactId>
+                    <version>1.0.0</version>
+                </dependency>
+                <dependency>
+                    <groupId>com.groma</groupId>
+                    <artifactId>model-xun-hui-v1</artifactId>
+                    <version>1.0.0</version>
+                </dependency>
             </dependencies>
         </profile>
     </profiles>

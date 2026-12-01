@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -48,9 +50,25 @@ class DapRealModelDrillTest {
                 "breakpoints", List.of(Map.of("line", bpLine, "condition", "", "logMessage", "")))));
 
         GromaSessionManager manager = new GromaSessionManager(null, 4);
+        CountDownLatch stopped = new CountDownLatch(1);
         try {
             String scene = runtime.scenes().get(0).sceneCode();
             AtomicReference<GromaProcessTask> rainfallTask = new AtomicReference<>();
+            Thread control = new Thread(() -> {
+                try {
+                    if (!stopped.await(10, TimeUnit.SECONDS)) {
+                        return;
+                    }
+                    router.handleDapRequest("dbg_real", new DapProtocolModels.DapRequest(
+                            2, "setVariable", Map.of("name", "tick", "value", 999)));
+                    router.handleDapRequest("dbg_real", new DapProtocolModels.DapRequest(3, "continue", Map.of()));
+                    router.handleDapRequest("dbg_real", new DapProtocolModels.DapRequest(4, "setBreakpoints", Map.of(
+                            "file", taskFile, "breakpoints", List.of())));
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            control.start();
             String sessionId = manager.startSession(runtime, scene, Map.of(), 42L, true, ctx -> {
                 var rain = ctx.spawn(runtime.newEntity("Rainfall", "dap-rain-1"));
                 var task = runtime.startManually("dv:designView_fjlFgY29HmzqjbmHxYC", ctx, rain,
@@ -67,7 +85,10 @@ class DapRealModelDrillTest {
                             return;
                         }
                         debug.onLineProbe(taskFile, line, "execNode", ctx.getTickIndex(),
-                                "dap-rain-1", Map.of("tick", ctx.getTickIndex()), STOPPED::set);
+                                "dap-rain-1", Map.of("tick", ctx.getTickIndex()), event -> {
+                                    STOPPED.set(event);
+                                    stopped.countDown();
+                                });
                     } catch (Exception ex) {
                         throw new RuntimeException(ex);
                     }
@@ -78,18 +99,6 @@ class DapRealModelDrillTest {
             Assertions.assertNotNull(rainfallTask.get(), "降雨任务应已创建");
 
             // 推步触发探针；控制线程在线改值并 continue（挂起发生在单写者/调用线程）
-            // 控制线程：3 秒后无条件在线改值并 continue（无论是否挂起，resume 均安全）
-            Thread control = new Thread(() -> {
-                try {
-                    Thread.sleep(3_000L);
-                    router.handleDapRequest("dbg_real", new DapProtocolModels.DapRequest(
-                            2, "setVariable", Map.of("name", "tick", "value", 999)));
-                    router.handleDapRequest("dbg_real", new DapProtocolModels.DapRequest(3, "continue", Map.of()));
-                } catch (InterruptedException ex) {
-                    Thread.currentThread().interrupt();
-                }
-            });
-            control.start();
             WorldSnapshot snapshot = manager.stepSession(sessionId, 5);
             control.join(5_000L);
 

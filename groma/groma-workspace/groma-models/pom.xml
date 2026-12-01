@@ -11,12 +11,12 @@
     </parent>
     <artifactId>groma-models</artifactId>
     <packaging>pom</packaging>
-    <name>Groma Compiled Models Aggregator</name>
+    <name>Groma Compiled Business Models</name>
     <modules>
-        <module>model-emergency-deduction-844676b1</module>
+            <module>model-emergency-deduction-844676b1</module>
+        <module>model-info-hub-v1-bc37b778</module>
         <module>model-xun-hui-v1-bc37b778</module>
     </modules>
-
     <dependencies>
         <dependency>
             <groupId>com.groma</groupId>

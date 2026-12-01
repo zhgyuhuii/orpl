@@ -40,6 +40,11 @@ class SourceGeneratorDeterminismAndScanTest {
         Assertions.assertTrue(files.containsKey(".groma/groma-symbols.lock.json"));
         Assertions.assertFalse(files.containsKey("groma-symbols.lock.json"));
         Assertions.assertTrue(files.containsKey("src/main/resources/META-INF/groma/mcp/manifest.json"));
+        String configurationCode = files.entrySet().stream()
+                .filter(entry -> entry.getKey().endsWith("ModuleConfiguration.java"))
+                .map(Map.Entry::getValue).findFirst().orElseThrow();
+        Assertions.assertTrue(configurationCode.contains("ModuleRuntime()"));
+        Assertions.assertFalse(configurationCode.contains(" moduleRuntime()"), "多模型合包时运行时 Bean 名必须唯一");
 
         // 验证布尔属性遵循阿里巴巴规约去掉了“是否/is”前缀：是否放行 -> releaseAllowed + isReleaseAllowed()
         String sectionEntityCode = files.get("src/main/java/com/groma/models/emergencydeduction/model/entity/MetroSectionEntity.java");
@@ -70,6 +75,10 @@ class SourceGeneratorDeterminismAndScanTest {
         Assertions.assertTrue(dtoCode.contains("title = \"初始实体覆盖参数\""));
         Assertions.assertTrue(dtoCode.contains("example = \"0\""));
         Assertions.assertTrue(dtoCode.contains("example = \"{}\""));
+        Assertions.assertTrue(dtoCode.contains("dto.initialOverrides.remove(\"seed\")"));
+        Assertions.assertTrue(dtoCode.contains("dto.initialOverrides.remove(\"startPaused\")"));
+        Assertions.assertTrue(dtoCode.contains("instanceof Map<?, ?> nestedOverrides"));
+        Assertions.assertTrue(dtoCode.contains("dto.initialOverrides.remove(\"initialOverrides\")"));
 
         String controllerCode = files.entrySet().stream()
                 .filter(entry -> entry.getKey().contains("/controller/") && entry.getKey().endsWith("Controller.java"))
@@ -79,6 +88,8 @@ class SourceGeneratorDeterminismAndScanTest {
         Assertions.assertTrue(controllerCode.contains("responseCode = \"200\""));
         Assertions.assertTrue(controllerCode.contains("description = \"调用成功，返回统一 Result 载荷\""));
         Assertions.assertTrue(controllerCode.contains("description = \"推演会话 ID\""));
+        Assertions.assertTrue(controllerCode.contains("implementation = "));
+        Assertions.assertTrue(controllerCode.contains("StartDTO.class"));
         Assertions.assertTrue(controllerCode.contains(
                 "modelCode=emergency-deduction, sceneCode=threeStationTwoSectionWaterloggingYuTrainRunning"));
 

@@ -1,0 +1,12 @@
+target/
+dist/
+.groma-data/
+archives/
+export/
+exports/
+.staging-*/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log

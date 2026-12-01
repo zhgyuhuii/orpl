@@ -101,6 +101,13 @@ public final class DtoWsRepositoryLayerEmitter {
                         Boolean.class, "startPaused")
                 .beginControlFlow("if (startParams != null)")
                 .addStatement("dto.initialOverrides.putAll(startParams)")
+                .addStatement("dto.initialOverrides.remove($S)", "seed")
+                .addStatement("dto.initialOverrides.remove($S)", "startPaused")
+                .addStatement("Object overrides = startParams.get($S)", "initialOverrides")
+                .beginControlFlow("if (overrides instanceof Map<?, ?> nestedOverrides)")
+                .addStatement("dto.initialOverrides.remove($S)", "initialOverrides")
+                .addStatement("nestedOverrides.forEach((key, value) -> dto.initialOverrides.put(String.valueOf(key), value))")
+                .endControlFlow()
                 .endControlFlow()
                 .addStatement("return dto")
                 .build());

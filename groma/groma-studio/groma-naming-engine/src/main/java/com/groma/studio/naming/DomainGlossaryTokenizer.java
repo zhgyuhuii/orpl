@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 
 /**
@@ -61,6 +62,9 @@ public final class DomainGlossaryTokenizer {
         d.put("会话记录", "session_record");
         d.put("航路规划", "route_planning");
         d.put("同步到达", "sync_arrival");
+        d.put("讯汇", "info_hub");
+        d.put("管涌险情", "piping_risk");
+        d.put("蓄滞洪区", "flood_detention_basin");
         d.put("无人机", "uav");
         d.put("海岛", "island");
         d.put("巡检", "patrol");
@@ -192,13 +196,31 @@ public final class DomainGlossaryTokenizer {
             if (segment.matches("^[A-Za-z0-9_]+$")) {
                 splitCamelOrSnake(segment, tokens);
             } else {
-                forwardMaxMatchChinese(segment, tokens);
+                forwardMaxMatchChinese(segment, tokens, false);
             }
         }
         return tokens.isEmpty() ? List.of("element") : tokens;
     }
 
-    private void forwardMaxMatchChinese(String text, List<String> out) {
+    public Optional<List<String>> translateByGlossary(String cleanedText) {
+        List<String> tokens = new ArrayList<>();
+        if (cleanedText == null || cleanedText.isBlank()) {
+            return Optional.empty();
+        }
+        for (String segment : cleanedText.split("\\s+")) {
+            if (segment.isEmpty()) {
+                continue;
+            }
+            if (segment.matches("^[A-Za-z0-9_]+$")) {
+                splitCamelOrSnake(segment, tokens);
+            } else if (!forwardMaxMatchChinese(segment, tokens, true)) {
+                return Optional.empty();
+            }
+        }
+        return tokens.isEmpty() ? Optional.empty() : Optional.of(List.copyOf(tokens));
+    }
+
+    private boolean forwardMaxMatchChinese(String text, List<String> out, boolean failOnUnknown) {
         int len = text.length();
         int i = 0;
         while (i < len) {
@@ -234,6 +256,8 @@ public final class DomainGlossaryTokenizer {
                 String single = String.valueOf(ch);
                 if (BUILTIN_DICT.containsKey(single)) {
                     Collections.addAll(out, BUILTIN_DICT.get(single).split("_"));
+                } else if (failOnUnknown) {
+                    return false;
                 } else if (COMMON_CHAR_SYLLABLES.containsKey(ch)) {
                     out.add(COMMON_CHAR_SYLLABLES.get(ch));
                 } else {
@@ -244,6 +268,7 @@ public final class DomainGlossaryTokenizer {
                 i++;
             }
         }
+        return true;
     }
 
     /**

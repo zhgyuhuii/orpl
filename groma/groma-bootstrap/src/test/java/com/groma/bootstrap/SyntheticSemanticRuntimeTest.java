@@ -191,7 +191,9 @@ class SyntheticSemanticRuntimeTest {
 
             var other = pipeline.buildFromCorpus(dir.resolve("rm-c2-a.json"), dir.resolve("rm-c2-b.json"));
             Assertions.assertNotEquals(first.modelCode(), other.modelCode(), "异语料应派生不同模型编码（并存）");
-            Assertions.assertEquals(2, registry.listMounted().stream().map(m -> m.runtime().modelCode()).distinct().count(),
+            Assertions.assertEquals(2, registry.listMounted().stream()
+                            .filter(m -> !"bundled".equals(m.mountKind()))
+                            .map(m -> m.runtime().modelCode()).distinct().count(),
                     "两个异源模型应同时挂载");
         } finally {
             sessions.close();

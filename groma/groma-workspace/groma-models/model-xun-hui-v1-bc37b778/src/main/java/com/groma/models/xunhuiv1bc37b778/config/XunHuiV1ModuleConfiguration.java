@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class XunHuiV1ModuleConfiguration {
     @Bean
-    public GromaModuleRuntime moduleRuntime() {
+    public GromaModuleRuntime xunHuiV1ModuleRuntime() {
         return new XunHuiV1ModuleRuntime();
     }
 }

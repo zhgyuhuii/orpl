@@ -40,6 +40,9 @@ public final class ServiceLayerEmitter {
     private static final ClassName PATH_VARIABLE = ClassName.get("org.springframework.web.bind.annotation", "PathVariable");
     private static final ClassName REQUEST_PARAM = ClassName.get("org.springframework.web.bind.annotation", "RequestParam");
     private static final ClassName REQUEST_BODY = ClassName.get("org.springframework.web.bind.annotation", "RequestBody");
+    private static final ClassName SWAGGER_REQUEST_BODY = ClassName.get("io.swagger.v3.oas.annotations.parameters", "RequestBody");
+    private static final ClassName CONTENT = ClassName.get("io.swagger.v3.oas.annotations.media", "Content");
+    private static final ClassName SCHEMA = ClassName.get("io.swagger.v3.oas.annotations.media", "Schema");
     private static final ClassName CONFIGURATION = ClassName.get("org.springframework.context.annotation", "Configuration");
     private static final ClassName BEAN = ClassName.get("org.springframework.context.annotation", "Bean");
 
@@ -200,17 +203,32 @@ public final class ServiceLayerEmitter {
                 .addStatement("this.moduleRuntime = moduleRuntime").addStatement("this.sessionManager = sessionManager").build());
 
         // POST /sessions
+        ClassName startDto = ClassName.get(model.basePkg + ".model.dto",
+                DtoWsRepositoryLayerEmitter.startDtoSimple(scene));
         cb.addMethod(operation(scene, "startSession", "启动场景推演会话（startPaused=true 时创建为暂停态，仅响应逐步推进）")
                 .addAnnotation(AnnotationSpec.builder(POST_MAPPING).addMember("value", "$S", "/sessions").build())
-                .addParameter(requestBodyParameter(PlanModel.mapOfObjects(), "startParams",
-                        "场景启动参数；支持 seed、startPaused 与初始实体覆盖键值"))
+                .addAnnotation(AnnotationSpec.builder(SWAGGER_REQUEST_BODY)
+                        .addMember("required", "false")
+                        .addMember("description", "$S", "场景启动参数；支持 seed、startPaused 与初始实体覆盖键值")
+                        .addMember("content", "$L", AnnotationSpec.builder(CONTENT)
+                                .addMember("mediaType", "$S", "application/json")
+                                .addMember("schema", "$L", AnnotationSpec.builder(SCHEMA)
+                                        .addMember("implementation", "$T.class", startDto).build())
+                                .build())
+                        .build())
+                .addParameter(ParameterSpec.builder(PlanModel.mapOfObjects(), "startParams")
+                        .addAnnotation(AnnotationSpec.builder(REQUEST_BODY).addMember("required", "false").build())
+                        .addAnnotation(AnnotationSpec.builder(PlanModel.PARAMETER)
+                                .addMember("description", "$S", "场景启动参数；支持 seed、startPaused 与初始实体覆盖键值")
+                                .addMember("required", "false").build())
+                        .build())
                 .returns(PlanModel.resultOf(PlanModel.STRING_TYPE))
                 .addCode("""
                         // 强类型启动参数收口（设计说明书 3.1 三件套）：线格式与既有 REST 契约完全一致
                         $T dto = $T.fromMap(startParams);
                         return $T.ok(sessionManager.startSession(moduleRuntime, $S, dto.getInitialOverrides(), dto.getSeed(), dto.getStartPaused()));
-                        """, ClassName.get(model.basePkg + ".model.dto", DtoWsRepositoryLayerEmitter.startDtoSimple(scene)),
-                        ClassName.get(model.basePkg + ".model.dto", DtoWsRepositoryLayerEmitter.startDtoSimple(scene)),
+                        """, startDto,
+                        startDto,
                         PlanModel.RESULT, scene.sceneCode()).build());
         // GET /sessions
         cb.addMethod(operation(scene, "listSessions", "列出本场景在途会话摘要")
@@ -293,22 +311,15 @@ public final class ServiceLayerEmitter {
                         .addMember("example", "$S", "session-001").build()).build();
     }
 
-    private static ParameterSpec requestBodyParameter(TypeName type, String name, String description) {
-        return ParameterSpec.builder(type, name)
-                .addAnnotation(AnnotationSpec.builder(REQUEST_BODY).addMember("required", "false").build())
-                .addAnnotation(AnnotationSpec.builder(PlanModel.PARAMETER)
-                        .addMember("description", "$S", description)
-                        .addMember("required", "false").build()).build();
-    }
-
     // ------------------------------------------------------------------ 模块装配
 
     /** 把本模型的运行时入口登记为 Spring Bean（控制器据此拿到同一个运行时实例） */
     public JavaFile emitConfiguration() {
         ClassName cn = ClassName.get(model.basePkg + ".config", model.runtimeSimple.replace("ModuleRuntime", "") + "ModuleConfiguration");
+        String runtimeBeanMethod = Character.toLowerCase(model.runtimeSimple.charAt(0)) + model.runtimeSimple.substring(1);
         TypeSpec config = TypeSpec.classBuilder(cn).addModifiers(Modifier.PUBLIC).addAnnotation(CONFIGURATION)
                 .addJavadoc("模型「$L」装配：登记运行时入口单例（Bean 名由宿主的全限定名生成器隔离，多模型零冲突）\n", model.modelLabel)
-                .addMethod(MethodSpec.methodBuilder("moduleRuntime").addAnnotation(BEAN).addModifiers(Modifier.PUBLIC)
+                .addMethod(MethodSpec.methodBuilder(runtimeBeanMethod).addAnnotation(BEAN).addModifiers(Modifier.PUBLIC)
                         .returns(PlanModel.MODULE_RUNTIME)
                         .addStatement("return new $T()", model.runtimeCn).build())
                 .build();

@@ -7,13 +7,17 @@ import com.groma.base.engine.runtime.GromaSessionManager;
 import com.groma.base.engine.runtime.RuntimeMountSource;
 import com.groma.base.mcp.registry.ModelToolRegistrar;
 import com.groma.runtime.mount.JarModelMounter;
+import com.groma.runtime.mount.PluginRestControllerRegistrar;
 import com.groma.runtime.registry.GromaModelRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,10 +57,19 @@ public class RuntimeConfiguration {
     }
 
     @Bean
+    public PluginRestControllerRegistrar pluginRestControllerRegistrar(
+            ApplicationContext applicationContext,
+            GromaSessionManager sessions,
+            @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping handlerMapping) {
+        return new PluginRestControllerRegistrar(applicationContext, sessions, handlerMapping);
+    }
+
+    @Bean
     public GromaModelRegistry gromaModelRegistry(
             GromaSessionManager sessions,
             List<RuntimeMountSource> mountSources,
             JarModelMounter jarModelMounter,
+            PluginRestControllerRegistrar webRegistrar,
             ObjectProvider<GromaModuleRuntime> runtimeBeansProvider,
             ObjectProvider<ModelToolRegistrar> mcpToolRegistrarProvider,
             ObjectProvider<GromaWorldContext.ExternalScriptIoExecutor> scriptIoExecutorProvider) {
@@ -89,8 +102,15 @@ public class RuntimeConfiguration {
                         return registry.unmountJar(modelCode);
                     }
                 },
-                (modelCode, pluginCl) -> registry.onModelMounted(modelCode),
-                modelCode -> log.debug("[RuntimeConfiguration] 模型 JAR [{}] 已卸载", modelCode));
+                (modelCode, pluginCl) -> {
+                    registry.onModelMounted(modelCode);
+                    registry.peekRuntime(modelCode).ifPresent(
+                            runtime -> webRegistrar.register(modelCode, pluginCl, runtime));
+                },
+                modelCode -> {
+                    webRegistrar.unregister(modelCode);
+                    log.debug("[RuntimeConfiguration] 模型 JAR [{}] 已卸载", modelCode);
+                });
         return registry;
     }
 
