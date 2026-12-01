@@ -54,3 +54,10 @@ groma/groma-workspace/dist/
 groma/groma-workspace/export/
 groma/groma-workspace/exports/
 groma/groma-workspace/.staging-*/
+
+# --- CNN 命名翻译权重（tools/cnn-zh2en-trainer 训练产物，二进制不入库；
+# 部署时放入 jar 同级 models/cnn-zh2en/ 或本地构建时放回 resources 即生效）---
+groma/groma-studio/groma-naming-engine/src/main/resources/models/
+
+# --- 外部模型审计会话快照（1201-*.html，与 code*.html 同类：AI 外部产物不入库）---
+/1201/
