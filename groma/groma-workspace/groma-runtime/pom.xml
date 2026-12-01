@@ -131,11 +131,6 @@
                     <artifactId>model-info-hub-v1</artifactId>
                     <version>1.0.0</version>
                 </dependency>
-                <dependency>
-                    <groupId>com.groma</groupId>
-                    <artifactId>model-xun-hui-v1</artifactId>
-                    <version>1.0.0</version>
-                </dependency>
             </dependencies>
         </profile>
     </profiles>

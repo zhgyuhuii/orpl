@@ -1,0 +1,2403 @@
+{
+  "manifestFormatVersion" : "1.0",
+  "modelCode" : "emergency-deduction-be0c4252",
+  "modelLabel" : "应急决策推演-关联",
+  "modelVersion" : "20",
+  "processes" : [ {
+    "description" : "执行方圆模型过程「积水变化」（宿主对象：车站）",
+    "entityId" : "a3ae31f2fca0416db515dbbd5359819f",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（车站）",
+          "type" : "string"
+        },
+        "水量变化值" : {
+          "description" : "水量变化值",
+          "type" : "number"
+        }
+      },
+      "required" : [ "hostInstanceId", "水量变化值" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "积水变化",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "ji_shui_bian_hua",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「判断文件是否存在」（宿主对象：文件类型）",
+    "entityId" : "ae6ce890734549a29aa10b5b358bab99",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件类型）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "判断文件是否存在",
+    "outputSchema" : {
+      "properties" : {
+        "是否存在" : {
+          "description" : "是否存在",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "pan_duan_wen_jian_shi_fou_8388",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「列车进入线路」（宿主对象：三站两区间积水与列车运行）",
+    "entityId" : "6cb3e50813844d968e93f7d52bc44d74",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（三站两区间积水与列车运行）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "列车进入线路",
+    "outputSchema" : {
+      "properties" : {
+        "线路与列车" : {
+          "description" : "线路与列车（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "lie_che_jin_ru_xian_lu",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「停站」（宿主对象：列车）",
+    "entityId" : "b4991ae9864a4b67ba3223b607170e2c",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "当前停靠关联" : {
+          "description" : "当前停靠关联（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "当前停靠关联" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "停站",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "ting_zhan",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「确定连接处过水情况」（独立过程）",
+    "entityId" : "4b19b9f71d134f588bb6407e2dee8e49",
+    "inputSchema" : {
+      "properties" : {
+        "本步秒数" : {
+          "description" : "本步秒数",
+          "type" : "integer"
+        },
+        "流量系数" : {
+          "description" : "流量系数",
+          "type" : "number"
+        },
+        "第一侧水面高程" : {
+          "description" : "第一侧水面高程",
+          "type" : "number"
+        },
+        "第一侧积水量" : {
+          "description" : "第一侧积水量",
+          "type" : "number"
+        },
+        "第二侧水面高程" : {
+          "description" : "第二侧水面高程",
+          "type" : "number"
+        },
+        "第二侧积水量" : {
+          "description" : "第二侧积水量",
+          "type" : "number"
+        },
+        "过水宽度" : {
+          "description" : "过水宽度",
+          "type" : "number"
+        },
+        "过水控制高程" : {
+          "description" : "过水控制高程",
+          "type" : "number"
+        }
+      },
+      "required" : [ "过水控制高程", "过水宽度", "第一侧水面高程", "第一侧积水量", "第二侧积水量", "第二侧水面高程", "本步秒数", "流量系数" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "确定连接处过水情况",
+    "outputSchema" : {
+      "properties" : {
+        "当前过水流量" : {
+          "description" : "当前过水流量",
+          "type" : "number"
+        },
+        "本步过水量" : {
+          "description" : "本步过水量",
+          "type" : "number"
+        },
+        "第一侧流向第二侧" : {
+          "description" : "第一侧流向第二侧",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "que_ding_lian_jie_chu_guo_5cd5",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「积水变化」（宿主对象：地铁区间）",
+    "entityId" : "3abf495a21964773849b76d88ff79d9d",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（地铁区间）",
+          "type" : "string"
+        },
+        "水量变化" : {
+          "description" : "水量变化",
+          "type" : "number"
+        }
+      },
+      "required" : [ "hostInstanceId", "水量变化" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "积水变化",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "ji_shui_bian_hua_2",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「进站」（宿主对象：列车）",
+    "entityId" : "8b8a191ab3ee4ade925742c9b27dc55d",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "进站",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "jin_zhan",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「选择目标车站」（宿主对象：水泵调运安排）",
+    "entityId" : "8ed96d2ac61e477dab9881b138d3deb4",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（水泵调运安排）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "选择目标车站",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "xuan_ze_mu_biao_che_zhan",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「判断是否为空文件」（宿主对象：文件类型）",
+    "entityId" : "4da6a71b5a2943d887fd9249ef48d05c",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件类型）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "判断是否为空文件",
+    "outputSchema" : {
+      "properties" : {
+        "是否为空" : {
+          "description" : "是否为空",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "pan_duan_shi_fou_wei_kong_6daf",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「调运水泵至区间」（宿主对象：水泵调运安排）",
+    "entityId" : "d46371c80e74483281015518d991c1ec",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（水泵调运安排）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "调运水泵至区间",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "diao_yun_shui_beng_zhi_qu_jian",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「整理停站结束播报内容」（宿主对象：列车）",
+    "entityId" : "00e1ecd0cd0e46d491fc84b4b8f0e89a",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "车站名称" : {
+          "description" : "车站名称",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "车站名称" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "整理停站结束播报内容",
+    "outputSchema" : {
+      "properties" : {
+        "播报正文" : {
+          "description" : "播报正文",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zheng_li_ting_zhan_jie_sh_7514",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「列车进入线路」（独立过程）",
+    "entityId" : "712d0d0c239a41e79b7b4ebbdf98f74a",
+    "inputSchema" : {
+      "properties" : {
+        "列车" : {
+          "description" : "列车（对象实例标识）",
+          "type" : "string"
+        },
+        "当前停靠关联" : {
+          "description" : "当前停靠关联（对象实例标识）",
+          "type" : "string"
+        },
+        "线路" : {
+          "description" : "线路（对象实例标识）",
+          "type" : "string"
+        },
+        "进入线路里程" : {
+          "description" : "进入线路里程",
+          "type" : "number"
+        }
+      },
+      "required" : [ "列车", "线路", "当前停靠关联", "进入线路里程" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "列车进入线路",
+    "outputSchema" : {
+      "properties" : {
+        "运行关联" : {
+          "description" : "运行关联（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "lie_che_jin_ru_xian_lu_2",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「车站排水」（宿主对象：车站）",
+    "entityId" : "24e5278e1e344669af651c1e243375cd",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（车站）",
+          "type" : "string"
+        },
+        "排水能力" : {
+          "description" : "排水能力",
+          "type" : "number"
+        }
+      },
+      "required" : [ "hostInstanceId", "排水能力" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "车站排水",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "che_zhan_pai_shui",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「播报内容整理」（宿主对象：三站两区间积水与列车运行）",
+    "entityId" : "b74e3c53f1954359ade679670b183da0",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（三站两区间积水与列车运行）",
+          "type" : "string"
+        },
+        "列车名称" : {
+          "description" : "列车名称",
+          "type" : "string"
+        },
+        "线路名称" : {
+          "description" : "线路名称",
+          "type" : "string"
+        },
+        "车站名称" : {
+          "description" : "车站名称",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "列车名称", "线路名称", "车站名称" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "播报内容整理",
+    "outputSchema" : {
+      "properties" : {
+        "正文" : {
+          "description" : "正文",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "bo_bao_nei_rong_zheng_li",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「获取雨量序列」（宿主对象：降雨）",
+    "entityId" : "8fc86200cd7e4a48a15b6d8782cb800a",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（降雨）",
+          "type" : "string"
+        },
+        "原雨量序列" : {
+          "description" : "原雨量序列（对象实例标识）",
+          "type" : "string"
+        },
+        "雨量序列新" : {
+          "description" : "雨量序列新（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "原雨量序列" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "获取雨量序列",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "huo_qu_yu_liang_xu_lie",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「区域与站内水流交换」（宿主对象：车站）",
+    "entityId" : "298f7e2bd38e40bc986a6ae59ccd13da",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（车站）",
+          "type" : "string"
+        },
+        "区域" : {
+          "description" : "区域（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "区域" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "区域与站内水流交换",
+    "outputSchema" : {
+      "properties" : {
+        "当前过水流量" : {
+          "description" : "当前过水流量",
+          "type" : "number"
+        },
+        "本步过水量" : {
+          "description" : "本步过水量",
+          "type" : "number"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "qu_yu_yu_zhan_nei_shui_li_e936",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「水流交换间隔」（宿主对象：车站）",
+    "entityId" : "19b10600868b4cf7a973c37ff9f8cb72",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（车站）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "水流交换间隔",
+    "outputSchema" : {
+      "properties" : {
+        "本步时长" : {
+          "description" : "本步时长",
+          "type" : "integer"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "shui_liu_jiao_huan_jian_ge",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「确定下一站」（宿主对象：列车）",
+    "entityId" : "8dc2fb4c8ff847a593668e65a6d21a0a",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "当前停靠关系" : {
+          "description" : "当前停靠关系（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "当前停靠关系" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "确定下一站",
+    "outputSchema" : {
+      "properties" : {
+        "目标车站" : {
+          "description" : "目标车站（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "que_ding_xia_yi_zhan",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「整理到达终点站播报内容」（宿主对象：三站两区间积水与列车运行）",
+    "entityId" : "8873bc2ff1d94a6d83330aa16e88e544",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（三站两区间积水与列车运行）",
+          "type" : "string"
+        },
+        "列车名" : {
+          "description" : "列车名",
+          "type" : "string"
+        },
+        "线路名" : {
+          "description" : "线路名",
+          "type" : "string"
+        },
+        "车站名" : {
+          "description" : "车站名",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "列车名", "线路名", "车站名" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "整理到达终点站播报内容",
+    "outputSchema" : {
+      "properties" : {
+        "内容" : {
+          "description" : "内容",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zheng_li_dao_da_zhong_dia_a6c6",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「发车准备」（宿主对象：列车）",
+    "entityId" : "94b1a4603f0d42b3a4ac052c23574c08",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "当前停靠关联" : {
+          "description" : "当前停靠关联（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "当前停靠关联" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "发车准备",
+    "outputSchema" : {
+      "properties" : {
+        "是否到达终点站" : {
+          "description" : "是否到达终点站",
+          "type" : "boolean"
+        },
+        "本次是否到达终点站" : {
+          "description" : "本次是否到达终点站",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "fa_che_zhun_bei",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「列车折返」（宿主对象：三站两区间积水与列车运行）",
+    "entityId" : "7a33f666b2504f76af78878b07c5f1ba",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（三站两区间积水与列车运行）",
+          "type" : "string"
+        },
+        "当前运行关联" : {
+          "description" : "当前运行关联（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "当前运行关联" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "列车折返",
+    "outputSchema" : {
+      "properties" : {
+        "当前运行关联" : {
+          "description" : "当前运行关联（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "lie_che_zhe_fan",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「文件初始化」（宿主对象：文件类型）",
+    "entityId" : "bf6717304c85425eb4e697d24ab6d95a",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件类型）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "文件初始化",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "wen_jian_chu_shi_hua",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「挡水墙承受水压」（宿主对象：车站）",
+    "entityId" : "9543a258c6704e0db6587002aecbca33",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（车站）",
+          "type" : "string"
+        },
+        "区域水面高程" : {
+          "description" : "区域水面高程",
+          "type" : "number"
+        },
+        "本步秒数" : {
+          "description" : "本步秒数",
+          "type" : "integer"
+        }
+      },
+      "required" : [ "hostInstanceId", "本步秒数", "区域水面高程" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "挡水墙承受水压",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "dang_shui_qiang_cheng_sho_815c",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「整理折返播报内容」（宿主对象：三站两区间积水与列车运行）",
+    "entityId" : "3ecd0c702c284dc5ab8541fba5a9d4cc",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（三站两区间积水与列车运行）",
+          "type" : "string"
+        },
+        "列车名" : {
+          "description" : "列车名",
+          "type" : "string"
+        },
+        "线路名" : {
+          "description" : "线路名",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "列车名", "线路名" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "整理折返播报内容",
+    "outputSchema" : {
+      "properties" : {
+        "内容" : {
+          "description" : "内容",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zheng_li_zhe_fan_bo_bao_n_278f",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「车站水流入区间」（宿主对象：地铁区间）",
+    "entityId" : "41ae782928644a3eac2546c822939858",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（地铁区间）",
+          "type" : "string"
+        },
+        "本步过水量" : {
+          "description" : "本步过水量",
+          "type" : "number"
+        },
+        "车站" : {
+          "description" : "车站（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "车站", "本步过水量" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "车站水流入区间",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "che_zhan_shui_liu_ru_qu_jian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「读取文本内容」（宿主对象：文件类型）",
+    "entityId" : "615b216a7eba490a90e986eeae52eea9",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件类型）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "读取文本内容",
+    "outputSchema" : {
+      "properties" : {
+        "文件内容" : {
+          "description" : "文件内容",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "du_qu_wen_ben_nei_rong",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「站内水回流地面」（宿主对象：车站）",
+    "entityId" : "06abcd24dc3d437d87848a530b6497c0",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（车站）",
+          "type" : "string"
+        },
+        "区域" : {
+          "description" : "区域（对象实例标识）",
+          "type" : "string"
+        },
+        "本步过水量" : {
+          "description" : "本步过水量",
+          "type" : "number"
+        }
+      },
+      "required" : [ "hostInstanceId", "区域", "本步过水量" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "站内水回流地面",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zhan_nei_shui_hui_liu_di_mian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「入口过水」（宿主对象：车站）",
+    "entityId" : "5346109c71f540feb1d20af2eb5264fb",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（车站）",
+          "type" : "string"
+        },
+        "区域水面高程" : {
+          "description" : "区域水面高程",
+          "type" : "number"
+        },
+        "区域积水量" : {
+          "description" : "区域积水量",
+          "type" : "number"
+        },
+        "本步秒数" : {
+          "description" : "本步秒数",
+          "type" : "integer"
+        },
+        "站内水面高程" : {
+          "description" : "站内水面高程",
+          "type" : "number"
+        }
+      },
+      "required" : [ "hostInstanceId", "区域水面高程", "本步秒数", "站内水面高程", "区域积水量" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "入口过水",
+    "outputSchema" : {
+      "properties" : {
+        "向站内流入" : {
+          "description" : "向站内流入",
+          "type" : "boolean"
+        },
+        "当前过水流量" : {
+          "description" : "当前过水流量",
+          "type" : "number"
+        },
+        "本步过水量" : {
+          "description" : "本步过水量",
+          "type" : "number"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "ru_kou_guo_shui",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「确定行驶区间」（宿主对象：列车）",
+    "entityId" : "bd278e90714846c3ae0b62155038aaf4",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "出发车站" : {
+          "description" : "出发车站（对象实例标识）",
+          "type" : "string"
+        },
+        "目标车站" : {
+          "description" : "目标车站（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "出发车站", "目标车站" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "确定行驶区间",
+    "outputSchema" : {
+      "properties" : {
+        "行驶区间" : {
+          "description" : "行驶区间（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "que_ding_xing_shi_qu_jian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「到达站点」（宿主对象：列车）",
+    "entityId" : "3ed48efb20304acf861ea69ac4df472f",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "当前行驶关系" : {
+          "description" : "当前行驶关系（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "当前行驶关系" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "到达站点",
+    "outputSchema" : {
+      "properties" : {
+        "当前停靠关系" : {
+          "description" : "当前停靠关系（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "dao_da_zhan_dian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「沿区间前进」（宿主对象：列车）",
+    "entityId" : "2acffbee4aea4defb41f1bb4bfea8ad7",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "地铁区间" : {
+          "description" : "地铁区间（对象实例标识）",
+          "type" : "string"
+        },
+        "已行驶距离" : {
+          "description" : "已行驶距离",
+          "type" : "number"
+        },
+        "当前线路里程" : {
+          "description" : "当前线路里程",
+          "type" : "number"
+        },
+        "是否沿里程增大方向" : {
+          "description" : "是否沿里程增大方向",
+          "type" : "boolean"
+        },
+        "目标车站" : {
+          "description" : "目标车站（对象实例标识）",
+          "type" : "string"
+        },
+        "行驶间隔" : {
+          "description" : "行驶间隔",
+          "type" : "number"
+        }
+      },
+      "required" : [ "hostInstanceId", "地铁区间", "目标车站", "行驶间隔", "已行驶距离", "是否沿里程增大方向", "当前线路里程" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "沿区间前进",
+    "outputSchema" : {
+      "properties" : {
+        "已行驶距离" : {
+          "description" : "已行驶距离",
+          "type" : "number"
+        },
+        "当前线路里程" : {
+          "description" : "当前线路里程",
+          "type" : "number"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "yan_qu_jian_qian_jin",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「进入区间」（宿主对象：列车）",
+    "entityId" : "b5ba1c22ab084b48878a54ca62aa96f4",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "当前停靠关系" : {
+          "description" : "当前停靠关系（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "当前停靠关系" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "进入区间",
+    "outputSchema" : {
+      "properties" : {
+        "当前行驶关系" : {
+          "description" : "当前行驶关系（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "jin_ru_qu_jian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「整理离站播报内容」（宿主对象：列车）",
+    "entityId" : "799b1451e869473ebeba55c513adf85d",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "车站名" : {
+          "description" : "车站名",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "车站名" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "整理离站播报内容",
+    "outputSchema" : {
+      "properties" : {
+        "播报内容" : {
+          "description" : "播报内容",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zheng_li_li_zhan_bo_bao_n_8b4a",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「区间行驶」（宿主对象：列车）",
+    "entityId" : "BubMgjTXeY6IhWjh0lr",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "当前线路里程" : {
+          "description" : "当前线路里程",
+          "type" : "number"
+        },
+        "当前行驶关联" : {
+          "description" : "当前行驶关联（对象实例标识）",
+          "type" : "string"
+        },
+        "是否沿里程增大方向" : {
+          "description" : "是否沿里程增大方向",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ "hostInstanceId", "当前行驶关联", "当前线路里程", "是否沿里程增大方向" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "区间行驶",
+    "outputSchema" : {
+      "properties" : {
+        "当前线路里程" : {
+          "description" : "当前线路里程",
+          "type" : "number"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "qu_jian_xing_shi",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「计算处置时间」（宿主对象：方案生成器）",
+    "entityId" : "ezFrplTnwYOgGctzhFY",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（方案生成器）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "计算处置时间",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "ji_suan_chu_zhi_shi_jian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「降雨」（宿主对象：降雨）",
+    "entityId" : "gBuS0gKq7jd1fw7Zfmy",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（降雨）",
+          "type" : "string"
+        },
+        "雨量序列" : {
+          "description" : "雨量序列（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "雨量序列" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "降雨",
+    "outputSchema" : {
+      "properties" : {
+        "当前雨强" : {
+          "description" : "当前雨强",
+          "type" : "number"
+        },
+        "累计雨量" : {
+          "description" : "累计雨量",
+          "type" : "number"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "jiang_yu",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「打印」（宿主对象：打印）",
+    "entityId" : "b2b2a3b6e5de4dcf92a3b27d5cbd8f4a",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（打印）",
+          "type" : "string"
+        },
+        "输入内容" : {
+          "description" : "输入内容",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "输入内容" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "打印",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "da_yin",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「地面水流入车站」（宿主对象：车站）",
+    "entityId" : "0d6c7afa2ece467cbdb684e5f169999d",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（车站）",
+          "type" : "string"
+        },
+        "区域" : {
+          "description" : "区域（对象实例标识）",
+          "type" : "string"
+        },
+        "本步过水量" : {
+          "description" : "本步过水量",
+          "type" : "number"
+        }
+      },
+      "required" : [ "hostInstanceId", "区域", "本步过水量" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "地面水流入车站",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "di_mian_shui_liu_ru_che_zhan",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「水流交换间隔」（宿主对象：地铁区间）",
+    "entityId" : "29bbca6a7d03435bb7616d4eb557336b",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（地铁区间）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "水流交换间隔",
+    "outputSchema" : {
+      "properties" : {
+        "本步秒数" : {
+          "description" : "本步秒数",
+          "type" : "integer"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "shui_liu_jiao_huan_jian_ge_2",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「整理到达车站播报内容」（宿主对象：列车）",
+    "entityId" : "395564f2fb0e488cb13e71e8ba730e98",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "车站名" : {
+          "description" : "车站名",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "车站名" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "整理到达车站播报内容",
+    "outputSchema" : {
+      "properties" : {
+        "播报内容" : {
+          "description" : "播报内容",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zheng_li_dao_da_che_zhan__3395",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「选择目标区间」（宿主对象：水泵调运安排）",
+    "entityId" : "82ff79e0d8d24c82b25936a5ed9a64fd",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（水泵调运安排）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "选择目标区间",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "xuan_ze_mu_biao_qu_jian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「车站与区间水流交换」（宿主对象：地铁区间）",
+    "entityId" : "z1DiHlSmITbYR4VWDAD",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（地铁区间）",
+          "type" : "string"
+        },
+        "有效过水宽度" : {
+          "description" : "有效过水宽度",
+          "type" : "number"
+        },
+        "水流系数" : {
+          "description" : "水流系数",
+          "type" : "number"
+        },
+        "端点车站" : {
+          "description" : "端点车站（对象实例标识）",
+          "type" : "string"
+        },
+        "连接处底高程" : {
+          "description" : "连接处底高程",
+          "type" : "number"
+        }
+      },
+      "required" : [ "hostInstanceId", "水流系数", "连接处底高程", "端点车站", "有效过水宽度" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "车站与区间水流交换",
+    "outputSchema" : {
+      "properties" : {
+        "当前过水流量" : {
+          "description" : "当前过水流量",
+          "type" : "number"
+        },
+        "本步过水量" : {
+          "description" : "本步过水量",
+          "type" : "number"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "che_zhan_yu_qu_jian_shui__8bb5",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「确定两端水位」（独立过程）",
+    "entityId" : "f3209b88378344bf9007d2f37a14b396",
+    "inputSchema" : {
+      "properties" : {
+        "第一侧底高程" : {
+          "description" : "第一侧底高程",
+          "type" : "number"
+        },
+        "第一侧水深" : {
+          "description" : "第一侧水深",
+          "type" : "number"
+        },
+        "第二侧底高程" : {
+          "description" : "第二侧底高程",
+          "type" : "number"
+        },
+        "第二侧水深" : {
+          "description" : "第二侧水深",
+          "type" : "number"
+        }
+      },
+      "required" : [ "第一侧底高程", "第一侧水深", "第二侧底高程", "第二侧水深" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "确定两端水位",
+    "outputSchema" : {
+      "properties" : {
+        "第一侧水面高程" : {
+          "description" : "第一侧水面高程",
+          "type" : "number"
+        },
+        "第二侧水面高程" : {
+          "description" : "第二侧水面高程",
+          "type" : "number"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "que_ding_liang_duan_shui_wei",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「关键事件记录」（独立过程）",
+    "entityId" : "1c1a893344694c1fb4b0137ba913c8e1",
+    "inputSchema" : {
+      "properties" : {
+        "事件内容" : {
+          "description" : "事件内容",
+          "type" : "string"
+        },
+        "事件级别" : {
+          "description" : "事件级别",
+          "enum" : [ "普通", "关键" ],
+          "type" : "string"
+        }
+      },
+      "required" : [ "事件内容", "事件级别" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "关键事件记录",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "guan_jian_shi_jian_ji_lu",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「区间水回流车站」（宿主对象：地铁区间）",
+    "entityId" : "cb44b83e8e7547629a8afe8600910811",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（地铁区间）",
+          "type" : "string"
+        },
+        "本步过水量" : {
+          "description" : "本步过水量",
+          "type" : "number"
+        },
+        "车站" : {
+          "description" : "车站（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "车站", "本步过水量" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "区间水回流车站",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "qu_jian_shui_hui_liu_che_zhan",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「降雨汇水」（宿主对象：区域）",
+    "entityId" : "0a697c6e18b54082a8f1c9b127a2c01f",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（区域）",
+          "type" : "string"
+        },
+        "当前雨强" : {
+          "description" : "当前雨强",
+          "type" : "number"
+        }
+      },
+      "required" : [ "hostInstanceId", "当前雨强" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "降雨汇水",
+    "outputSchema" : {
+      "properties" : {
+        "当前汇水流量" : {
+          "description" : "当前汇水流量",
+          "type" : "number"
+        },
+        "本步汇水量" : {
+          "description" : "本步汇水量",
+          "type" : "number"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "jiang_yu_hui_shui",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「地表排水」（宿主对象：区域）",
+    "entityId" : "10623ab0246a4119aa419ef8f63e6224",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（区域）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "地表排水",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "di_biao_pai_shui",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「获取本步时长」（独立过程）",
+    "entityId" : "6470f8dd90d4403797502d919a83f64e",
+    "inputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "获取本步时长",
+    "outputSchema" : {
+      "properties" : {
+        "本步秒数" : {
+          "description" : "本步秒数",
+          "type" : "integer"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "huo_qu_ben_bu_shi_chang",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「积水变化」（宿主对象：区域）",
+    "entityId" : "02VF8jfZ7JzW21N3U9G",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（区域）",
+          "type" : "string"
+        },
+        "水量变化值" : {
+          "description" : "水量变化值",
+          "type" : "number"
+        }
+      },
+      "required" : [ "hostInstanceId", "水量变化值" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "积水变化",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "ji_shui_bian_hua_3",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「离站」（宿主对象：列车）",
+    "entityId" : "db07a139cb484550ae3f3f88d777d8ee",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "当前停靠关联" : {
+          "description" : "当前停靠关联（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "当前停靠关联" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "离站",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "li_zhan",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「查找下一站」（独立过程）",
+    "entityId" : "83e884099f1740a2b714d1cf935ea7b9",
+    "inputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "查找下一站",
+    "outputSchema" : {
+      "properties" : {
+        "是否找到" : {
+          "description" : "是否找到",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "cha_zhao_xia_yi_zhan",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「整理开始停站播报内容」（宿主对象：列车）",
+    "entityId" : "575a88cce3f84667a13ef3a3dad186df",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        },
+        "停靠关联" : {
+          "description" : "停靠关联（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId", "停靠关联" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "整理开始停站播报内容",
+    "outputSchema" : {
+      "properties" : {
+        "播报正文" : {
+          "description" : "播报正文",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zheng_li_kai_shi_ting_zha_c369",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「水深变化」（宿主对象：地铁区间）",
+    "entityId" : "2cbe03df788a4b2f828bb808a0a1cd02",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（地铁区间）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "水深变化",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "shui_shen_bian_hua",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「水泵状态变化」（独立过程）",
+    "entityId" : "6bb70738689f40b4a136eedebd43be4d",
+    "inputSchema" : {
+      "properties" : {
+        "名称" : {
+          "description" : "名称",
+          "type" : "string"
+        },
+        "水泵运行状态" : {
+          "description" : "水泵运行状态",
+          "enum" : [ "关闭", "开启" ],
+          "type" : "string"
+        }
+      },
+      "required" : [ "名称", "水泵运行状态" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "水泵状态变化",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "shui_beng_zhuang_tai_bian_hua",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「调运水泵至车站」（宿主对象：水泵调运安排）",
+    "entityId" : "ad78404b0c1c449596865751579cec32",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（水泵调运安排）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "调运水泵至车站",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "diao_yun_shui_beng_zhi_ch_6e68",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「区间排水」（宿主对象：地铁区间）",
+    "entityId" : "Tz6Ao7NDKuc8ZRBoumy",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（地铁区间）",
+          "type" : "string"
+        },
+        "排水能力" : {
+          "description" : "排水能力",
+          "type" : "number"
+        }
+      },
+      "required" : [ "hostInstanceId", "排水能力" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "区间排水",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "qu_jian_pai_shui",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「执行方案」（宿主对象：方案执行器）",
+    "entityId" : "kM2NIf5GDJU9zu4oqLF",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（方案执行器）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "执行方案",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zhi_xing_fang_an",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「车站无积水」（宿主对象：车站）",
+    "entityId" : "0488f0a1f31c4dd0903937cd1a66bf31",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（车站）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "车站无积水",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "che_zhan_wu_ji_shui",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「区间积水」（宿主对象：地铁区间）",
+    "entityId" : "117a2c663af644e4b66488d2c3883ef5",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（地铁区间）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "区间积水",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "qu_jian_ji_shui",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「经历调运耗时」（宿主对象：水泵调运安排）",
+    "entityId" : "12dd0d1e7bb742338b207e744d0babba",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（水泵调运安排）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "经历调运耗时",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "jing_li_diao_yun_hao_shi",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「生成停靠关联」（宿主对象：列车）",
+    "entityId" : "12f0958dd23248cbaa0f82902fced93a",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "生成停靠关联",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "sheng_cheng_ting_kao_guan_lian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「创建新事件」（独立过程）",
+    "entityId" : "14b26236d04b4786a0f155a68a567a88",
+    "inputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "创建新事件",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "chuang_jian_xin_shi_jian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「转换为积水状态」（宿主对象：区域）",
+    "entityId" : "3HLFTMRfA7NOuacH7QV",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（区域）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "转换为积水状态",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zhuan_huan_wei_ji_shui_zh_9feb",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「读取文本内容」（宿主对象：文件服务）",
+    "entityId" : "3UULlXsUgqgKXOiinlG",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件服务）",
+          "type" : "string"
+        },
+        "路径/标识" : {
+          "description" : "路径/标识",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "读取文本内容",
+    "outputSchema" : {
+      "properties" : {
+        "文件内容" : {
+          "description" : "文件内容",
+          "type" : "string"
+        },
+        "是否成功" : {
+          "description" : "是否成功",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "du_qu_wen_ben_nei_rong_2",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「创建运行关联」（独立过程）",
+    "entityId" : "4d2ce0d5a9df46a1bd4d889be9c1f7f1",
+    "inputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "创建运行关联",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "chuang_jian_yun_xing_guan_lian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「区间无积水」（宿主对象：地铁区间）",
+    "entityId" : "87ca38bebf4b48ad9f34c55ed275b53e",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（地铁区间）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "区间无积水",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "qu_jian_wu_ji_shui",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「过程1」（宿主对象：降雨）",
+    "entityId" : "92138cf35daa4b36ba3173891e6197a5",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（降雨）",
+          "type" : "string"
+        },
+        "文本1" : {
+          "description" : "文本1（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "过程1",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "guo_cheng_1",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「生成关联」（宿主对象：列车）",
+    "entityId" : "9b5e505145214242999941299fcaa3c5",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（列车）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "生成关联",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "sheng_cheng_guan_lian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「判断文件是否为空」（宿主对象：文件服务）",
+    "entityId" : "IeK32FL7HMYxvSd4PnP",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件服务）",
+          "type" : "string"
+        },
+        "路径/标识" : {
+          "description" : "路径/标识",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "判断文件是否为空",
+    "outputSchema" : {
+      "properties" : {
+        "是否为空" : {
+          "description" : "是否为空",
+          "type" : "boolean"
+        },
+        "是否成功" : {
+          "description" : "是否成功",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "pan_duan_wen_jian_shi_fou_d833",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「文件初始化」（宿主对象：文件服务）",
+    "entityId" : "Ne04mUfbnKpBEjTlARK",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件服务）",
+          "type" : "string"
+        },
+        "路径/标识" : {
+          "description" : "路径/标识",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "文件初始化",
+    "outputSchema" : {
+      "properties" : {
+        "文件信息" : {
+          "description" : "文件信息（对象实例标识）",
+          "type" : "string"
+        },
+        "是否成功" : {
+          "description" : "是否成功",
+          "type" : "boolean"
+        },
+        "错误信息" : {
+          "description" : "错误信息",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "wen_jian_chu_shi_hua_2",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「逐行读取文件内容」（宿主对象：文件服务）",
+    "entityId" : "R4yssk5cauVoZXGtqkM",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件服务）",
+          "type" : "string"
+        },
+        "路径/标识" : {
+          "description" : "路径/标识",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "逐行读取文件内容",
+    "outputSchema" : {
+      "properties" : {
+        "批次号" : {
+          "description" : "批次号",
+          "type" : "integer"
+        },
+        "文件内容" : {
+          "description" : "文件内容",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zhu_xing_du_qu_wen_jian_n_a8d0",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「转换为无积水状态」（宿主对象：区域）",
+    "entityId" : "VR7B8nyCkvKvfqeFkCi",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（区域）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "转换为无积水状态",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zhuan_huan_wei_wu_ji_shui_5008",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「过程成员1」（独立过程）",
+    "entityId" : "W8SIM4NfHrjmAZjBrvg",
+    "inputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "过程成员1",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "guo_cheng_cheng_yuan_1",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「转换JSON」（宿主对象：事件墙）",
+    "entityId" : "WgK8PvOdlWTIEGBJmhY",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（事件墙）",
+          "type" : "string"
+        },
+        "事件列表" : {
+          "description" : "事件列表（对象实例标识）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "转换JSON",
+    "outputSchema" : {
+      "properties" : {
+        "文本" : {
+          "description" : "文本",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zhuan_huan_json",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「过程成员1」（宿主对象：场景1）",
+    "entityId" : "a944e7a39bd345bcb5a86ca9e01c5fc5",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（场景1）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "过程成员1",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "guo_cheng_cheng_yuan_1_2",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「车站有积水」（宿主对象：车站）",
+    "entityId" : "caf5bfb8f902429f9a93da284b154715",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（车站）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "车站有积水",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "che_zhan_you_ji_shui",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「挡水墙失效」（宿主对象：车站）",
+    "entityId" : "d71e069fa1a54d0bb2127e94e1fe8cb6",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（车站）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "挡水墙失效",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "dang_shui_qiang_shi_xiao",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「经历调运耗时」（宿主对象：水泵调运安排）",
+    "entityId" : "eea97f1cf69f42ea810fbe25c1f6a507",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（水泵调运安排）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "经历调运耗时",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "jing_li_diao_yun_hao_shi_2",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「判断文件是否存在」（宿主对象：文件服务）",
+    "entityId" : "rxdnGDCWlbpOGBwd3RG",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件服务）",
+          "type" : "string"
+        },
+        "路径/标识" : {
+          "description" : "路径/标识",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "判断文件是否存在",
+    "outputSchema" : {
+      "properties" : {
+        "是否存在" : {
+          "description" : "是否存在",
+          "type" : "boolean"
+        },
+        "是否成功" : {
+          "description" : "是否成功",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "pan_duan_wen_jian_shi_fou_83_2",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「形成备选响应方案」（宿主对象：方案生成器）",
+    "entityId" : "v9LJkTS4EvrkKheijfw",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（方案生成器）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "形成备选响应方案",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "xing_cheng_bei_xuan_xiang_088b",
+    "timeConsuming" : false
+  } ],
+  "scenes" : [ "threeStationTwoSectionWaterloggingYuTrainRunning", "scene1" ],
+  "sourceDigest" : "71c43f59f1561499a94c89eef28538ca19c8bb6928d0fc9aed697b42225abaa8:c4b39f3b92498f6c7b21407f3b613f265b4decd1b843b4233b9b1b36fd3d7fa2"
+}

@@ -4,9 +4,8 @@
 与建模编译引擎 (`groma-studio`) 完全物理隔离。使用 IntelliJ IDEA 直接打开本目录即可编辑、调试、运行。
 
 ## 当前模型清单
-- `model-emergency-deduction-844676b1`
-- `model-info-hub-v1-bc37b778`
-- `model-xun-hui-v1-bc37b778`
+- `model-emergency-deduction-be0c4252`
+- `model-info-hub-v1-ffda3779`
 
 ## 一、使用 IDEA 一次性打开与编辑调试
 1. 使用 IntelliJ IDEA 直接打开本目录根部的 `pom.xml` 导入 Maven 工程。

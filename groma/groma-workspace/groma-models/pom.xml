@@ -13,9 +13,8 @@
     <packaging>pom</packaging>
     <name>Groma Compiled Business Models</name>
     <modules>
-            <module>model-emergency-deduction-844676b1</module>
-        <module>model-info-hub-v1-bc37b778</module>
-        <module>model-xun-hui-v1-bc37b778</module>
+            <module>model-emergency-deduction-be0c4252</module>
+        <module>model-info-hub-v1-ffda3779</module>
     </modules>
     <dependencies>
         <dependency>
