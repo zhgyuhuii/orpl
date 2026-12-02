@@ -420,6 +420,11 @@ public abstract class GromaProcessTask {
         return host;
     }
 
+    /** 过程显示名（父收尾契约校验诊断与日志使用） */
+    public final String processName() {
+        return processName;
+    }
+
     public final int getParentPc() {
         return parentPc;
     }
