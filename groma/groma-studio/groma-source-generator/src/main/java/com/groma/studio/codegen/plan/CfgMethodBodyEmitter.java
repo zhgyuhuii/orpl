@@ -17,9 +17,12 @@ import com.github.javaparser.ParseResult;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.expr.AssignExpr;
+import com.github.javaparser.ast.expr.CastExpr;
 import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.NameExpr;
+import com.github.javaparser.ast.expr.ObjectCreationExpr;
+import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.palantir.javapoet.ClassName;
@@ -385,6 +388,43 @@ public final class CfgMethodBodyEmitter {
                 Expression arg = call.getArgument(0);
                 call.replace(StaticJavaParser.parseExpression("self." + setterName + "(" + arg + ", ctx)"));
             }
+        }
+        // 显式类型可解析守卫（与 SIM 轨 LeafBodyEmitter 同款解析面，1201-12 收割对齐）：
+        // 画布代码框可能引用源平台环境自带的外部库类型（fastjson 的 JSONArray/JSON 等），
+        // 生成模块类路径上没有——放行会产出编译不过的模块。未命中解析面的手写代码
+        // 整段降级为运行期失败分支，原始代码保留在注释里供建模侧改写。
+        String badType = null;
+        for (VariableDeclarator decl : block.findAll(VariableDeclarator.class)) {
+            if (decl.getType().isVarType()) {
+                continue;
+            }
+            badType = LeafBodyEmitter.unresolvableType(model, decl.getType().asString());
+            if (badType != null) {
+                break;
+            }
+        }
+        if (badType == null) {
+            for (CastExpr cast : block.findAll(CastExpr.class)) {
+                badType = LeafBodyEmitter.unresolvableType(model, cast.getType().asString());
+                if (badType != null) {
+                    break;
+                }
+            }
+        }
+        if (badType == null) {
+            for (ObjectCreationExpr creation : block.findAll(ObjectCreationExpr.class)) {
+                badType = LeafBodyEmitter.unresolvableType(model, creation.getType().asString());
+                if (badType != null) {
+                    break;
+                }
+            }
+        }
+        if (badType != null) {
+            cb.addStatement("// 原始手写代码: $S", oneLine(translated.javaMethodBody().toString()));
+            cb.addStatement("ctx.recordPublicProblem($S)",
+                    "手写代码引用了生成模块类路径上不存在的类型 " + badType);
+            cb.addStatement("return $L", returnExpr(proc, outs, false));
+            return;
         }
         for (Statement stmt : block.getStatements()) {
             cb.add("$L\n", stmt.toString().replace("$", "$$"));

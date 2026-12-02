@@ -516,6 +516,8 @@ public final class PlanModel {
             TypeInfo info = types.get(type.entityId());
             String code = naming.resolveFieldName("scenes", type.entityId(), "", type.zhName(), null, false);
             String contextSimple = naming.resolveEntityClassName(type.entityId() + "#ctx", "", type.zhName(), "WorldContext");
+            // 词尾重叠合并收口在命名门面 resolveEntityClassName（1202-1 收割）：场景中文名常以
+            // "场景"结尾（znchyy 实证 SmartPlanningAppScene+SceneController→SceneScene 堆叠）
             String controllerSimple = naming.resolveEntityClassName(type.entityId() + "#ctrl", "", type.zhName(), "SceneController");
             List<SceneMember> members = new ArrayList<>();
             CompilePlanIR.ObjectSpec spec = sceneSpecs.get(type.entityId());

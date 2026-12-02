@@ -65,8 +65,8 @@ class PortSessionFlowIntegrationTest {
             // 1. 构建 → 热挂载
             var report = pipeline.buildFromCorpus(corpus.resolve("data-a.json"), corpus.resolve("data-b.json"));
             // 编码形态断言与语料解耦：{基础码}-{8位小写十六进制}（2026-11-30 起仓内样例语料为讯汇V1）
-            Assertions.assertTrue(report.modelCode().matches(".+-[0-9a-f]{8}"),
-                    "模型编码应带语料摘要短哈希后缀: " + report.modelCode());
+            Assertions.assertTrue(report.modelCode().matches("[a-z][a-z0-9-]*[a-z0-9]"),
+                    "模型编码应为纯模型名称（阿里规约，无数字哈希尾巴）: " + report.modelCode());
             Assertions.assertTrue(report.javacParity(), "javac 对拍应一致: " + report.javacNote());
 
             // 2. 端口建会话（热挂载模型解析；场景取挂载模型自身的第一个场景，与语料解耦）

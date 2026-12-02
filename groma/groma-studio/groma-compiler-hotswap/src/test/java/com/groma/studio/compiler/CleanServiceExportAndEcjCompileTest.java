@@ -115,6 +115,28 @@ class CleanServiceExportAndEcjCompileTest {
     }
 
     @Test
+    void znchyyCleanProfileCompilesInEcjWithLeafGuardAndCnnFuse() throws Exception {
+        // 1202-1 收割回归：znchyy（第四领域）CLEAN 出码——叶过程 fastjson 类型守卫降级后
+        // 整包仍 ECJ 零错误；CNN OOV 熔断生效（跨领域幻觉类名 Train/Station/WaterLevel 零残留）
+        Path corpus = RealCorpusEndToEndTest.corpusDir().orElse(null);
+        org.junit.jupiter.api.Assumptions.assumeTrue(corpus != null, "主语料目录缺失时跳过");
+        Path fileA = ThreeCorpusCodeGenTest.corpusFile(corpus, "znchyy-a.json");
+        Path fileB = ThreeCorpusCodeGenTest.corpusFile(corpus, "znchyy-b.json");
+        org.junit.jupiter.api.Assumptions.assumeTrue(
+                Files.isRegularFile(fileA) && Files.isRegularFile(fileB), "znchyy 语料缺失时跳过");
+        com.groma.studio.ir.GromaModuleIR ir =
+                new com.groma.studio.parser.AbModelMergerAndParser().parse(fileA, fileB);
+        GeneratedModuleBundle bundle = new GromaModuleSourceGeneratorFacade(
+                CodegenProfile.CLEAN_SERVICE_EXPORT).generateModule(ir, Map.of());
+        long hallucinated = bundle.getFiles().keySet().stream()
+                .filter(k -> k.matches(".*(?:Train|Station|WaterLevel|SurfaceWaterlogging).*\\.java"))
+                .count();
+        Assertions.assertEquals(0, hallucinated, "第四领域语料严禁出现训练域幻觉类名");
+        assertPassesAllScanRules(bundle.getFiles());
+        compileAndAssertZeroErrors(bundle);
+    }
+
+    @Test
     void exportFolderBuildsMultiModuleTreeMergesUserCodeAndZipsDeterministically() throws Exception {
         GromaModuleIR ir = realCorpusIr();
         Path onlineWorkspace = tempDir.resolve("online-workspace");

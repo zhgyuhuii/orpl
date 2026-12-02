@@ -81,7 +81,7 @@ class ThreeCorpusCodeGenTest {
      * 模型 4（sc，场景直挂形态）与模型 5（znchyy，GENERAL/CUSTOM 组件库形态）在仓库第二语料目录
      * groma/docs——主目录缺失时向上探测 groma/docs 兜底。
      */
-    private static Path corpusFile(Path dir, String file) {
+    static Path corpusFile(Path dir, String file) {
         Path direct = dir.resolve(file);
         if (Files.isRegularFile(direct)) {
             return direct;

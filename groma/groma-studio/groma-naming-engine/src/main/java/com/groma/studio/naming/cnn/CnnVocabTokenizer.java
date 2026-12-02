@@ -67,6 +67,31 @@ public final class CnnVocabTokenizer {
     }
 
     /**
+     * 将中文清洗标签编码为 [ROLE_TOKEN, token_1, ..., EOS] 张量行。
+     * <p>
+     * 1202-1 收割（CNN 跨领域幻觉熔断的数据面）：同时统计未登录（UNK）命中情况——
+     * 源序列含任一 UNK 即说明本词超出了模型词表覆盖（如第四领域的军事筹划词），
+     * 小样本卷积模型对 OOV 输入会强行输出训练集高频词根（跨领域幻觉类名），
+     * 调用方须熔断回退词典/拼音。
+     */
+    public record EncodeResult(long[] tokenIds, int unkCount) {
+        public boolean hasOutOfVocabulary() {
+            return unkCount > 0;
+        }
+    }
+
+    public EncodeResult encodeSourceWithStats(String chineseText, NamingTargetKind kind) {
+        long[] ids = encodeSource(chineseText, kind);
+        int unk = 0;
+        for (long id : ids) {
+            if (id == unkId) {
+                unk++;
+            }
+        }
+        return new EncodeResult(ids, unk);
+    }
+
+    /**
      * 将中文清洗标签编码为 [ROLE_TOKEN, token_1, ..., EOS] 张量行
      */
     public long[] encodeSource(String chineseText, NamingTargetKind kind) {

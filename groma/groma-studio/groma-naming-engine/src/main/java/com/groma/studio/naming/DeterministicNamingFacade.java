@@ -70,7 +70,9 @@ public final class DeterministicNamingFacade implements AutoCloseable {
         }
         SanitizedLabel sanitized = selectTierInput(entityId, explicitEncode, zhLabel, null);
         List<String> words = resolveWords(lockKey, NamingTargetKind.CLASS_ENTITY, sanitized.coreChineseOrEnText());
-        String base = AlibabaScopeSymbolGuard.formatUpperCamelClass(words, sanitized.trailingNumberToken(), suffix);
+        // 词尾重复消除（1202-1 收割）：先产无后缀基础名，再消基础名尾词与后缀首词的重复
+        String base = AlibabaScopeSymbolGuard.mergeTailOverlap(
+                AlibabaScopeSymbolGuard.formatUpperCamelClass(words, sanitized.trailingNumberToken(), ""), suffix);
         String unique = deduplicateInScope(scope, base);
         lockTable.lockIfAbsent(lockKey, unique);
         return unique;

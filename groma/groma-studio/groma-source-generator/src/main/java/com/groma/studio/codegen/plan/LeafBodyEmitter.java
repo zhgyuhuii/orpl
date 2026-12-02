@@ -319,7 +319,7 @@ final class LeafBodyEmitter {
      * 生成包前缀（帧 BO / 只读视图 / 过程任务等本模块类）、其余全限定名按生成器类路径实际加载验证。
      * 简名裸类型（含中文类型声明——转译器本就不改写类型名）一律按不可解析处理。
      */
-    private static String unresolvableType(PlanModel model, String typeText) {
+    static String unresolvableType(PlanModel model, String typeText) {
         String name = typeText.trim();
         int generic = name.indexOf('<');
         if (generic >= 0) {
@@ -346,14 +346,14 @@ final class LeafBodyEmitter {
     }
 
     /** 基本类型（变量声明与转换里按裸名出现） */
-    private static final java.util.Set<String> PRIMITIVE_TYPES = java.util.Set.of(
+    static final java.util.Set<String> PRIMITIVE_TYPES = java.util.Set.of(
             "byte", "short", "int", "long", "char", "float", "double", "boolean");
 
     /**
      * 代码框裸名可解析的常用 JDK 类型白名单（无 import 环境，裸名只可能是 java.lang / java.util /
      * java.math / java.time 里建模侧会书写的那些）
      */
-    private static final java.util.Set<String> RESOLVABLE_SIMPLE_TYPES = java.util.Set.of(
+    static final java.util.Set<String> RESOLVABLE_SIMPLE_TYPES = java.util.Set.of(
             "String", "Object", "Integer", "Long", "Double", "Float", "Boolean", "Character", "Byte", "Short",
             "Number", "Math", "StringBuilder", "StringBuffer", "Comparable", "Iterable", "Class", "Enum",
             "Exception", "RuntimeException", "Void", "Thread", "System", "Record",

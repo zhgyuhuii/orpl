@@ -39,6 +39,38 @@ public final class AlibabaScopeSymbolGuard {
         return guardKeyword(sb.toString(), "Model");
     }
 
+    /**
+     * 词尾重复消除（1202-1 收割，znchyy 真机实证"智能筹划应用场景"→SmartPlanningAppSceneSceneController）：
+     * 传入**不含后缀**的纯基础名——基础名尾词与后缀首词重复（"场景"被词典译为 Scene 进基础名，
+     * 后缀 SceneController 又自带 Scene）时删除基础名尾词再拼接：
+     * {@code DefaultScene + SceneController → DefaultSceneController}、
+     * {@code SmartPlanningAppScene + SceneController → SmartPlanningAppSceneController}。
+     * Scene+WorldContext 等无重复形态与 Scene1+SceneController（尾词为数字）不受影响。
+     */
+    public static String mergeTailOverlap(String pascalBase, String suffix) {
+        if (suffix == null || suffix.isEmpty()) {
+            return pascalBase;
+        }
+        String[] baseWords = splitCamelWords(pascalBase);
+        String[] suffixWords = splitCamelWords(suffix);
+        if (baseWords.length >= 1 && suffixWords.length >= 1
+                && baseWords[baseWords.length - 1].equalsIgnoreCase(suffixWords[0])) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < baseWords.length - 1; i++) {
+                sb.append(baseWords[i]);
+            }
+            for (String w : suffixWords) {
+                sb.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1).toLowerCase(Locale.ROOT));
+            }
+            return sb.toString();
+        }
+        return pascalBase + suffix;
+    }
+
+    private static String[] splitCamelWords(String pascal) {
+        return pascal.replaceAll("([a-z0-9])([A-Z])", "$1 $2").split(" ");
+    }
+
     public static String formatLowerCamelMember(List<String> rawWords, String trailingNum, boolean isPojoBooleanField) {
         List<String> words = new ArrayList<>(rawWords);
         // 阿里巴巴 Java 手册强制规定：POJO 布尔类型变量严禁加 is 前缀！

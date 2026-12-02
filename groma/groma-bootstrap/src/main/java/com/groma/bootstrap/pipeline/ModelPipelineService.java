@@ -4,6 +4,7 @@ import com.groma.runtime.registry.GromaModelRegistry;
 import com.groma.base.engine.GromaModuleRuntime;
 import com.groma.studio.codegen.GeneratedModuleBundle;
 import com.groma.studio.codegen.GromaModuleSourceGeneratorFacade;
+import com.groma.studio.codegen.GromaModuleSourceGeneratorFacade.CodegenProfile;
 import com.groma.studio.compiler.CanvasCompileDiagnostic;
 import com.groma.studio.compiler.CompilationResult;
 import com.groma.studio.compiler.JavacParityVerifier;
@@ -112,8 +113,6 @@ public class ModelPipelineService {
             throw new UncheckedIOException("语料读取失败: " + ex.getMessage(), ex);
         }
         GromaModuleIR ir = new AbModelMergerAndParser().parse(bytesA, bytesB);
-        // 语料短哈希（多版本并存收口）：在生成器内于基础码解析完成后追加，同内容幂等、异版本互不顶替
-        String corpusHash = com.groma.studio.codegen.plan.ModelVersionHashUtil.shortCorpusHash(bytesA, bytesB);
         CompilePlanIR plan = ir.compilePlan();
         List<String> warnings = new ArrayList<>(plan.warnings());
         // 1.5 静态校验（VAL-001~010，修复原实现漏调校验器的断层）：
@@ -133,8 +132,12 @@ public class ModelPipelineService {
             throw new IllegalArgumentException(
                     "MODEL_VALIDATION_FAILED: 静态校验存在 " + problems.size() + " 条 ERROR（见 problems 明细），已阻断出码");
         }
-        // 2. 出码（带语料短哈希 → 版本化模型编码）
-        GeneratedModuleBundle bundle = new GromaModuleSourceGeneratorFacade().generateModule(ir, Map.of(), corpusHash);
+        // 2. 出码（1201-12 用户令收口）：CLEAN_SERVICE_EXPORT 画像——场景即 Controller+SceneService、
+        //    过程即 Service 方法（业务接口对外暴露，不再只有 /sessions 推演端点）；
+        //    项目名/包名 = 纯模型名称（不追加语料短哈希数字后缀，符合阿里 Java 规约；
+        //    多版本并存能力保留在 generateModule(versionHash) API 层供显式调用）
+        GeneratedModuleBundle bundle = new GromaModuleSourceGeneratorFacade(CodegenProfile.CLEAN_SERVICE_EXPORT)
+                .generateModule(ir, Map.of());
         String modelCode = runtimeCodeOf(bundle);
         // 3. 工程落盘（原子同步 + 父 POM 模块登记 + 手写区合并）；布局 <workspace>/groma-models/<module>/
         String workspaceModuleDir;
@@ -182,11 +185,19 @@ public class ModelPipelineService {
                 CompilationResult javacResult = javacVerifier.verifyWithJavac(
                         bundle.getModuleDirName(), bundle.getFiles(), bundle.getSourceMap());
                 javacParity = javacResult.success();
-                javacNote = javacParity
-                        ? "javac 对拍完成，类数量 " + javacResult.classBytecodes().size()
-                        : "javac 对拍不一致（错误 " + javacResult.diagnostics().size() + " 条；"
-                                + "fat jar 运行态嵌套依赖不在 java.class.path，javac 无法解析 groma-base——"
-                                + "已知限制：运行态编译门禁为 ECJ，javac 对拍门禁在源码树/CI 生效）";
+                if (javacParity) {
+                    javacNote = "javac 对拍完成，类数量 " + javacResult.classBytecodes().size();
+                } else {
+                    javacNote = "javac 对拍不一致（错误 " + javacResult.diagnostics().size() + " 条；"
+                            + "fat jar 运行态嵌套依赖不在 java.class.path，javac 无法解析 groma-base——"
+                            + "已知限制：运行态编译门禁为 ECJ，javac 对拍门禁在源码树/CI 生效）";
+                    // 1201-12 可观测性收口：对拍错误明细并入 problems（原先只给摘要，工程师无法定位）
+                    for (CanvasCompileDiagnostic d : javacResult.diagnostics()) {
+                        if (d.error()) {
+                            problems.add("[JAVAC_PARITY] " + d.relativeJavaFile() + ":" + d.javaLine() + " " + d.message());
+                        }
+                    }
+                }
             } catch (RuntimeException ex) {
                 javacNote = "javac 对拍失败: " + ex.getMessage();
                 problems.add(javacNote);

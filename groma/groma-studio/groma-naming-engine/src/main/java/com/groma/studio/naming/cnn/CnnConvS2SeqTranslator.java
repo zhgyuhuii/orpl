@@ -119,6 +119,13 @@ public final class CnnConvS2SeqTranslator implements IdentifierTranslator {
         if (cached != null) {
             return cached;
         }
+        // OOV 严格熔断（1202-1 收割，真机实证）：znchyy 军事筹划语料（第四领域）出现
+        // 大量词表未登录字，小样本卷积模型强行输出训练集高频词根（Train/Station/WaterLevel 等
+        // 跨领域幻觉类名，引发 ProcessTask2..8 数字消歧链）。源序列含 UNK 即熔断返回空串，
+        // 回退 Tier4 完整拼音——宁可拼音也绝不跨领域幻觉。
+        if (vocab.encodeSourceWithStats(chineseText, kind).hasOutOfVocabulary()) {
+            return "";
+        }
         try {
             String phrase = runConvS2SeqInference(chineseText, kind);
             if (phrase != null && !phrase.isBlank()) {

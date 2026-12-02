@@ -61,12 +61,15 @@ class ModelPipelineIntegrationTest {
             ModelPipelineService.BuildReport report =
                     service.buildFromCorpus(corpus.resolve("data-a.json"), corpus.resolve("data-b.json"));
 
-            // 编码形态断言与语料解耦：{基础码}-{8位小写十六进制}（2026-11-30 起仓内样例语料为讯汇V1）
-            Assertions.assertTrue(report.modelCode().matches(".+-[0-9a-f]{8}"),
-                "模型编码 = 基础码 + 语料摘要短哈希后缀（多版本并存收口）: " + report.modelCode());
+            // 编码形态断言（1201-12 用户令收口）：纯模型名称（小写 kebab，不追加语料短哈希数字后缀）
+            Assertions.assertTrue(report.modelCode().matches("[a-z][a-z0-9-]*[a-z0-9]"),
+                "模型编码 = 纯模型名称（阿里规约 kebab-case，无数字哈希尾巴）: " + report.modelCode());
+            Assertions.assertFalse(report.modelCode().matches(".*-[0-9a-f]{8}"),
+                "项目名/包名严禁携带语料短哈希数字后缀: " + report.modelCode());
             Assertions.assertTrue(report.sourceFileCount() >= 200, "五层出码源文件规模 " + report.sourceFileCount());
             Assertions.assertTrue(report.recompiled(), "首次构建应发生真实编译");
-            Assertions.assertTrue(report.javacParity(), "javac 对拍应与 ECJ 一致（完整 JDK 环境）: " + report.javacNote());
+            Assertions.assertTrue(report.javacParity(), "javac 对拍应与 ECJ 一致（完整 JDK 环境）: " + report.javacNote()
+                    + " | problems=" + report.problems());
             Assertions.assertTrue(report.problems().isEmpty(), "构建问题应为空: " + report.problems());
 
             // 工程落盘核验：模块目录有 POM 与源码
