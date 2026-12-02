@@ -33,11 +33,22 @@ public final class ClockDomain {
         }
     }
 
+    public static final double MIN_SPEED = 0.01D;
+    public static final double MAX_SPEED = 1000.0D;
+    /** 最大允许超前未消费步数（1202-6 加固）：高倍快进积压失控背压钳制 */
+    public static final int DEFAULT_MAX_LAG_TICKS = 4;
+
     private final String clockId;
     private final long epochWorldNano;
     private final GromaTimeSystem timeSystem;
     private volatile double desiredSpeed;
     private final AtomicInteger activeTwinCount = new AtomicInteger(0);
+    /** 会话级孪生锁账本（1202-6 加固）：热卸载时 detachSessionSafely 一键归还防 1.0x 死锁 */
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger> sessionTwinLocks
+            = new java.util.concurrent.ConcurrentHashMap<>();
+    /** 消费水位账本：各订阅会话已完成的刻度（算力背压钳制依据） */
+    private final java.util.concurrent.ConcurrentHashMap<String, Long> sessionConsumedTicks
+            = new java.util.concurrent.ConcurrentHashMap<>();
 
     private final ReentrantLock reanchorLock = new ReentrantLock();
     private long anchorMonoNano;
@@ -48,6 +59,8 @@ public final class ClockDomain {
     /** 核心发布游标：授时线程唯一写（release），模型计算线程无锁原子拉取（acquire） */
     @SuppressWarnings("unused")
     private volatile long publishedTickRaw = -1L;
+    /** 累计连续虚拟纳秒（1202-6 加固）：亚刻度调速零相位跳变的连续游标 */
+    private long accumulatedSimNanos = 0L;
 
     private final CopyOnWriteArrayList<TickSubscriberHandle> subscribers = new CopyOnWriteArrayList<>();
 
@@ -65,7 +78,7 @@ public final class ClockDomain {
         this.clockId = clockId == null || clockId.isBlank() ? "clock-default" : clockId;
         this.epochWorldNano = epochWorldNano;
         this.timeSystem = new GromaTimeSystem(stepMs, epochWorldNano);
-        this.desiredSpeed = desiredSpeed <= 0.0D ? 1.0D : desiredSpeed;
+        this.desiredSpeed = clampSpeed(desiredSpeed);
         this.anchorMonoNano = anchorMonoNano;
         this.anchorTick = -1L;
     }
@@ -94,14 +107,16 @@ public final class ClockDomain {
     }
 
     public void setDesiredSpeed(double speed) {
-        if (speed > 0.0D && Double.isFinite(speed)) {
-            reanchorLock.lock();
-            try {
-                this.desiredSpeed = speed;
-                reanchor(System.nanoTime());
-            } finally {
-                reanchorLock.unlock();
-            }
+        if (!Double.isFinite(speed) || speed <= 0.0D) {
+            return;
+        }
+        reanchorLock.lock();
+        try {
+            settleVirtualProgress(System.nanoTime());
+            this.desiredSpeed = Math.max(MIN_SPEED, Math.min(MAX_SPEED, speed));
+            reanchor(System.nanoTime());
+        } finally {
+            reanchorLock.unlock();
         }
     }
 
@@ -186,7 +201,19 @@ public final class ClockDomain {
         }
         double speed = effectiveSpeed();
         long elapsed = Math.max(0L, nowMonoNano - anchorMonoNano);
-        long targetTick = anchorTick + (long) (elapsed * speed / timeSystem.getStepNs());
+        // 连续虚拟纳秒游标（1202-6 加固）：亚刻度调速零相位跳变
+        long candidateSimNanos = accumulatedSimNanos + (long) (elapsed * speed);
+        long targetTick = candidateSimNanos / timeSystem.getStepNs() - 1L; // 0 基起步段偏移
+        // 算力背压钳制（1202-6 加固）：最慢订阅会话落后超 DEFAULT_MAX_LAG_TICKS 时
+        // 钳制发布并平滑重锚定——防高倍快进积压雪崩
+        long minConsumed = minConsumedTick();
+        long ceilingTick = (minConsumed == Long.MAX_VALUE) ? Long.MAX_VALUE
+                : minConsumed + DEFAULT_MAX_LAG_TICKS;
+        boolean clamped = false;
+        if (targetTick > ceilingTick && targetTick > publishedTickRaw) {
+            targetTick = ceilingTick;
+            clamped = true;
+        }
         long current = publishedTickRaw;
         if (targetTick > current) {
             PUBLISHED_TICK.setRelease(this, targetTick);
@@ -195,7 +222,75 @@ public final class ClockDomain {
             }
         }
         long nextTick = Math.max(targetTick, current) + 1L;
-        return anchorMonoNano + (long) ((nextTick - anchorTick) * timeSystem.getStepNs() / speed);
+        long nextDeadline = anchorMonoNano + (long) ((nextTick - anchorTick) * timeSystem.getStepNs() / speed);
+        if (clamped) {
+            accumulatedSimNanos = targetTick * timeSystem.getStepNs();
+            anchorMonoNano = nowMonoNano;
+            nextDeadline = nowMonoNano + timeSystem.getStepNs();
+        }
+        return nextDeadline;
+    }
+
+    /** 订阅会话上报消费水位（背压钳制依据；会话销毁时 detachSessionSafely 清除） */
+    public void reportConsumedTick(String sessionId, long tick) {
+        sessionConsumedTicks.put(sessionId, tick);
+    }
+
+    private long minConsumedTick() {
+        // 无任何消费上报时不参与背压钳制（返回 +∞），避免与 published 自我参考形成死锁——
+        // 有订阅会话上报水位后才按最慢会话 + LAG 钳制
+        if (sessionConsumedTicks.isEmpty()) {
+            return Long.MAX_VALUE;
+        }
+        long min = Long.MAX_VALUE;
+        for (long v : sessionConsumedTicks.values()) {
+            if (v < min) {
+                min = v;
+            }
+        }
+        return min == Long.MAX_VALUE ? 0L : min;
+    }
+
+    /** 步长协商（1202-6 加固）：联邦挂载更细精度模型时向下收敛；运行中禁止缩减 */
+    public void negotiateMinStepNanos(long modelMinAccuracyNs) {
+        if (modelMinAccuracyNs <= 0L) {
+            return;
+        }
+        reanchorLock.lock();
+        try {
+            if (publishedTickRaw >= 0L) {
+                throw new IllegalStateException("运行中的共享时统禁止动态缩减基准步长，请在启动前完成挂载");
+            }
+            if (modelMinAccuracyNs < timeSystem.getStepNs()) {
+                timeSystem.renegotiateStepNanos(modelMinAccuracyNs);
+            }
+        } finally {
+            reanchorLock.unlock();
+        }
+    }
+
+    /** 会话销毁/热卸载：回收该会话孪生锁与消费水位（1202-6 加固，防 1.0x 死锁） */
+    public void detachSessionSafely(String sessionId, long nowMonoNano) {
+        sessionConsumedTicks.remove(sessionId);
+        java.util.concurrent.atomic.AtomicInteger leaked = sessionTwinLocks.remove(sessionId);
+        if (leaked != null && leaked.get() > 0) {
+            releaseTwinLock(leaked.get(), nowMonoNano);
+        }
+    }
+
+    /** 会话级孪生锁：按 sessionId 记账（acquire/release 走 count 通道并同步账本） */
+    public void acquireTwinLockForSession(String sessionId, int count, long nowMonoNano) {
+        acquireTwinLock(count, nowMonoNano);
+        sessionTwinLocks.computeIfAbsent(sessionId, k -> new java.util.concurrent.atomic.AtomicInteger())
+                .addAndGet(count);
+    }
+
+    public void releaseTwinLockForSession(String sessionId, int count, long nowMonoNano) {
+        releaseTwinLock(count, nowMonoNano);
+        java.util.concurrent.atomic.AtomicInteger ledger = sessionTwinLocks.get(sessionId);
+        if (ledger != null) {
+            ledger.updateAndGet(v -> Math.max(0, v - count));
+        }
     }
 
     /** 模型工作线程无锁拉取当前最新发布刻度游标 */
@@ -220,6 +315,14 @@ public final class ClockDomain {
         subscribers.remove(handle);
     }
 
+    private static double clampSpeed(double speed) {
+        if (!Double.isFinite(speed) || speed <= 0.0D) {
+            return 1.0D;
+        }
+        return Math.max(MIN_SPEED, Math.min(MAX_SPEED, speed));
+    }
+
+    
     public int subscriberCount() {
         return subscribers.size();
     }
@@ -230,6 +333,17 @@ public final class ClockDomain {
     private void reanchor(long nowMonoNano) {
         long published = publishedTickRaw;
         anchorTick = Math.max(-1L, published);
+        anchorMonoNano = nowMonoNano;
+        accumulatedSimNanos = (anchorTick + 1L) * timeSystem.getStepNs();
+    }
+
+    /** 结算当前亚刻度虚拟纳秒进度到连续游标并重锚（变速/孪生锁翻转/调速滑块时调用，零相位跳变） */
+    private void settleVirtualProgress(long nowMonoNano) {
+        if (!frozen) {
+            double speed = effectiveSpeed();
+            long elapsed = Math.max(0L, nowMonoNano - anchorMonoNano);
+            accumulatedSimNanos += (long) (elapsed * speed);
+        }
         anchorMonoNano = nowMonoNano;
     }
 

@@ -132,6 +132,45 @@ class ClockDomainTest {
     }
 
     @Test
+    void backpressureClampsAndDetachReleasesTwinLock() {
+        ClockDomain clock = new ClockDomain("clk-bp", 0L, STEP_MS, 50.0D, System.nanoTime());
+        clock.subscribe(() -> { });
+        // 未上报消费水位时 minConsumed=已发布 → 无钳制，快进全速
+        clock.advanceTo(System.nanoTime() + 1_000_000_000L);
+        long freeRun = clock.pullPublishedTick();
+        Assertions.assertTrue(freeRun >= 0L);
+
+        // 订阅会话上报消费水位后：发布被钳制在 minConsumed + MAX_LAG 内
+        clock.reportConsumedTick("s1", freeRun - 1L);
+        clock.advanceTo(System.nanoTime() + 1_000_000_000L);
+        Assertions.assertTrue(clock.pullPublishedTick() <= freeRun - 1L + ClockDomain.DEFAULT_MAX_LAG_TICKS,
+                "背压钳制：发布不得超过 minConsumed + DEFAULT_MAX_LAG_TICKS");
+
+        // 会话级孪生账本：detachSessionSafely 一键归还防 1.0x 死锁
+        long nowNano = System.nanoTime();
+        clock.acquireTwinLockForSession("s1", 2, nowNano);
+        Assertions.assertEquals(1.0D, clock.effectiveSpeed(), "孪生锁期间强制 1.0x");
+        clock.detachSessionSafely("s1", System.nanoTime());
+        Assertions.assertEquals(50.0D, clock.effectiveSpeed(), "会话热卸载应归还全部孪生锁恢复原倍速");
+    }
+
+    @Test
+    void speedClampedAndStepNegotiated() {
+        ClockDomain clock = new ClockDomain("clk-clamp", 0L, STEP_MS, 5000.0D, System.nanoTime());
+        Assertions.assertEquals(ClockDomain.MAX_SPEED, clock.effectiveSpeed(), "初始速度应被夹持");
+        clock.setDesiredSpeed(0.00001D);
+        Assertions.assertEquals(ClockDomain.MIN_SPEED, clock.effectiveSpeed(), "慢放应被夹持");
+        clock.negotiateMinStepNanos(50_000_000L); // 50ms < 100ms：向下收敛
+        Assertions.assertEquals(50_000_000L, clock.stepNano(), "步长应向下收敛");
+        // 运行期拒绝：恢复正常速 + advance 推过起步段使 published >= 0 后，动态缩减应被拒
+        clock.setDesiredSpeed(1.0D); // 恢复 1x（0.01x 慢放 500ms 仅 5ms 虚拟时间不够一步）
+        clock.advanceTo(System.nanoTime() + 500_000_000L);
+        Assertions.assertTrue(clock.pullPublishedTick() >= 0L, "前置 pull=" + clock.pullPublishedTick());
+        Assertions.assertThrows(IllegalStateException.class, () -> clock.negotiateMinStepNanos(1L),
+                "运行中（published>=0）禁止动态缩减基准步长");
+    }
+
+    @Test
     void registrySupportsExclusiveAndFederatedDomains() {
         ClockDomainRegistry registry = new ClockDomainRegistry();
         ClockDomain first = registry.findOrCreate("clk-shared", 0L, STEP_MS, 1.0D);
