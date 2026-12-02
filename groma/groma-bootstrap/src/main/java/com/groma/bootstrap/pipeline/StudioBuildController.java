@@ -53,6 +53,14 @@ public class StudioBuildController {
         }
         pipeline.assertReadableCorpus(dataA, dataB);
         ModelPipelineService.BuildReport report = pipeline.buildFromCorpus(dataA, dataB);
+        // P05 可观测性收口（1202-6 收割）：编译/校验问题非空时不得返回 success——
+        // 否则调用方误认为构建成功（1202-6 取证 response_1796198461119.json 实证 46 条错误仍 OK）
+        if (!report.problems().isEmpty()) {
+            hotUnload.markBuilt(report.modelCode());
+            return Result.fail("MODEL_BUILD_HAS_PROBLEMS",
+                    "构建完成但存在 " + report.problems().size() + " 条问题（modelCode=" + report.modelCode()
+                            + "，problems 见构建报告日志）", null);
+        }
         // 构建成功即合法复活：清除删除墓碑（同名重建 epoch 延续单调，防旧构建回插）
         hotUnload.markBuilt(report.modelCode());
         return Result.ok(report);
