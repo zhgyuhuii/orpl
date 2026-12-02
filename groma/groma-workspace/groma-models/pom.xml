@@ -15,6 +15,7 @@
     <modules>
             <module>model-emergency-deduction-be0c4252</module>
         <module>model-info-hub-v1-ffda3779</module>
+        <module>model-smart-planning-application</module>
     </modules>
     <dependencies>
         <dependency>
