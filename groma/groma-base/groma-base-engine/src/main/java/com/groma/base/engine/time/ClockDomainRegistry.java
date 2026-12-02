@@ -37,6 +37,11 @@ public final class ClockDomainRegistry {
         return domains.remove(clockId);
     }
 
+    /** 全部时统域快照（授时批量 pulse 用；读多写少） */
+    public Map<String, ClockDomain> snapshot() {
+        return Map.copyOf(domains);
+    }
+
     /** 当前活跃时统域数量（诊断/压测断言用） */
     public int size() {
         return domains.size();

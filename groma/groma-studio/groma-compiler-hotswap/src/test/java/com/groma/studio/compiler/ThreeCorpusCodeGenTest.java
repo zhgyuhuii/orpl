@@ -23,7 +23,8 @@ import java.util.Map;
  * 各自走 解析→五层出码→ECJ 内存编译 全链，生成源码落盘 target/generated-<模型名> 供人工核对与真机 upload 对照。
  * 模型 1 的运行语义（300 拍/确定性/存档续跑）由 RealCorpusEndToEndTest 单独把关。
  * <p>
- * 模型 4 轨道交通防汛推演（sc-a/b）暂缓纳入（1201-8 实测 SIM 出码 ECJ 10 错误，全部源于
+ * 模型 4 轨道交通防汛推演（sc-a/b）与模型 6 应急决策推演-yjjcty（yjjcty-a/b，sc 同域副本、
+ * 图元 id 逐一同源）暂缓纳入（1201-8/1202-5 实测 SIM 出码 ECJ 各 10 错误且逐 id 相同，全部源于
  * "场景直挂对象"形态缺口，待直挂实例模型落地后纳入；清单见 1201-8 审计记忆）：
  * ① 宿主路径降级 BaseSimEntity 后调用成员方法（getShiJianList/getName/getLineName/getStation undefined）；
  * ② 跨场景实例过程调用构造器形参不匹配（BoBaoContentZhengLi 6 参构造 undefined）；
