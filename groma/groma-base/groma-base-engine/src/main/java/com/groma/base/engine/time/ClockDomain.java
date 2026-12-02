@@ -168,16 +168,18 @@ public final class ClockDomain {
         }
     }
 
-    /** 断点恢复：冻结时长整体顺延时间基准，平滑续走 */
-    public void unfreeze(long nowMonoNano) {
+    /** 断点恢复：冻结时长整体顺延时间基准，平滑续走；返回顺延时长（毫秒，供调度日志） */
+    public long unfreeze(long nowMonoNano) {
         reanchorLock.lock();
         try {
             if (frozen) {
                 frozen = false;
-                timeSystem.exitDebugFreezeAndShiftDeadline(nowMonoNano);
+                long shiftedMs = timeSystem.exitDebugFreezeAndShiftDeadline(nowMonoNano);
                 freezeStartMonoNano = 0L;
                 reanchor(nowMonoNano);
+                return shiftedMs;
             }
+            return 0L;
         } finally {
             reanchorLock.unlock();
         }
@@ -185,6 +187,21 @@ public final class ClockDomain {
 
     public boolean isFrozen() {
         return frozen;
+    }
+
+    // ===================== 调度器委托（1202-6 时统接线：会话时间轮与域同源同锚） =====================
+
+    /** 机器步进物理间隔下限下的可达最高倍速（调度器节拍夹持用，与 GromaTimeSystem 同源） */
+    public double maxReachableSpeed() {
+        return timeSystem.maxReachableSpeed();
+    }
+
+    /**
+     * 调度器节拍委托：下一拍绝对网格截止时刻。与 {@link GromaTimeSystem#nextDeadlineNano}
+     * 同函数同锚（域构造即以同参创建内部时间系统），倍速变化由时间系统内部重定位基准。
+     */
+    public long nextDeadlineNanoForStep(long nowMonoNano, long nextStepOrder, double speed) {
+        return timeSystem.nextDeadlineNano(nowMonoNano, nextStepOrder, speed);
     }
 
     // ===================== 授时与推拉 =====================
