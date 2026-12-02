@@ -488,9 +488,26 @@ public final class AbModelMergerAndParser {
             }
         }
 
-        /** 实体 / 图元级“是否时间有关”：取值 RELATED / UNRELATED */
+        /**
+         * 实体 / 图元级“是否时间有关”：取值 RELATED / UNRELATED。
+         * <p>
+         * INNER 脏标记净化（1202-6 P11 收割，yjjcty/znchyy/sc 三语料实证）：开立方、计算正弦、
+         * 保留小数四舍六入五成双 等内置纯算子的画布导出恒带 {@code timeRelated: "RELATED"}
+         * 但无任何有效耗时配置（timeNormal/timeAccuracyValue/distribution 全空）——
+         * 若采信会把纯数学函数拆解为跨步协程状态机并传染父过程。此类形态强制视为瞬时。
+         * </p>
+         */
         private boolean isTimeRelated(JsonNode node) {
-            return "RELATED".equalsIgnoreCase(text(node, "timeRelated"));
+            if (!"RELATED".equalsIgnoreCase(text(node, "timeRelated"))) {
+                return false;
+            }
+            if ("INNER".equalsIgnoreCase(text(node, "componentType"))
+                    && text(node, "timeNormal").isBlank()
+                    && text(node, "timeAccuracyValue").isBlank()
+                    && text(node, "distribution").isBlank()) {
+                return false;
+            }
+            return true;
         }
 
         private boolean isToolProcess(JsonNode entity) {
