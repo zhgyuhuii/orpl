@@ -30,6 +30,33 @@ public class PipelineConfiguration {
         return new VersionPinnedHotSwapManager(new EcjInMemoryCompiler(), cache, parent);
     }
 
+    /** 统一多时统管理服务（1202-5 收割）：纯域管理内核，零线程零阻塞原语 */
+    @org.springframework.context.annotation.Bean
+    public com.groma.base.engine.time.GromaTimeSystemService gromaTimeSystemService() {
+        return new com.groma.base.engine.time.GromaTimeSystemService();
+    }
+
+    /**
+     * 主授时振荡调度线程（1202-4/1202-5 收割）：单线程守护调度、按固定间隔批量 pulse 全部时统域——
+     * 授时与业务计算物理分离；域内业务再慢也不影响 publishedTick 稳步推进。
+     */
+    @org.springframework.context.annotation.Bean(destroyMethod = "shutdownNow")
+    public java.util.concurrent.ScheduledExecutorService masterOscillatorScheduler(
+            com.groma.base.engine.time.GromaTimeSystemService timeSystemService,
+            @Value("${groma.pipeline.pulse-interval-ms:10}") long pulseIntervalMs) {
+        java.util.concurrent.ScheduledExecutorService scheduler =
+                java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+                    Thread t = new Thread(r, "groma-master-oscillator");
+                    t.setDaemon(true);
+                    t.setPriority(Thread.MAX_PRIORITY);
+                    return t;
+                });
+        scheduler.scheduleAtFixedRate(
+                () -> timeSystemService.pulseAllDomains(System.nanoTime()),
+                pulseIntervalMs, pulseIntervalMs, java.util.concurrent.TimeUnit.MILLISECONDS);
+        return scheduler;
+    }
+
     /** 按 modelCode 热删除管理器（1202-4 收割）：热卸载/缓存驱逐/磁盘回收站/POM 反注册 */
     @Bean
     public ModelLifecycleHotUnloadManager modelLifecycleHotUnloadManager(
