@@ -127,7 +127,10 @@ public abstract class OperandRenderer {
                 return new Value(CodeBlock.of("($T) $L", collectionType, namedCollectionRef(named.instanceId())),
                         collectionType, kind, named.javaType());
             }
-            return new Value(CodeBlock.of("($T) $L", targetType, namedInstanceRef(named.instanceId())), targetType,
+            // 防御括号（1202-6 P01/P03 收割）：后续链式 Getter 必须调在强转类型上——
+            // "(TrainEntity) namedInstance(id).getName()" 中 getName 先于外层 cast 在
+            // BaseSimEntity 上解析而编译失败（JLS cast 绑定整个后缀 Primary）
+            return new Value(CodeBlock.of("(($T) $L)", targetType, namedInstanceRef(named.instanceId())), targetType,
                     PlanModel.KIND_REF, named.javaType());
         }
         if (operand instanceof CompilePlanIR.BuiltinIR builtin) {
@@ -372,6 +375,14 @@ public abstract class OperandRenderer {
         if (target.isBoxedPrimitive()) {
             // 运行帧槽位是装箱类型：按对应原生类型转换，调用处自动装箱
             target = target.unbox();
+        }
+        // R16/R17 只读视图 → 实体还原（1202-6 P02 收割）：同类型外壳的 *ReadOnly 引用
+        // 在运行期实际就是 Entity 实例（ReadOnly 仅是形参静态视图）——OUT 槽/关联成员绑定/
+        // 透传时需还原强类型，否则 frame.setOutN(ReadOnly) 编译失败
+        if (source.toString().endsWith("ReadOnly") && PlanModel.isEntity(target)
+                && model.typeOf(source) != null && model.typeOf(target) != null
+                && model.typeOf(source) == model.typeOf(target)) {
+            return CodeBlock.of("($T) ($L)", target, value.code());
         }
         boolean sourceNumeric = source == TypeName.DOUBLE || source == TypeName.LONG;
         if (target == TypeName.DOUBLE && sourceNumeric) {

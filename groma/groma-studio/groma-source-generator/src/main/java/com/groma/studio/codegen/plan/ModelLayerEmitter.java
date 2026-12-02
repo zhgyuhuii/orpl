@@ -715,7 +715,10 @@ public final class ModelLayerEmitter {
             for (MemberInfo member : type.allMembers()) {
                 String getter = "entity." + member.getter() + "()";
                 if (PlanModel.KIND_REF.equals(member.kind())) {
-                    args.add(CodeBlock.of("$L == null ? null : $L.getInstanceId()", getter, getter));
+                    // P04 守卫（1202-6 收割）：REF 成员类型未收敛出实体时（Object/通用引用），
+                    // 直接生成 getInstanceId() 会编译失败——instanceof 模式匹配兜底字符串化
+                    args.add(CodeBlock.of("$L == null ? null : $L instanceof $T ref ? ref.getInstanceId() : String.valueOf($L)",
+                            getter, getter, PlanModel.BASE_ENTITY, getter));
                 } else if (PlanModel.KIND_LIST.equals(member.kind()) && PlanModel.isEntity(member.elementType())) {
                     args.add(CodeBlock.of("$L == null ? null : $L.stream().map(item -> item instanceof $T ref ? ref.getInstanceId() : String.valueOf(item)).toList()",
                             getter, getter, PlanModel.BASE_ENTITY));

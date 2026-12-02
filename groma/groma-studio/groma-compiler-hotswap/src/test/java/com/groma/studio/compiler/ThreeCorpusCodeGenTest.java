@@ -23,8 +23,10 @@ import java.util.Map;
  * 各自走 解析→五层出码→ECJ 内存编译 全链，生成源码落盘 target/generated-<模型名> 供人工核对与真机 upload 对照。
  * 模型 1 的运行语义（300 拍/确定性/存档续跑）由 RealCorpusEndToEndTest 单独把关。
  * <p>
- * 模型 4 轨道交通防汛推演（sc-a/b）与模型 6 应急决策推演-yjjcty（yjjcty-a/b，sc 同域副本、
- * 图元 id 逐一同源）暂缓纳入（1201-8/1202-5 实测 SIM 出码 ECJ 各 10 错误且逐 id 相同，全部源于
+ * 模型 4 轨道交通防汛推演（sc-a/b）与模型 6 应急决策推演-yjjcty（yjjcty-a/b）已修复纳入
+ * （1202-6 P01/P02/P03/P04 收割：namedInstance 防御括号强转+ReadOnly→Entity 还原+多跳路径
+ * 强转括号+ModelConvertUtil REF 守卫——原 10 错误清零，2026-12-02）；
+ * 原缺口清单（1201-8 实测 SIM 出码 ECJ 各 10 错误且逐 id 相同，全部源于
  * "场景直挂对象"形态缺口，待直挂实例模型落地后纳入；清单见 1201-8 审计记忆）：
  * ① 宿主路径降级 BaseSimEntity 后调用成员方法（getShiJianList/getName/getLineName/getStation undefined）；
  * ② 跨场景实例过程调用构造器形参不匹配（BoBaoContentZhengLi 6 参构造 undefined）；
@@ -38,7 +40,9 @@ class ThreeCorpusCodeGenTest {
             "data-a.json,data-b.json,模型1-应急决策推演-关联副本-v647",
             "scene-a.json,scene-b.json,模型2-智能筹划应用-v844",
             "应急决策推演-a.json,应急决策推演-b.json,模型3-应急决策推演-关联-v825",
-            "znchyy-a.json,znchyy-b.json,模型5-作战筹划与意图分析-znchyy"
+            "znchyy-a.json,znchyy-b.json,模型5-作战筹划与意图分析-znchyy",
+            "sc-a.json,sc-b.json,模型4-轨道交通防汛推演-sc",
+            "yjjcty-a.json,yjjcty-b.json,模型6-应急决策推演-yjjcty"
     })
     void generateCompilePerCorpus(String fileA, String fileB, String label) throws IOException {
         Path dir = RealCorpusEndToEndTest.corpusDir().orElse(null);

@@ -75,7 +75,11 @@ public final class ProcessTaskEmitter {
 
         @Override
         protected CodeBlock namedInstanceRef(String instanceId) {
-            return CodeBlock.of("ctx.namedInstance($S)", instanceId);
+            // 防御括号（1202-6 P01/P03 收割）：后续链式 Getter 必须调在强转类型上——
+            // "($T) namedInstance(id).getter()" 中 getter 先于 cast 在 BaseSimEntity 上解析而编译失败
+            // 防御括号 + $T 引用（1202-6 P01/P03 收割）：javapoet 自动补 BaseSimEntity import，
+            // 后续链式 Getter 调在强转类型上（cast 不带括号会在 BaseSimEntity 上解析子类 getter 而编译失败）
+            return CodeBlock.of("(($T) ctx.namedInstance($S))", PlanModel.BASE_ENTITY, instanceId);
         }
 
         @Override
