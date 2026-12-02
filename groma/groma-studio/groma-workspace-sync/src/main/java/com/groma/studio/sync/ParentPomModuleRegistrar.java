@@ -66,6 +66,43 @@ public final class ParentPomModuleRegistrar {
         return true;
     }
 
+    /**
+     * 从聚合父 POM 中摘除指定模块登记（1202-4 收割，按 modelId 热删除的 POM 侧对称操作）：
+     * 读 pom → 移除 {@code <module>} 条目 → 排序重写 → 原子落盘。
+     * 目标模块本就未登记、pom 文件不存在或 modules 块缺失时返回 false（幂等）。
+     */
+    public boolean unregisterModule(Path modelsAggregatorDir, String moduleDirName) throws IOException {
+        Path pomPath = modelsAggregatorDir.resolve("pom.xml");
+        if (!Files.isRegularFile(pomPath)) {
+            return false;
+        }
+        String existingPom = Files.readString(pomPath, StandardCharsets.UTF_8);
+        Matcher blockMatcher = MODULES_BLOCK_RX.matcher(existingPom);
+        if (!blockMatcher.find()) {
+            return false;
+        }
+        Set<String> modules = new LinkedHashSet<>();
+        Matcher itemMatcher = SINGLE_MODULE_RX.matcher(blockMatcher.group(1));
+        while (itemMatcher.find()) {
+            modules.add(itemMatcher.group(1).trim());
+        }
+        boolean removed = modules.remove(moduleDirName);
+        if (!removed) {
+            return false;
+        }
+        List<String> sorted = new ArrayList<>(modules);
+        Collections.sort(sorted);
+        StringBuilder modulesXml = new StringBuilder("    <modules>\n");
+        for (String m : sorted) {
+            modulesXml.append("        <module>").append(m).append("</module>\n");
+        }
+        modulesXml.append("    </modules>");
+        String updatedPom = MODULES_BLOCK_RX.matcher(existingPom)
+                .replaceFirst(Matcher.quoteReplacement(modulesXml.toString()));
+        atomicWriteString(pomPath, updatedPom);
+        return true;
+    }
+
     private String buildDefaultAggregatorPom(String modulesBlock) {
         return """
                 <?xml version="1.0" encoding="UTF-8"?>

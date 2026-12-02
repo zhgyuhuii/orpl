@@ -30,6 +30,18 @@ public class PipelineConfiguration {
         return new VersionPinnedHotSwapManager(new EcjInMemoryCompiler(), cache, parent);
     }
 
+    /** 按 modelCode 热删除管理器（1202-4 收割）：热卸载/缓存驱逐/磁盘回收站/POM 反注册 */
+    @Bean
+    public ModelLifecycleHotUnloadManager modelLifecycleHotUnloadManager(
+            VersionPinnedHotSwapManager hotSwap,
+            @Value("${groma.pipeline.bytecode-cache-dir:}") String cacheDir,
+            @Value("${groma.pipeline.workspace-root:groma-workspace}") String workspaceRoot) {
+        AtomicBytecodeCache cache = cacheDir == null || cacheDir.isBlank()
+                ? null
+                : new AtomicBytecodeCache(Path.of(cacheDir), "ecj", "base");
+        return new ModelLifecycleHotUnloadManager(hotSwap, cache, Path.of(workspaceRoot));
+    }
+
     @Bean
     public WorkspaceSyncService workspaceSyncService() {
         return new WorkspaceSyncService();
