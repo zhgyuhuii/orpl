@@ -13,9 +13,11 @@
     <packaging>pom</packaging>
     <name>Groma Compiled Business Models</name>
     <modules>
-            <module>model-emergency-deduction-be0c4252</module>
-        <module>model-info-hub-v1-ffda3779</module>
-        <module>model-smart-planning-application</module>
+            <module>model-compute-qi-ai-gou-jian-mo-xing</module>
+        <module>model-duo-ji-cheng-mo-xing</module>
+        <module>model-emergency-deduction</module>
+        <module>model-fang-hua-xiang-ding-scene</module>
+        <module>model-section-with-end-station</module>
     </modules>
     <dependencies>
         <dependency>

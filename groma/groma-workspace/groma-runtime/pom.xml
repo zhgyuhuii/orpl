@@ -123,17 +123,27 @@
             <dependencies>
                 <dependency>
                     <groupId>com.groma</groupId>
+                    <artifactId>model-compute-qi-ai-gou-jian-mo-xing</artifactId>
+                    <version>1.0.0</version>
+                </dependency>
+                <dependency>
+                    <groupId>com.groma</groupId>
+                    <artifactId>model-duo-ji-cheng-mo-xing</artifactId>
+                    <version>1.0.0</version>
+                </dependency>
+                <dependency>
+                    <groupId>com.groma</groupId>
                     <artifactId>model-emergency-deduction</artifactId>
                     <version>1.0.0</version>
                 </dependency>
                 <dependency>
                     <groupId>com.groma</groupId>
-                    <artifactId>model-info-hub-v1</artifactId>
+                    <artifactId>model-fang-hua-xiang-ding-scene</artifactId>
                     <version>1.0.0</version>
                 </dependency>
                 <dependency>
                     <groupId>com.groma</groupId>
-                    <artifactId>model-smart-planning-application</artifactId>
+                    <artifactId>model-section-with-end-station</artifactId>
                     <version>1.0.0</version>
                 </dependency>
             </dependencies>

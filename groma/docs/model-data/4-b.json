@@ -1,0 +1,3950 @@
+{
+    "success": true,
+    "type": null,
+    "code": "1000",
+    "errorCode": "",
+    "message": "操作成功",
+    "exceptionId": "",
+    "obj": {
+        "cellMap": {
+            "defineView_N6H4ljZkA6VjfYiuUqU": [
+                {
+                    "sourceId": "f9d15f4bdda54893bcbac1f29432e850",
+                    "data": "txFy7Vr9pvLwdtxjgGL",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "TYPE",
+                    "isObjectIdentifier": "false",
+                    "opdId": "N6H4ljZkA6VjfYiuUqU",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "true",
+                    "id": "8C3fgHKuwPWoK96RvBI",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-type",
+                    "label": "父类2",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "defineView_N6H4ljZkA6VjfYiuUqU",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -80.0,
+                    "width": 160.0,
+                    "y": -40.0,
+                    "directCmpId": ""
+                }
+            ],
+            "defineView_Hwy6bIp7zsLMoWKgN99": [
+                {
+                    "sourceId": "7d123d789272483cad936d7f14bce5d5",
+                    "data": "lZE5f5ns3Ttq10zNRDn",
+                    "purpose": "父类3过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "Hwy6bIp7zsLMoWKgN99",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "true",
+                    "id": "UslUWqYor5aDIpYz8CF",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "父类3过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "defineView_Hwy6bIp7zsLMoWKgN99",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -80.0,
+                    "width": 160.0,
+                    "y": -40.0,
+                    "directCmpId": ""
+                }
+            ],
+            "designView_aiLHMLHpKJHrMaGhCMb": [
+                {
+                    "sourceId": "4dd7bfbc8a2744c38f56c18668bf5d47",
+                    "data": "IG0Ph004ltvBTUZtJKC",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "znRQo0VgOqKHbxe4zVL",
+                        "port": null
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "1t4thGqO2PHoERPYStW",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-composition",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "qICHtYzkLBMqR413Rbx",
+                        "port": null
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "7d4614e64e2c4e2f852a2fc16c0451a5",
+                    "data": "cfNcZ8Qy7rR7hWvjHyp",
+                    "purpose": "过程",
+                    "defaultValue": "",
+                    "pathId": "96V65EnAGcBSAHTW0VR",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "父类2",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "8pPQxHeerYpMlLWIcbg",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "false",
+                    "async": "false",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": 30.0,
+                    "width": 150.0,
+                    "y": 350.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "34d6a597d56d4738bcc35d42425835d0",
+                    "data": "TzpBpt24Bv6K31jWo2U",
+                    "defaultValue": "2",
+                    "pathId": "",
+                    "type": "ATTRIBUTE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "cGYPBgYOPMupgURzJ0G",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-attribute-member",
+                    "label": "成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 90.0,
+                    "width": 160.0,
+                    "y": -60.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "f12047c3406e41da99abc5d0fdca5004",
+                    "data": "0raA9XeDWkK0d7tdvuR",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "SuHLBbEmcOfv7USlnUw",
+                        "port": null
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "FpX6hWk4pzy1FL622rM",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-exhibition",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "SXhJEXpDelMq63i0zld",
+                        "port": null
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "04d9ccda99bf475d915ad76ad05a9a52",
+                    "data": "3CA3FeJL5kNDMUrOwtu",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "TbVEEtLRSWetqodF4Ry",
+                        "port": null
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "HbbvNByH4KU3bQ1YdBY",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-exhibition",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "RwqBoX7i8peznuMSrCc",
+                        "port": null
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "bed600b4373d4aad9a7e5fde02d41f3e",
+                    "data": "fqKiFKVFcTKnlmlNF3i",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "SuHLBbEmcOfv7USlnUw",
+                        "port": null
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "IF6OPNHrjWnpC9XKaFX",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-composition",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "klx28ATM9IusLKcn5cz",
+                        "port": null
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "7ca8f6b2c67149db98770ba9306fb7e0",
+                    "data": "8BQ5h9pqILpOMumBTGI",
+                    "purpose": "父类3过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": [
+                            {
+                                "id": "xHf5KZ5oIPLcjmFmEiw",
+                                "args": {
+                                    "pos": "263",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "非空输入影响",
+                                    "type": "in-influence-nonnull",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "lyvkzpMAFVgZtZzBLck",
+                                    "thisData": "8BQ5h9pqILpOMumBTGI",
+                                    "otherData": "lyvkzpMAFVgZtZzBLck",
+                                    "pairData": "",
+                                    "parentData": null
+                                }
+                            }
+                        ]
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "KKHcf6P2XRw8UTbjL3B",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "父类3过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": 610.0,
+                    "width": 160.0,
+                    "y": 80.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "e9a98f9af5fb45989a910aa9d8a67224",
+                    "data": "f3o34bdlpgbqjzhbCep",
+                    "purpose": "过程",
+                    "defaultValue": "",
+                    "pathId": "BOFJMnkBHobQSE0yTok",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "父类1",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "klx28ATM9IusLKcn5cz",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "false",
+                    "async": "false",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -140.0,
+                    "width": 160.0,
+                    "y": 80.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "204eee1ab3f146ffbbe1e3183154bbe7",
+                    "data": "kvNUMgpDS4jjJPa4Fpc",
+                    "defaultValue": "5",
+                    "pathId": "",
+                    "type": "COMPOSE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "kmfmeM9qPl9tcrATjrY",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-compose-member",
+                    "label": "父类3成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 610.0,
+                    "width": 160.0,
+                    "y": -45.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "cafaba884edd42898dbbb8a342154fe3",
+                    "data": "lZE5f5ns3Ttq10zNRDn",
+                    "purpose": "父类3过程",
+                    "defaultValue": "",
+                    "pathId": "TNvj9rXcaMh1AGUUMrG",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "父类3",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "LUZmMxT6qlwigrm0bTk",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "父类3过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "false",
+                    "async": "false",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": 390.0,
+                    "width": 160.0,
+                    "y": 80.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "e1d41a908cd2495192ca57db63ac69b8",
+                    "data": "qaOKX6nIiU6JEyAcoew",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "znRQo0VgOqKHbxe4zVL",
+                        "port": null
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "O8YbDxI2FOImCR4A7vo",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-composition",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "LUZmMxT6qlwigrm0bTk",
+                        "port": null
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "aaba5ccbff984e6b920bc074d6359ff2",
+                    "data": "Tn10lBeXXlJRw39ne0B",
+                    "purpose": "过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "PO44xo6PNMFfy4D80Fv",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": 90.0,
+                    "width": 160.0,
+                    "y": 80.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "7f93c529e40a4b7e83ffb5791cd0c743",
+                    "data": "reZCerteNbCJOPOLfr7",
+                    "defaultValue": "4",
+                    "pathId": "TNvj9rXcaMh1AGUUMrG",
+                    "type": "COMPOSE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "父类3",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "qICHtYzkLBMqR413Rbx",
+                    "zIndex": 0.0,
+                    "height": 90.0,
+                    "shape": "node-compose-member",
+                    "label": "父类3成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 390.0,
+                    "width": 160.0,
+                    "y": -50.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "8ba48f833a02400da2501f4f59328750",
+                    "data": "EiuLMG1IQSCCIu13eO0",
+                    "defaultValue": "3",
+                    "pathId": "96V65EnAGcBSAHTW0VR",
+                    "type": "ATTRIBUTE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "父类2",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "RwqBoX7i8peznuMSrCc",
+                    "zIndex": 0.0,
+                    "height": 100.0,
+                    "shape": "node-attribute-member",
+                    "label": "成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 30.0,
+                    "width": 160.0,
+                    "y": 220.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "06d353cf520a45638fa7570f353e6967",
+                    "data": "Juo1MxUXAtAsAT84yfg",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "TbVEEtLRSWetqodF4Ry",
+                        "port": null
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "sQVskO5TOXQNAnsQnDZ",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-composition",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "8pPQxHeerYpMlLWIcbg",
+                        "port": null
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "e0989eb0d7804094ab1db24a04aa8619",
+                    "data": "BOFJMnkBHobQSE0yTok",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "PARENT",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "SuHLBbEmcOfv7USlnUw",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-parent",
+                    "label": "父类1",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#666666",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -240.0,
+                    "width": 160.0,
+                    "y": -200.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "ff85e7bd352f4863ac49776823cdc8c4",
+                    "data": "0VAPHVstGDVtAzDODMa",
+                    "defaultValue": "1",
+                    "pathId": "BOFJMnkBHobQSE0yTok",
+                    "type": "ATTRIBUTE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "父类1",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "SXhJEXpDelMq63i0zld",
+                    "zIndex": 0.0,
+                    "height": 90.0,
+                    "shape": "node-attribute-member",
+                    "label": "成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -140.0,
+                    "width": 160.0,
+                    "y": -60.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "2cb2321d5e0a4f17863841e4a4c17538",
+                    "data": "96V65EnAGcBSAHTW0VR",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "PARENT",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "TbVEEtLRSWetqodF4Ry",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-parent",
+                    "label": "父类2",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#666666",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -230.0,
+                    "width": 160.0,
+                    "y": 230.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "95e485f675644440bfa730a308b9be8d",
+                    "data": "TNvj9rXcaMh1AGUUMrG",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "PARENT",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "znRQo0VgOqKHbxe4zVL",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-parent",
+                    "label": "父类3",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#666666",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 290.0,
+                    "width": 160.0,
+                    "y": -190.0,
+                    "directCmpId": ""
+                }
+            ],
+            "designView_NfqzKuQrO8fhWOIXHC3": [
+                {
+                    "sourceId": "0249e4e8b17b4d419e4216a02c95f626",
+                    "data": "ZMbXNtuxjCmNUMCCder",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "COMPOSE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "NfqzKuQrO8fhWOIXHC3",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "5AMO6dpryZNj8IKsUx8",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-compose-member",
+                    "label": "子类1",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_NfqzKuQrO8fhWOIXHC3",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -160.0,
+                    "width": 160.0,
+                    "y": -250.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "d71f565110384c4a9d44adaeb3aeb82b",
+                    "data": "g5XzEW7RkM62vacVIGV",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "5AMO6dpryZNj8IKsUx8",
+                        "port": null
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "NfqzKuQrO8fhWOIXHC3",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "gjBqBQsAHhABpbpWPos",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-composition",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "KWszoHSQJkKinPZyH63",
+                        "port": null
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_NfqzKuQrO8fhWOIXHC3",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "e8ccf3f95e734d59ab123e67cac34997",
+                    "data": "vfD1YQRvBEo4JzJ2eFa",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "COMPOSE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "NfqzKuQrO8fhWOIXHC3",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "j8Pwtaio7QVqsS4mShw",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-compose-member",
+                    "label": "文本1",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_NfqzKuQrO8fhWOIXHC3",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -80.0,
+                    "width": 160.0,
+                    "y": -80.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "15135dfb2f624c55bc5c0ef7154bcf2d",
+                    "data": "8BQ5h9pqILpOMumBTGI",
+                    "purpose": "父类3过程",
+                    "defaultValue": "",
+                    "pathId": "ZMbXNtuxjCmNUMCCder",
+                    "ports": {
+                        "items": [
+                            {
+                                "id": "xHf5KZ5oIPLcjmFmEiw",
+                                "args": {
+                                    "pos": "253",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "非空输入影响",
+                                    "type": "in-influence-nonnull",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "lyvkzpMAFVgZtZzBLck",
+                                    "thisData": "8BQ5h9pqILpOMumBTGI",
+                                    "otherData": "lyvkzpMAFVgZtZzBLck",
+                                    "pairData": "",
+                                    "parentData": null,
+                                    "connecting": true,
+                                    "edgeKey": "fc0d93dfd31d41d78ae30ba762efdcd2"
+                                }
+                            }
+                        ]
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "NfqzKuQrO8fhWOIXHC3",
+                    "path": "子类1",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "KWszoHSQJkKinPZyH63",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "父类3过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "false",
+                    "async": "false",
+                    "viewId": "designView_NfqzKuQrO8fhWOIXHC3",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "true",
+                    "x": 110.0,
+                    "width": 160.0,
+                    "y": -250.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "fc0d93dfd31d41d78ae30ba762efdcd2",
+                    "data": "kdTiz3eKLQNw3eMNl8c",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "j8Pwtaio7QVqsS4mShw",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "NfqzKuQrO8fhWOIXHC3",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "yBkXVpNvLp0hKlo5pv2",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-fixed",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "KWszoHSQJkKinPZyH63",
+                        "port": "xHf5KZ5oIPLcjmFmEiw"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_NfqzKuQrO8fhWOIXHC3",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                }
+            ],
+            "defineView_aiLHMLHpKJHrMaGhCMb": [
+                {
+                    "sourceId": "cff2e3c030a6437c906f7f65c4ca80c7",
+                    "data": "HcF2st0w4m9yfnKrTYG",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "TYPE",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "true",
+                    "id": "83OYPXzBH9ZmABZuNpO",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-type",
+                    "label": "子类",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "defineView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -110.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "c279ad589e074d0d87f40b2907eabbb2",
+                    "data": "6LlzBtSnUqKjhuhxjmC",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "LJjrgPsOwPnECoc0oBx",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "E3SsFyc1P6lamTgbI4D",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-extend",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "83OYPXzBH9ZmABZuNpO",
+                        "port": ""
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "defineView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "88504e4aa01e431996cc3e67b216af0e",
+                    "data": "wAIETDbmUeCHX9RDppg",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "LRAUnnHrnnaPbT7VVUE",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "eAVhgEiQaShjrgTMKrx",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-extend",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "83OYPXzBH9ZmABZuNpO",
+                        "port": ""
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "defineView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "dbef9deacc1a4ca89c1e8df4564f9147",
+                    "data": "5OCcqxPlAu6W2xO7MuK",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "TYPE",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "LJjrgPsOwPnECoc0oBx",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-type",
+                    "label": "父类1",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "defineView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -407.0,
+                    "width": 160.0,
+                    "y": -120.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "de44fb21a23f4f609a4c9965ddd21b51",
+                    "data": "txFy7Vr9pvLwdtxjgGL",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "TYPE",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "LRAUnnHrnnaPbT7VVUE",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-type",
+                    "label": "父类2",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "defineView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -407.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "ebc8359705ec4a6fb669f0038d5cf3f9",
+                    "data": "fSHra7Rm3yzqX6Qu1lm",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "uDakBdYEFQWmXYlHr0f",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "stxIuugHLLQyEUyx16T",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-extend",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "83OYPXzBH9ZmABZuNpO",
+                        "port": ""
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "defineView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "7cad678804bc4350ada4f34dcd2e1582",
+                    "data": "xBRkF1VRdb44rODzYD8",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "TYPE",
+                    "isObjectIdentifier": "false",
+                    "opdId": "aiLHMLHpKJHrMaGhCMb",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "uDakBdYEFQWmXYlHr0f",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-type",
+                    "label": "父类3",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "defineView_aiLHMLHpKJHrMaGhCMb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -407.0,
+                    "width": 160.0,
+                    "y": 141.0,
+                    "directCmpId": ""
+                }
+            ],
+            "defineView_Jjt1TB85OaqTsm3iN33": [
+                {
+                    "sourceId": "de34233c7fe54659afec9209d4593ee9",
+                    "data": "Tn10lBeXXlJRw39ne0B",
+                    "purpose": "过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "Jjt1TB85OaqTsm3iN33",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "true",
+                    "id": "maTICDWUclbr51dmsjr",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "defineView_Jjt1TB85OaqTsm3iN33",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -80.0,
+                    "width": 160.0,
+                    "y": -40.0,
+                    "directCmpId": ""
+                }
+            ],
+            "designView_djao6UkzeR3SoN3kU1Y": [
+                {
+                    "data": "2c64afc7e6534ae2b01ac5a9239ce17e",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "13NX9BKvQphJczvjr9O",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "delayType": "",
+                    "id": "02feabeef2cd480584d8b8ab3f62c493",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-invocation",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#F88C04"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "DOS3D9ip8fUo3QmsETk",
+                        "port": ""
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "7a88cdd189db44cebdcae5032258acfa",
+                    "data": "I4LAbbc2VyTm6n19xiC",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "4C2jByxSU29KwZYirLe",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "0CL4EbSoc6x4Vaz9rA1",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-fixed",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "13NX9BKvQphJczvjr9O",
+                        "port": "34715aac69d6494e8f669bcd9af597ee"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "0893571377ba4fe6b9f6aa14df04a00f",
+                    "data": "BOFJMnkBHobQSE0yTok",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "PARENT",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "12AXGAAGKegitQ5oZGD",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-parent",
+                    "label": "父类1",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#666666",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -400.0,
+                    "width": 160.0,
+                    "y": -230.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "3cfbbeac05484ffdbd674714c09a73c1",
+                    "timeAccuracyOperator": "=",
+                    "timeAccuracyValue": "",
+                    "data": "9bddc409f75349188912d4f20f74a1d5",
+                    "distributionMin": "",
+                    "purpose": "赋值",
+                    "defaultValue": "",
+                    "distributionAvg": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": [
+                            {
+                                "id": "9a38d6ee0a0841bea351de22457c4fb3",
+                                "args": {
+                                    "pos": "270",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "非空输入影响",
+                                    "type": "in-influence-nonnull",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "76fc4d458a3c4ec9a81383b78e0b2a4f",
+                                    "thisData": "9bddc409f75349188912d4f20f74a1d5",
+                                    "otherData": "76fc4d458a3c4ec9a81383b78e0b2a4f",
+                                    "pairData": "",
+                                    "parentData": null,
+                                    "connecting": true,
+                                    "edgeKey": "f9221aeecfe149ecbef6839d935fc369"
+                                }
+                            },
+                            {
+                                "id": "34715aac69d6494e8f669bcd9af597ee",
+                                "args": {
+                                    "pos": "91",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "输出影响",
+                                    "type": "out-influence",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "a62a0097dec247868a3a7dd27f22902f",
+                                    "thisData": "9bddc409f75349188912d4f20f74a1d5",
+                                    "otherData": "a62a0097dec247868a3a7dd27f22902f",
+                                    "pairData": "",
+                                    "parentData": null,
+                                    "connecting": true,
+                                    "edgeKey": "7a88cdd189db44cebdcae5032258acfa"
+                                }
+                            }
+                        ]
+                    },
+                    "type": "PROCESS",
+                    "distribution": "",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "13NX9BKvQphJczvjr9O",
+                    "distributionSd": "",
+                    "zIndex": 0.0,
+                    "height": 52.0,
+                    "timeUnit": "s",
+                    "shape": "node-process",
+                    "distributionParam": "",
+                    "timeParamType": "FIXED",
+                    "distributionMax": "",
+                    "label": "赋值",
+                    "timeMin": "",
+                    "timeRelated": "UNRELATED",
+                    "timeNormal": "",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "rgba(24, 144, 255, 1)",
+                            "fill": "rgba(223, 223, 223, 1)",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "false",
+                    "async": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": 73.0,
+                    "width": 105.0,
+                    "y": -106.0,
+                    "timeMax": "",
+                    "directCmpId": "",
+                    "timeAccuracyUnit": "s"
+                },
+                {
+                    "data": "d7348b87fefe4edf8eebb7831813c3d9",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "4cd2e1fc66544f65b1fea6f79c61c241",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "15dcfb9a19954aeea836da2a6ef074aa",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-fixed",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "W5veFJTlnR9wMdAolW9",
+                        "port": "9a38d6ee0a0841bea351de22457c4fb3"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "fb47d0d77b9947e6b615c5166ffe9953",
+                    "data": "JEKkzg0SNWhxXu7Y2ql",
+                    "defaultValue": "0",
+                    "pathId": "",
+                    "type": "TEMPLATE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "4C2jByxSU29KwZYirLe",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-template-member",
+                    "label": "文本2",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 275.0,
+                    "width": 160.0,
+                    "y": -120.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "204eee1ab3f146ffbbe1e3183154bbe7",
+                    "data": "kvNUMgpDS4jjJPa4Fpc",
+                    "defaultValue": "5",
+                    "pathId": "",
+                    "type": "COMPOSE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "4cd2e1fc66544f65b1fea6f79c61c241",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-compose-member",
+                    "label": "父类3成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -180.0,
+                    "width": 160.0,
+                    "y": 280.0,
+                    "directCmpId": ""
+                },
+                {
+                    "data": "4b1780d4dca34787bbf7c29eb864dadc",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "65a4bf7a95814beebf25a8818ca0e720",
+                        "port": null
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "5f5b293505424402ab300f5942bcc915",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-composition",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "f42dc841c409479aa3255560c46fe418",
+                        "port": null
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "95e485f675644440bfa730a308b9be8d",
+                    "data": "TNvj9rXcaMh1AGUUMrG",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "PARENT",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "65a4bf7a95814beebf25a8818ca0e720",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-parent",
+                    "label": "父类3",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#666666",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -400.0,
+                    "width": 160.0,
+                    "y": 140.0,
+                    "directCmpId": ""
+                },
+                {
+                    "timeAccuracyOperator": "=",
+                    "timeAccuracyValue": "",
+                    "data": "9bddc409f75349188912d4f20f74a1d5",
+                    "distributionMin": "",
+                    "purpose": "赋值",
+                    "defaultValue": "",
+                    "distributionAvg": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": [
+                            {
+                                "id": "9a38d6ee0a0841bea351de22457c4fb3",
+                                "args": {
+                                    "pos": "270",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "非空输入影响",
+                                    "type": "in-influence-nonnull",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "76fc4d458a3c4ec9a81383b78e0b2a4f",
+                                    "thisData": "9bddc409f75349188912d4f20f74a1d5",
+                                    "otherData": "76fc4d458a3c4ec9a81383b78e0b2a4f",
+                                    "pairData": "",
+                                    "parentData": null,
+                                    "connecting": true,
+                                    "edgeKey": "cd118c6725f94571b600cf9d19b1ba1e"
+                                }
+                            },
+                            {
+                                "id": "34715aac69d6494e8f669bcd9af597ee",
+                                "args": {
+                                    "pos": "90",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "输出影响",
+                                    "type": "out-influence",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "a62a0097dec247868a3a7dd27f22902f",
+                                    "thisData": "9bddc409f75349188912d4f20f74a1d5",
+                                    "otherData": "a62a0097dec247868a3a7dd27f22902f",
+                                    "pairData": "",
+                                    "parentData": null,
+                                    "connecting": true,
+                                    "edgeKey": "b289d9e115024b1f80f178d48e450d8c"
+                                }
+                            }
+                        ]
+                    },
+                    "type": "PROCESS",
+                    "distribution": "",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "94cf7a4d7eda4084b81a88cebc8fd0ad",
+                    "distributionSd": "",
+                    "zIndex": 0.0,
+                    "height": 52.0,
+                    "timeUnit": "s",
+                    "shape": "node-process",
+                    "distributionParam": "",
+                    "timeParamType": "FIXED",
+                    "distributionMax": "",
+                    "label": "赋值",
+                    "timeMin": "",
+                    "timeRelated": "UNRELATED",
+                    "timeNormal": "",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 16,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "rgba(24, 144, 255, 1)",
+                            "fill": "rgba(223, 223, 223, 1)",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "false",
+                    "async": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": 73.0,
+                    "width": 105.0,
+                    "y": 154.0,
+                    "timeMax": "",
+                    "directCmpId": "",
+                    "timeAccuracyUnit": "s"
+                },
+                {
+                    "data": "9d3a80e4223240b0b7c7a2dd35e96db2",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "DOS3D9ip8fUo3QmsETk",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "delayType": "",
+                    "id": "a70d8725a99c4f7196765dd62ad574b1",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-invocation",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#F88C04"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "94cf7a4d7eda4084b81a88cebc8fd0ad",
+                        "port": ""
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "97635212254c405d84f220c4e6bbf91d",
+                    "data": "isvI6GZovhvFSbDuEbM",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "REWqzcDTJFSZmaPS4ii",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "ap8oMnJyzMKq5gAgKue",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-fixed",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "DOS3D9ip8fUo3QmsETk",
+                        "port": "34715aac69d6494e8f669bcd9af597ee"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "data": "5d991ed54d0e4f4cbddcaa0fc03367b9",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "da4ead82ffff437d923981aaec75f376",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "b289d9e115024b1f80f178d48e450d8c",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-fixed",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "94cf7a4d7eda4084b81a88cebc8fd0ad",
+                        "port": "34715aac69d6494e8f669bcd9af597ee"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "data": "455879afd0554110bc25df9581bbfb02",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "f42dc841c409479aa3255560c46fe418",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "cd118c6725f94571b600cf9d19b1ba1e",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-fixed",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "94cf7a4d7eda4084b81a88cebc8fd0ad",
+                        "port": "9a38d6ee0a0841bea351de22457c4fb3"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "34d6a597d56d4738bcc35d42425835d0",
+                    "data": "TzpBpt24Bv6K31jWo2U",
+                    "defaultValue": "2",
+                    "pathId": "",
+                    "type": "ATTRIBUTE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "cdff0ed3a7e347e4a690cf9d74fd71f5",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-attribute-member",
+                    "label": "成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -180.0,
+                    "width": 160.0,
+                    "y": -120.0,
+                    "directCmpId": ""
+                },
+                {
+                    "data": "232dc17b392343c3b05521b25cda3c18",
+                    "defaultValue": "0",
+                    "pathId": "",
+                    "type": "TEMPLATE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "da4ead82ffff437d923981aaec75f376",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-template-member",
+                    "label": "文本4",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 275.0,
+                    "width": 160.0,
+                    "y": 140.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "51d082e8cc86456b9034b730cb7410cc",
+                    "timeAccuracyOperator": "=",
+                    "timeAccuracyValue": "",
+                    "data": "9bddc409f75349188912d4f20f74a1d5",
+                    "distributionMin": "",
+                    "purpose": "赋值",
+                    "defaultValue": "",
+                    "distributionAvg": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": [
+                            {
+                                "id": "9a38d6ee0a0841bea351de22457c4fb3",
+                                "args": {
+                                    "pos": "270",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "非空输入影响",
+                                    "type": "in-influence-nonnull",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "76fc4d458a3c4ec9a81383b78e0b2a4f",
+                                    "thisData": "9bddc409f75349188912d4f20f74a1d5",
+                                    "otherData": "76fc4d458a3c4ec9a81383b78e0b2a4f",
+                                    "pairData": "",
+                                    "parentData": null,
+                                    "connecting": true,
+                                    "edgeKey": "322bc04dc1784e52838cdb2e675647bc"
+                                }
+                            },
+                            {
+                                "id": "34715aac69d6494e8f669bcd9af597ee",
+                                "args": {
+                                    "pos": "90",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "输出影响",
+                                    "type": "out-influence",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "a62a0097dec247868a3a7dd27f22902f",
+                                    "thisData": "9bddc409f75349188912d4f20f74a1d5",
+                                    "otherData": "a62a0097dec247868a3a7dd27f22902f",
+                                    "pairData": "",
+                                    "parentData": null,
+                                    "connecting": true,
+                                    "edgeKey": "97635212254c405d84f220c4e6bbf91d"
+                                }
+                            }
+                        ]
+                    },
+                    "type": "PROCESS",
+                    "distribution": "",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "DOS3D9ip8fUo3QmsETk",
+                    "distributionSd": "",
+                    "zIndex": 0.0,
+                    "height": 52.0,
+                    "timeUnit": "s",
+                    "shape": "node-process",
+                    "distributionParam": "",
+                    "timeParamType": "FIXED",
+                    "distributionMax": "",
+                    "label": "赋值",
+                    "timeMin": "",
+                    "timeRelated": "UNRELATED",
+                    "timeNormal": "",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "rgba(24, 144, 255, 1)",
+                            "fill": "rgba(223, 223, 223, 1)",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "false",
+                    "async": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": 73.0,
+                    "width": 105.0,
+                    "y": 14.0,
+                    "timeMax": "",
+                    "directCmpId": "",
+                    "timeAccuracyUnit": "s"
+                },
+                {
+                    "sourceId": "58b1451da9b34634b3e436ec4e44f622",
+                    "data": "VPcM8PT5s7GxxHvw7H9",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "TyC9tKNz5csHCpNdQh0",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "dvPrrAwduWOweZyH96R",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-fixed",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "ZJQDTnCQAfCPVdOgx41",
+                        "port": "34715aac69d6494e8f669bcd9af597ee"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "data": "a7d6c2a936e2408c98edd09723eabfba",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "94cf7a4d7eda4084b81a88cebc8fd0ad",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "delayType": "",
+                    "id": "e2e97f2d59a84dd09cfaabeffefef933",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-invocation",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#F88C04"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "W5veFJTlnR9wMdAolW9",
+                        "port": ""
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "data": "reZCerteNbCJOPOLfr7",
+                    "defaultValue": "4",
+                    "pathId": "TNvj9rXcaMh1AGUUMrG",
+                    "type": "COMPOSE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "父类3",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "f42dc841c409479aa3255560c46fe418",
+                    "zIndex": 0.0,
+                    "height": 100.0,
+                    "shape": "node-compose-member",
+                    "label": "父类3成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -180.0,
+                    "width": 160.0,
+                    "y": 130.0,
+                    "directCmpId": ""
+                },
+                {
+                    "data": "33666f730e994d2399877a95b4fd12fd",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "ZJQDTnCQAfCPVdOgx41",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "delayType": "",
+                    "id": "f57e3f9f1a284c81806ece5b48fe747a",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-invocation",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#F88C04"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "13NX9BKvQphJczvjr9O",
+                        "port": ""
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "data": "f8098368fae74d5e843f6eeb73af4ad2",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "cdff0ed3a7e347e4a690cf9d74fd71f5",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "f9221aeecfe149ecbef6839d935fc369",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-fixed",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "13NX9BKvQphJczvjr9O",
+                        "port": "9a38d6ee0a0841bea351de22457c4fb3"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "e518f9c7954545c2b0191c50282309a2",
+                    "data": "Ko7qO89vdMeEBdTjJ6y",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "weygIvz1C5b9Cf3CLc8",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "FocCRbaFSU5cpBLpGEK",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-fixed",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "W5veFJTlnR9wMdAolW9",
+                        "port": "34715aac69d6494e8f669bcd9af597ee"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "77f49be906a74f9e9c641bfe338cf472",
+                    "data": "uTbSuhzcJcnwrtTXXFR",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "12AXGAAGKegitQ5oZGD",
+                        "port": null
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "hqRWWRP9BmkiUvwVW6D",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-exhibition",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "ms77xxC5hkDtz3TP9Gh",
+                        "port": null
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "ba86f91b8eac4f699e3bc1a4cbcbb26f",
+                    "data": "96V65EnAGcBSAHTW0VR",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "PARENT",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "igeEubHYAudKUV8DkWW",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-parent",
+                    "label": "父类2",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#666666",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -400.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "0d06db1976a047068667ccfd4f25d937",
+                    "data": "5MQUOfYjoFPkoaIYqwW",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "igeEubHYAudKUV8DkWW",
+                        "port": null
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "KSLaLPhwPfN9QZtmPSe",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-exhibition",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "rgba(129, 129, 129, 1)"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "me9hKlqK9cE2l9Ue5Li",
+                        "port": null
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "4445b77837794824be0d434af86a5314",
+                    "data": "EiuLMG1IQSCCIu13eO0",
+                    "defaultValue": "3",
+                    "pathId": "96V65EnAGcBSAHTW0VR",
+                    "type": "ATTRIBUTE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "父类2",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "me9hKlqK9cE2l9Ue5Li",
+                    "zIndex": 0.0,
+                    "height": 100.0,
+                    "shape": "node-attribute-member",
+                    "label": "成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -180.0,
+                    "width": 160.0,
+                    "y": -10.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "29ccf7cd249747268d3574b28a2f4e19",
+                    "data": "0VAPHVstGDVtAzDODMa",
+                    "defaultValue": "1",
+                    "pathId": "BOFJMnkBHobQSE0yTok",
+                    "type": "ATTRIBUTE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "父类1",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "ms77xxC5hkDtz3TP9Gh",
+                    "zIndex": 0.0,
+                    "height": 90.0,
+                    "shape": "node-attribute-member",
+                    "label": "成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -180.0,
+                    "width": 160.0,
+                    "y": -235.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "654f514b224a4dc4a839e964a429943c",
+                    "data": "rSw24jrgnQGgpeIpVqY",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "ms77xxC5hkDtz3TP9Gh",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "QiOyayJ8nCxxfanTnEP",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-fixed",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "ZJQDTnCQAfCPVdOgx41",
+                        "port": "9a38d6ee0a0841bea351de22457c4fb3"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "322bc04dc1784e52838cdb2e675647bc",
+                    "data": "ftjRjttlPOeWc26qNfR",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "me9hKlqK9cE2l9Ue5Li",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "qMl10X1BEjhgIKAhWOJ",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-fixed",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "DOS3D9ip8fUo3QmsETk",
+                        "port": "9a38d6ee0a0841bea351de22457c4fb3"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "e675de468f974e59a33db0a3651a30c6",
+                    "data": "uO8BTvR5rPlG5Mb0lUR",
+                    "defaultValue": "0",
+                    "pathId": "",
+                    "type": "TEMPLATE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "REWqzcDTJFSZmaPS4ii",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-template-member",
+                    "label": "文本3",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 275.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "36c2c65165494d46b009ca163e8d775c",
+                    "data": "SGF5uJnu40ZshqIwYwz",
+                    "defaultValue": "0",
+                    "pathId": "",
+                    "type": "TEMPLATE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "TyC9tKNz5csHCpNdQh0",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-template-member",
+                    "label": "文本1",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 275.0,
+                    "width": 160.0,
+                    "y": -230.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "c37feea1bc544aafbb4505f8348ac9ab",
+                    "timeAccuracyOperator": "=",
+                    "timeAccuracyValue": "",
+                    "data": "9bddc409f75349188912d4f20f74a1d5",
+                    "distributionMin": "",
+                    "purpose": "赋值",
+                    "defaultValue": "",
+                    "distributionAvg": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": [
+                            {
+                                "id": "9a38d6ee0a0841bea351de22457c4fb3",
+                                "args": {
+                                    "pos": "270",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "非空输入影响",
+                                    "type": "in-influence-nonnull",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "76fc4d458a3c4ec9a81383b78e0b2a4f",
+                                    "thisData": "9bddc409f75349188912d4f20f74a1d5",
+                                    "otherData": "76fc4d458a3c4ec9a81383b78e0b2a4f",
+                                    "pairData": "",
+                                    "parentData": null,
+                                    "connecting": true,
+                                    "edgeKey": "15dcfb9a19954aeea836da2a6ef074aa"
+                                }
+                            },
+                            {
+                                "id": "34715aac69d6494e8f669bcd9af597ee",
+                                "args": {
+                                    "pos": "91",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "输出影响",
+                                    "type": "out-influence",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "a62a0097dec247868a3a7dd27f22902f",
+                                    "thisData": "9bddc409f75349188912d4f20f74a1d5",
+                                    "otherData": "a62a0097dec247868a3a7dd27f22902f",
+                                    "pairData": "",
+                                    "parentData": null,
+                                    "connecting": true,
+                                    "edgeKey": "e518f9c7954545c2b0191c50282309a2"
+                                }
+                            }
+                        ]
+                    },
+                    "type": "PROCESS",
+                    "distribution": "",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "W5veFJTlnR9wMdAolW9",
+                    "distributionSd": "",
+                    "zIndex": 0.0,
+                    "height": 52.0,
+                    "timeUnit": "s",
+                    "shape": "node-process",
+                    "distributionParam": "",
+                    "timeParamType": "FIXED",
+                    "distributionMax": "",
+                    "label": "赋值",
+                    "timeMin": "",
+                    "timeRelated": "UNRELATED",
+                    "timeNormal": "",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "rgba(24, 144, 255, 1)",
+                            "fill": "rgba(223, 223, 223, 1)",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "false",
+                    "async": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": 73.0,
+                    "width": 105.0,
+                    "y": 294.0,
+                    "timeMax": "",
+                    "directCmpId": "",
+                    "timeAccuracyUnit": "s"
+                },
+                {
+                    "sourceId": "71312feb9b1f41acac99f868321185ca",
+                    "data": "fBQkbQsRxii6lsaVukF",
+                    "defaultValue": "0",
+                    "pathId": "",
+                    "type": "TEMPLATE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "weygIvz1C5b9Cf3CLc8",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-template-member",
+                    "label": "文本5",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 275.0,
+                    "width": 160.0,
+                    "y": 280.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "b34905daf69443f29979432d0ead0aef",
+                    "timeAccuracyOperator": "=",
+                    "timeAccuracyValue": "",
+                    "data": "9bddc409f75349188912d4f20f74a1d5",
+                    "distributionMin": "",
+                    "purpose": "赋值",
+                    "defaultValue": "",
+                    "distributionAvg": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": [
+                            {
+                                "id": "9a38d6ee0a0841bea351de22457c4fb3",
+                                "args": {
+                                    "pos": "270",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "非空输入影响",
+                                    "type": "in-influence-nonnull",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "76fc4d458a3c4ec9a81383b78e0b2a4f",
+                                    "thisData": "9bddc409f75349188912d4f20f74a1d5",
+                                    "otherData": "76fc4d458a3c4ec9a81383b78e0b2a4f",
+                                    "pairData": "",
+                                    "parentData": null,
+                                    "connecting": true,
+                                    "edgeKey": "654f514b224a4dc4a839e964a429943c"
+                                }
+                            },
+                            {
+                                "id": "34715aac69d6494e8f669bcd9af597ee",
+                                "args": {
+                                    "pos": "90",
+                                    "keepAngle": true,
+                                    "r": 10,
+                                    "text": "输出影响",
+                                    "type": "out-influence",
+                                    "event": "",
+                                    "otherType": "",
+                                    "data": "a62a0097dec247868a3a7dd27f22902f",
+                                    "thisData": "9bddc409f75349188912d4f20f74a1d5",
+                                    "otherData": "a62a0097dec247868a3a7dd27f22902f",
+                                    "pairData": "",
+                                    "parentData": null,
+                                    "connecting": true,
+                                    "edgeKey": "58b1451da9b34634b3e436ec4e44f622"
+                                }
+                            }
+                        ]
+                    },
+                    "type": "PROCESS",
+                    "distribution": "",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "true",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "ZJQDTnCQAfCPVdOgx41",
+                    "distributionSd": "",
+                    "zIndex": 0.0,
+                    "height": 52.0,
+                    "timeUnit": "s",
+                    "shape": "node-process",
+                    "distributionParam": "",
+                    "timeParamType": "FIXED",
+                    "distributionMax": "",
+                    "label": "赋值",
+                    "timeMin": "",
+                    "timeRelated": "UNRELATED",
+                    "timeNormal": "",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 18,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "rgba(24, 144, 255, 1)",
+                            "fill": "rgba(223, 223, 223, 1)",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "false",
+                    "async": "false",
+                    "viewId": "designView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": 73.0,
+                    "width": 105.0,
+                    "y": -216.0,
+                    "timeMax": "",
+                    "directCmpId": "",
+                    "timeAccuracyUnit": "s"
+                }
+            ],
+            "defineView_djao6UkzeR3SoN3kU1Y": [
+                {
+                    "sourceId": "adb0e9b75a6742379b7fd1abd3817c1e",
+                    "data": "lyvkzpMAFVgZtZzBLck",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "RELEVANCE-OBJECT",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "FLW0tefmxI6FC7vnpNe",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-relevance-object",
+                    "label": "文本1",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00C4DF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "defineView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -430.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "84eab4c7d1ec4216a2ae34cdd5e35549",
+                    "data": "8BQ5h9pqILpOMumBTGI",
+                    "purpose": "父类3过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "true",
+                    "id": "PAIO3EyafHu8m1pCyOR",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "父类3过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "defineView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -80.0,
+                    "width": 160.0,
+                    "y": -40.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "bc55624eabf949c5a7bf90f0173bb265",
+                    "data": "533YCqSZjG8jQc6uQzx",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "FLW0tefmxI6FC7vnpNe",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "isObjectIdentifier": "false",
+                    "opdId": "djao6UkzeR3SoN3kU1Y",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "xHf5KZ5oIPLcjmFmEiw",
+                    "event": "",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-in-influence-nonnull",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#333"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "PAIO3EyafHu8m1pCyOR",
+                        "port": "263"
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "defineView_djao6UkzeR3SoN3kU1Y",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                }
+            ],
+            "defineView_EIuGGRqaYNaIRsutCkm": [
+                {
+                    "sourceId": "18308b77820c47c6b84a2f2cfce7d9ca",
+                    "data": "5OCcqxPlAu6W2xO7MuK",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "TYPE",
+                    "isObjectIdentifier": "false",
+                    "opdId": "EIuGGRqaYNaIRsutCkm",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "true",
+                    "id": "OH9xjM8UJT72Nnr8Fnq",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-type",
+                    "label": "父类1",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "defineView_EIuGGRqaYNaIRsutCkm",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -80.0,
+                    "width": 160.0,
+                    "y": -40.0,
+                    "directCmpId": ""
+                }
+            ],
+            "designView_EIuGGRqaYNaIRsutCkm": [
+                {
+                    "sourceId": "2ebfc66d75964336901be1b510f1432b",
+                    "data": "f3o34bdlpgbqjzhbCep",
+                    "purpose": "过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "EIuGGRqaYNaIRsutCkm",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "eH3ZzZJMOcuyu9XuhW5",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "designView_EIuGGRqaYNaIRsutCkm",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -27.0,
+                    "width": 160.0,
+                    "y": -170.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "e7b729f6393344a79a19c3b360c31eb8",
+                    "data": "0VAPHVstGDVtAzDODMa",
+                    "defaultValue": "1",
+                    "pathId": "",
+                    "type": "ATTRIBUTE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "EIuGGRqaYNaIRsutCkm",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "tRVTwNlLK0FqlQVXj46",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-attribute-member",
+                    "label": "成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_EIuGGRqaYNaIRsutCkm",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -430.0,
+                    "width": 160.0,
+                    "y": -170.0,
+                    "directCmpId": ""
+                }
+            ],
+            "defineView_Oo8n1QeiJrQSMY0pqjL": [
+                {
+                    "sourceId": "645b09602d294d4aaa829bae5efa873c",
+                    "data": "cfNcZ8Qy7rR7hWvjHyp",
+                    "purpose": "过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "Oo8n1QeiJrQSMY0pqjL",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "true",
+                    "id": "5EfuY1WI5sXbq1RlEFa",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "defineView_Oo8n1QeiJrQSMY0pqjL",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -80.0,
+                    "width": 160.0,
+                    "y": -40.0,
+                    "directCmpId": ""
+                }
+            ],
+            "designView_VvF9M5wvsgkoFUp0ghB": [
+                {
+                    "sourceId": "7206011a4ce94e24aca70041caa44b10",
+                    "data": "reZCerteNbCJOPOLfr7",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "COMPOSE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "VvF9M5wvsgkoFUp0ghB",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "5blTZvqcu7w63V26K6s",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-compose-member",
+                    "label": "父类3成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_VvF9M5wvsgkoFUp0ghB",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -290.0,
+                    "width": 160.0,
+                    "y": -170.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "fd08da26227240d8a9a2a791853cf9c3",
+                    "data": "lZE5f5ns3Ttq10zNRDn",
+                    "purpose": "父类3过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "VvF9M5wvsgkoFUp0ghB",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "nx5e2ku8wW8ouhLLfSA",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "父类3过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "designView_VvF9M5wvsgkoFUp0ghB",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -300.0,
+                    "width": 160.0,
+                    "y": -30.0,
+                    "directCmpId": ""
+                }
+            ],
+            "designView_N6H4ljZkA6VjfYiuUqU": [
+                {
+                    "sourceId": "744febcade5846199ab8bbaa4d83f782",
+                    "data": "cfNcZ8Qy7rR7hWvjHyp",
+                    "purpose": "过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "N6H4ljZkA6VjfYiuUqU",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "hMyhSUJvZeScW8s94ov",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "designView_N6H4ljZkA6VjfYiuUqU",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -260.0,
+                    "width": 160.0,
+                    "y": -200.0,
+                    "directCmpId": ""
+                },
+                {
+                    "sourceId": "8c31dcdd40324dd39f4e16239e80a3a6",
+                    "data": "EiuLMG1IQSCCIu13eO0",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "ATTRIBUTE-MEMBER",
+                    "isObjectIdentifier": "false",
+                    "opdId": "N6H4ljZkA6VjfYiuUqU",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "XTbC0weVy7pu3LjlOWX",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-attribute-member",
+                    "label": "成员",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "designView_N6H4ljZkA6VjfYiuUqU",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -515.0,
+                    "width": 160.0,
+                    "y": -200.0,
+                    "directCmpId": ""
+                }
+            ],
+            "defineView_VvF9M5wvsgkoFUp0ghB": [
+                {
+                    "sourceId": "2525e33469f14acf8ce60849e755a301",
+                    "data": "xBRkF1VRdb44rODzYD8",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "type": "TYPE",
+                    "isObjectIdentifier": "false",
+                    "opdId": "VvF9M5wvsgkoFUp0ghB",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "true",
+                    "id": "kWC2UnEI55zBYwsc9GJ",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-type",
+                    "label": "父类3",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "isOriginal": "true",
+                    "viewId": "defineView_VvF9M5wvsgkoFUp0ghB",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": -80.0,
+                    "width": 160.0,
+                    "y": -40.0,
+                    "directCmpId": ""
+                }
+            ],
+            "defineView_3cbnt3Jj4DQ9IiNG7DC": [
+                {
+                    "sourceId": "eed81c0fee444953a139ebbaa350ec53",
+                    "data": "f3o34bdlpgbqjzhbCep",
+                    "purpose": "过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "isObjectIdentifier": "false",
+                    "opdId": "3cbnt3Jj4DQ9IiNG7DC",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "true",
+                    "id": "iyIZxRwZ7h7mkMPLcGf",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "defineView_3cbnt3Jj4DQ9IiNG7DC",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -80.0,
+                    "width": 160.0,
+                    "y": -40.0,
+                    "directCmpId": ""
+                }
+            ]
+        }
+    },
+    "rows": null,
+    "totalCount": null
+}

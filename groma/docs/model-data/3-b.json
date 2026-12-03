@@ -1,0 +1,332 @@
+{
+    "success": true,
+    "type": null,
+    "code": "1000",
+    "errorCode": "",
+    "message": "操作成功",
+    "exceptionId": "",
+    "obj": {
+        "cellMap": {
+            "defineView_9c1a50ff0c194b59ad5ef5f2049d3bf0": [
+                {
+                    "data": "84b91ffcbdcf4cbc982b2e384d52872e",
+                    "purpose": "算子过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "opdId": "9c1a50ff0c194b59ad5ef5f2049d3bf0",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "true",
+                    "id": "de5d0e3ca2a54468b7b1bcb6b527b757",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "算子过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "defineView_9c1a50ff0c194b59ad5ef5f2049d3bf0",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -80.0,
+                    "width": 160.0,
+                    "y": -40.0,
+                    "directCmpId": ""
+                }
+            ],
+            "defineView_7d43a4b13d934830a557fd225d7840cb": [
+                {
+                    "data": "16ecb89b42db4243a0a4bf6e5b66bb01",
+                    "purpose": "时间有关过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "opdId": "7d43a4b13d934830a557fd225d7840cb",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "true",
+                    "id": "527a66b30dd040d582c0ca24f106da0a",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "时间有关过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "defineView_7d43a4b13d934830a557fd225d7840cb",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -80.0,
+                    "width": 160.0,
+                    "y": -40.0,
+                    "directCmpId": ""
+                }
+            ],
+            "designView_eEsZU7rSE0VpansfzvJ": [
+                {
+                    "data": "509d40f33bb34fedbc0c85eeffefe01a",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "81bff5c80d42456cb014dc4fa888d01d",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "opdId": "eEsZU7rSE0VpansfzvJ",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "delayType": "",
+                    "id": "7ffaa172bb874f0fab3462ccc1afa753",
+                    "event": "v",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-consumption",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#F88C04"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "8efa6616dc7a43dd855dae93179a2161",
+                        "port": ""
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_eEsZU7rSE0VpansfzvJ",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                },
+                {
+                    "data": "c4020ffa71cd4207af33e1546e5f1ad1",
+                    "shape": "node-compose-member",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "label": "文本1",
+                    "type": "COMPOSE-MEMBER",
+                    "opdId": "eEsZU7rSE0VpansfzvJ",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#00B574",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "rect",
+                    "path": "",
+                    "isOriginal": "true",
+                    "viewId": "designView_eEsZU7rSE0VpansfzvJ",
+                    "instanceDirectCmpId": "",
+                    "children": [],
+                    "instanceEntityId": "",
+                    "isMaster": "false",
+                    "x": -440.0,
+                    "width": 160.0,
+                    "y": -170.0,
+                    "id": "81bff5c80d42456cb014dc4fa888d01d",
+                    "directCmpId": "",
+                    "zIndex": 0.0,
+                    "height": 80.0
+                },
+                {
+                    "data": "84b91ffcbdcf4cbc982b2e384d52872e",
+                    "purpose": "算子过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "opdId": "eEsZU7rSE0VpansfzvJ",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "8efa6616dc7a43dd855dae93179a2161",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "算子过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "designView_eEsZU7rSE0VpansfzvJ",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -270.0,
+                    "width": 160.0,
+                    "y": 32.0,
+                    "directCmpId": ""
+                },
+                {
+                    "data": "16ecb89b42db4243a0a4bf6e5b66bb01",
+                    "purpose": "时间有关过程",
+                    "defaultValue": "",
+                    "pathId": "",
+                    "ports": {
+                        "items": []
+                    },
+                    "type": "PROCESS",
+                    "opdId": "eEsZU7rSE0VpansfzvJ",
+                    "path": "",
+                    "originId": "",
+                    "firstStart": "false",
+                    "lastEnd": "false",
+                    "children": [],
+                    "isMaster": "false",
+                    "id": "a4777546400d4effab398d690c334197",
+                    "zIndex": 0.0,
+                    "height": 80.0,
+                    "shape": "node-process",
+                    "label": "时间有关过程",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "body": {
+                            "stroke": "#1890FF",
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "shapeType": "ellipse",
+                    "isOriginal": "true",
+                    "async": "false",
+                    "viewId": "designView_eEsZU7rSE0VpansfzvJ",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "defaultStart": "false",
+                    "x": -110.0,
+                    "width": 160.0,
+                    "y": -170.0,
+                    "directCmpId": ""
+                },
+                {
+                    "data": "64cb9087e4cb4044992058ddc85bef7d",
+                    "vertices": [],
+                    "defaultValue": "",
+                    "pathId": "",
+                    "source": {
+                        "cell": "81bff5c80d42456cb014dc4fa888d01d",
+                        "port": ""
+                    },
+                    "type": "LINK",
+                    "opdId": "eEsZU7rSE0VpansfzvJ",
+                    "path": "",
+                    "children": [],
+                    "isMaster": "false",
+                    "delayType": "",
+                    "id": "e32e481ae9c74b7ca84160beb713c901",
+                    "event": "a",
+                    "zIndex": 1.0,
+                    "height": 80.0,
+                    "shape": "edge-consumption",
+                    "attrs": {
+                        "text": {
+                            "fontSize": 14,
+                            "fontFamily": "Microsoft YaHei",
+                            "fill": "#1f1f1f"
+                        },
+                        "line": {
+                            "stroke": "#F88C04"
+                        },
+                        "body": {
+                            "fill": "#fff",
+                            "strokeWidth": 1
+                        }
+                    },
+                    "target": {
+                        "cell": "a4777546400d4effab398d690c334197",
+                        "port": ""
+                    },
+                    "shapeType": "edge",
+                    "isOriginal": "true",
+                    "viewId": "designView_eEsZU7rSE0VpansfzvJ",
+                    "instanceDirectCmpId": "",
+                    "instanceEntityId": "",
+                    "x": 0.0,
+                    "width": 160.0,
+                    "y": 0.0,
+                    "directCmpId": ""
+                }
+            ]
+        }
+    },
+    "rows": null,
+    "totalCount": null
+}

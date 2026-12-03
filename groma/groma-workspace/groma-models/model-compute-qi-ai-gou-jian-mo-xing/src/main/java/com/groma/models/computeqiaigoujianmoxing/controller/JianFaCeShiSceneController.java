@@ -1,0 +1,81 @@
+package com.groma.models.computeqiaigoujianmoxing.controller;
+
+import com.groma.base.common.Result;
+import com.groma.base.common.annotation.GromaMeta;
+import com.groma.base.engine.GromaModuleRuntime;
+import com.groma.base.engine.WorldSnapshot;
+import com.groma.base.engine.runtime.GromaSessionManager;
+import com.groma.models.computeqiaigoujianmoxing.model.dto.JianFaCeShiJianFaReqDTO;
+import com.groma.models.computeqiaigoujianmoxing.model.dto.JianFaCeShiSceneStartDTO;
+import com.groma.models.computeqiaigoujianmoxing.model.vo.JianFaCeShiJianFaRespVO;
+import com.groma.models.computeqiaigoujianmoxing.service.IJianFaCeShiSceneService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import java.lang.Object;
+import java.lang.String;
+import java.util.Map;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 场景 REST 控制器：减法测试（Controller 仅负责协议接入与出入参暴露，业务逻辑委派 IJianFaCeShiSceneService）
+ */
+@Tag(
+        name = "[模型:计算器AI构建模型] 减法测试",
+        description = "方圆场景标准业务与推演接口 [modelCode=compute-qi-ai-gou-jian-mo-xing, sceneCode=jianFaCeShi]"
+)
+@RestController
+@RequestMapping("/api/v1/models/compute-qi-ai-gou-jian-mo-xing/scenes/jianFaCeShi")
+@GromaMeta(
+        id = "5406f05de0d145c4b3fb07f5c2ebd623",
+        zhName = "减法测试控制器",
+        kind = "CONTROLLER"
+)
+public class JianFaCeShiSceneController {
+    private final IJianFaCeShiSceneService sceneService;
+
+    private final GromaModuleRuntime moduleRuntime;
+
+    private final GromaSessionManager sessionManager;
+
+    public JianFaCeShiSceneController(IJianFaCeShiSceneService sceneService,
+            GromaModuleRuntime moduleRuntime, GromaSessionManager sessionManager) {
+        this.sceneService = sceneService;
+        this.moduleRuntime = moduleRuntime;
+        this.sessionManager = sessionManager;
+    }
+
+    @Operation(
+            operationId = "compute_qi_ai_gou_jian_mo_xing_jianFaCeShi_jianFa",
+            summary = "减法"
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "调用成功，返回统一 Result 载荷"
+    )
+    @PostMapping("/jianFa")
+    public Result<JianFaCeShiJianFaRespVO> jianFa(
+            @RequestParam(name = "sessionId", required = false) @Parameter(description = "可选推演会话 ID；不传则按无状态业务接口直接执行", required = false) String sessionId,
+            @RequestBody(required = false) JianFaCeShiJianFaReqDTO req) {
+        return Result.ok(sceneService.jianFa(sessionId, req));
+    }
+
+    @PostMapping("/sessions")
+    public Result<String> startSession(
+            @RequestBody(required = false) Map<String, Object> startParams) {
+        JianFaCeShiSceneStartDTO dto = JianFaCeShiSceneStartDTO.fromMap(startParams);
+        return Result.ok(sessionManager.startSession(moduleRuntime, "jianFaCeShi", dto.getInitialOverrides(), dto.getSeed(), dto.getStartPaused()));
+    }
+
+    @GetMapping("/sessions/{sessionId}/snapshot")
+    public Result<WorldSnapshot> getSnapshot(@PathVariable String sessionId) {
+        return Result.ok(sessionManager.getSnapshot(sessionId));
+    }
+}

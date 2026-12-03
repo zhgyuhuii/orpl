@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.groma</groupId>
+        <artifactId>groma-models</artifactId>
+        <version>1.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    <artifactId>model-duo-ji-cheng-mo-xing</artifactId>
+    <name>Groma Compiled Model :: 多继承模型 (v4)</name>
+    <description>由方圆模型「多继承模型」编译产出的独立五层业务模块（模型 id：DE6dtG63KwjnpNKJx8P）。公共依赖由 groma-models 聚合器统一继承。</description>
+    <build>
+        <plugins>
+            <!-- 同步生成 *-sources.jar：大模型与开发者读取源码目录或二进制包时中文业务语义零丢失 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
