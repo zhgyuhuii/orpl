@@ -1,0 +1,65 @@
+{
+  "manifestFormatVersion": "3.0",
+  "modelId": "m-tree-demo-0001",
+  "modelCode": "tree-demo",
+  "modelLabel": "树演示模型",
+  "modelVersion": "3",
+  "sourceDigest": "test-fixture",
+  "scenes": [
+    {
+      "sceneCode": "demoScene",
+      "sceneName": "演示场景",
+      "initialInstances": [
+        {"instanceId": "inst-calc-1", "instanceName": "计算器实例_1", "typeCode": "ent-calc", "typeName": "计算器"}
+      ]
+    }
+  ],
+  "actionIndex": [
+    {
+      "sceneCode": "demoScene",
+      "actions": [
+        {
+          "interfaceId": "90c6614f36484147a34e9dad1dccffb2",
+          "operationCode": "jiaFa",
+          "name": "加法",
+          "supportedModes": ["STATELESS", "SESSION"],
+          "defaultMode": "STATELESS",
+          "executionSemantics": {
+            "kind": "SYNC_OPERATOR",
+            "timeConsuming": false,
+            "async": false,
+            "ownerKind": "ENTITY_TYPE",
+            "ownerTypeCode": "ent-calc",
+            "outputChannel": "HTTP_RESPONSE"
+          }
+        }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "ref": "jia_fa",
+      "entityId": "90c6614f36484147a34e9dad1dccffb2",
+      "name": "加法",
+      "kind": "OPERATOR",
+      "timeConsuming": false,
+      "description": "两数相加",
+      "inputSchema": {
+        "type": "object",
+        "required": ["数a", "数b"],
+        "properties": {
+          "hostInstanceId": {"type": "string", "description": "宿主对象实例标识"},
+          "数a": {"type": "number", "title": "数a"},
+          "数b": {"type": "number", "title": "数b"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "结果": {"type": "number", "title": "结果"}
+        }
+      }
+    }
+  ]
+}

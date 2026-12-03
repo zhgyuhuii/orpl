@@ -128,11 +128,6 @@
                 </dependency>
                 <dependency>
                     <groupId>com.groma</groupId>
-                    <artifactId>model-time-you-guan-no-guan</artifactId>
-                    <version>1.0.0</version>
-                </dependency>
-                <dependency>
-                    <groupId>com.groma</groupId>
                     <artifactId>model-emergency-deduction</artifactId>
                     <version>1.0.0</version>
                 </dependency>
@@ -144,6 +139,11 @@
                 <dependency>
                     <groupId>com.groma</groupId>
                     <artifactId>model-section-with-end-station</artifactId>
+                    <version>1.0.0</version>
+                </dependency>
+                <dependency>
+                    <groupId>com.groma</groupId>
+                    <artifactId>model-time-you-guan-no-guan</artifactId>
                     <version>1.0.0</version>
                 </dependency>
             </dependencies>

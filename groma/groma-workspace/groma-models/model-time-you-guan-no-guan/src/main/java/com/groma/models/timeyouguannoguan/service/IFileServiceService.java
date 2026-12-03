@@ -2,41 +2,45 @@ package com.groma.models.timeyouguannoguan.service;
 
 import com.groma.base.engine.GromaProcessTask;
 import com.groma.base.engine.GromaWorldContext;
+import com.groma.models.timeyouguannoguan.model.bo.FileServiceFileExistsOutBO;
+import com.groma.models.timeyouguannoguan.model.bo.FileServiceFileInitOutBO;
+import com.groma.models.timeyouguannoguan.model.bo.FileServiceIsFileEmptyOutBO;
+import com.groma.models.timeyouguannoguan.model.bo.FileServiceReadTextContentOutBO;
 import com.groma.models.timeyouguannoguan.model.entity.FileInfoEntity;
 import com.groma.models.timeyouguannoguan.model.entity.FileServiceEntity;
 import java.lang.String;
 
 /**
- * 文件服务 领域算子与过程服务接口（过程实现位于 engine 层的 *ProcessTask 状态机）
+ * 文件服务 业务过程服务接口
  */
 public interface IFileServiceService {
     /**
-     * 文件服务（方圆过程原名：读取文本内容）—— 瞬时算子：同步执行完毕
+     * 过程「读取文本内容」
      */
-    boolean readTextContent(GromaWorldContext ctx, FileServiceEntity self, String pathIdentifier,
-            boolean succeeded, String fileContent);
+    FileServiceReadTextContentOutBO readTextContent(GromaWorldContext ctx, FileServiceEntity self,
+            String pathIdentifier, boolean succeeded, String fileContent);
 
     /**
-     * 文件服务（方圆过程原名：判断文件是否为空）—— 瞬时算子：同步执行完毕
+     * 过程「判断文件是否为空」
      */
-    boolean isFileEmpty(GromaWorldContext ctx, FileServiceEntity self, String pathIdentifier,
-            boolean succeeded, boolean empty);
+    FileServiceIsFileEmptyOutBO isFileEmpty(GromaWorldContext ctx, FileServiceEntity self,
+            String pathIdentifier, boolean succeeded, boolean empty);
 
     /**
-     * 文件服务（方圆过程原名：文件初始化）—— 瞬时算子：同步执行完毕
+     * 过程「文件初始化」
      */
-    boolean fileInit(GromaWorldContext ctx, FileServiceEntity self, String pathIdentifier,
-            boolean succeeded, FileInfoEntity fileInfo, String errorMessage);
+    FileServiceFileInitOutBO fileInit(GromaWorldContext ctx, FileServiceEntity self,
+            String pathIdentifier, boolean succeeded, FileInfoEntity fileInfo, String errorMessage);
 
     /**
-     * 文件服务（方圆过程原名：逐行读取文件内容）—— 耗时过程：挂入步进队列并返回过程任务
+     * 过程「逐行读取文件内容」
      */
     GromaProcessTask readFileLineByLine(GromaWorldContext ctx, FileServiceEntity self,
             String pathIdentifier, long batchNo, String fileContent);
 
     /**
-     * 文件服务（方圆过程原名：判断文件是否存在）—— 瞬时算子：同步执行完毕
+     * 过程「判断文件是否存在」
      */
-    boolean fileExists(GromaWorldContext ctx, FileServiceEntity self, String pathIdentifier,
-            boolean exists, boolean succeeded);
+    FileServiceFileExistsOutBO fileExists(GromaWorldContext ctx, FileServiceEntity self,
+            String pathIdentifier, boolean exists, boolean succeeded);
 }

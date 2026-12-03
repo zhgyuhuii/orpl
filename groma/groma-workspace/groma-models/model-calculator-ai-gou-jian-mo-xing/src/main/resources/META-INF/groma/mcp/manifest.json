@@ -1,6 +1,140 @@
 {
-  "manifestFormatVersion" : "1.0",
+  "actionIndex" : [ {
+    "actions" : [ {
+      "defaultMode" : "STATELESS",
+      "executionSemantics" : {
+        "async" : false,
+        "kind" : "SYNC_OPERATOR",
+        "outputChannel" : "HTTP_RESPONSE",
+        "ownerKind" : "ENTITY_TYPE",
+        "ownerTypeCode" : "Calculator",
+        "timeConsuming" : false
+      },
+      "interfaceId" : "90c6614f36484147a34e9dad1dccffb2",
+      "name" : "加法",
+      "operationCode" : "jiaFa",
+      "supportedModes" : [ "STATELESS", "SESSION" ]
+    }, {
+      "defaultMode" : "STATELESS",
+      "executionSemantics" : {
+        "async" : false,
+        "kind" : "SYNC_OPERATOR",
+        "outputChannel" : "HTTP_RESPONSE",
+        "ownerKind" : "ENTITY_TYPE",
+        "ownerTypeCode" : "Calculator",
+        "timeConsuming" : false
+      },
+      "interfaceId" : "4ef0214d5b10446987512f70b87416ee",
+      "name" : "减法",
+      "operationCode" : "jianFa",
+      "supportedModes" : [ "STATELESS", "SESSION" ]
+    }, {
+      "defaultMode" : "STATELESS",
+      "executionSemantics" : {
+        "async" : false,
+        "kind" : "SYNC_OPERATOR",
+        "outputChannel" : "HTTP_RESPONSE",
+        "ownerKind" : "ENTITY_TYPE",
+        "ownerTypeCode" : "Calculator",
+        "timeConsuming" : false
+      },
+      "interfaceId" : "947301348f2840e29de54e12517a8d4b",
+      "name" : "乘法",
+      "operationCode" : "chengFa",
+      "supportedModes" : [ "STATELESS", "SESSION" ]
+    }, {
+      "defaultMode" : "STATELESS",
+      "executionSemantics" : {
+        "async" : false,
+        "kind" : "SYNC_OPERATOR",
+        "outputChannel" : "HTTP_RESPONSE",
+        "ownerKind" : "ENTITY_TYPE",
+        "ownerTypeCode" : "Calculator",
+        "timeConsuming" : false
+      },
+      "interfaceId" : "54758b0729ed4c77a54775993a005175",
+      "name" : "除法",
+      "operationCode" : "chuFa",
+      "supportedModes" : [ "STATELESS", "SESSION" ]
+    } ],
+    "sceneCode" : "calculatorZongHeCeShi",
+    "sceneId" : "6ghDhaPWyvThzNYY1vI"
+  }, {
+    "actions" : [ {
+      "defaultMode" : "STATELESS",
+      "executionSemantics" : {
+        "async" : false,
+        "kind" : "SYNC_OPERATOR",
+        "outputChannel" : "HTTP_RESPONSE",
+        "ownerKind" : "ENTITY_TYPE",
+        "ownerTypeCode" : "Calculator",
+        "timeConsuming" : false
+      },
+      "interfaceId" : "90c6614f36484147a34e9dad1dccffb2",
+      "name" : "加法",
+      "operationCode" : "jiaFa",
+      "supportedModes" : [ "STATELESS", "SESSION" ]
+    } ],
+    "sceneCode" : "jiaFaCeShi",
+    "sceneId" : "cf53997833864da090fd4fb004ae4bb1"
+  }, {
+    "actions" : [ {
+      "defaultMode" : "STATELESS",
+      "executionSemantics" : {
+        "async" : false,
+        "kind" : "SYNC_OPERATOR",
+        "outputChannel" : "HTTP_RESPONSE",
+        "ownerKind" : "ENTITY_TYPE",
+        "ownerTypeCode" : "Calculator",
+        "timeConsuming" : false
+      },
+      "interfaceId" : "4ef0214d5b10446987512f70b87416ee",
+      "name" : "减法",
+      "operationCode" : "jianFa",
+      "supportedModes" : [ "STATELESS", "SESSION" ]
+    } ],
+    "sceneCode" : "jianFaCeShi",
+    "sceneId" : "5406f05de0d145c4b3fb07f5c2ebd623"
+  }, {
+    "actions" : [ {
+      "defaultMode" : "STATELESS",
+      "executionSemantics" : {
+        "async" : false,
+        "kind" : "SYNC_OPERATOR",
+        "outputChannel" : "HTTP_RESPONSE",
+        "ownerKind" : "ENTITY_TYPE",
+        "ownerTypeCode" : "Calculator",
+        "timeConsuming" : false
+      },
+      "interfaceId" : "947301348f2840e29de54e12517a8d4b",
+      "name" : "乘法",
+      "operationCode" : "chengFa",
+      "supportedModes" : [ "STATELESS", "SESSION" ]
+    } ],
+    "sceneCode" : "chengFaCeShi",
+    "sceneId" : "b9d1e90c419240e382f989f4b0ebed10"
+  }, {
+    "actions" : [ {
+      "defaultMode" : "STATELESS",
+      "executionSemantics" : {
+        "async" : false,
+        "kind" : "SYNC_OPERATOR",
+        "outputChannel" : "HTTP_RESPONSE",
+        "ownerKind" : "ENTITY_TYPE",
+        "ownerTypeCode" : "Calculator",
+        "timeConsuming" : false
+      },
+      "interfaceId" : "54758b0729ed4c77a54775993a005175",
+      "name" : "除法",
+      "operationCode" : "chuFa",
+      "supportedModes" : [ "STATELESS", "SESSION" ]
+    } ],
+    "sceneCode" : "chuFaCeShi",
+    "sceneId" : "9e8f6d62f88d4b3ab496b078913e7d78"
+  } ],
+  "manifestFormatVersion" : "3.0",
   "modelCode" : "calculator-ai-gou-jian-mo-xing",
+  "modelId" : "lit99re8W6oVj2Kaysd",
   "modelLabel" : "计算器AI构建模型",
   "modelVersion" : "14",
   "processes" : [ {
@@ -439,6 +573,121 @@
     "ref" : "pan_duan_wen_jian_shi_f_83_2",
     "timeConsuming" : false
   } ],
-  "scenes" : [ "calculatorZongHeCeShi", "jiaFaCeShi", "jianFaCeShi", "chengFaCeShi", "chuFaCeShi" ],
+  "scenes" : [ {
+    "initialInstances" : [ {
+      "instanceId" : "scene:6ghDhaPWyvThzNYY1vI",
+      "instanceName" : "计算器综合测试",
+      "role" : "sceneRoot",
+      "typeCode" : "6ghDhaPWyvThzNYY1vI",
+      "typeName" : "计算器综合测试"
+    }, {
+      "instanceName" : "计算器实例",
+      "memberId" : "6f74a0a9e0ce4d50995a54d74d8e943a",
+      "role" : "member",
+      "typeCode" : "e76a3690b67a4524a9af87dec110d7ed",
+      "typeName" : "计算器"
+    }, {
+      "instanceName" : "测试变量",
+      "memberId" : "c899badc7a2a4bb690329bc92daeb9bf",
+      "role" : "member",
+      "typeCode" : "f23241b1a2e3411b8129c9136e435ad7",
+      "typeName" : "运算变量"
+    } ],
+    "sceneCode" : "calculatorZongHeCeShi",
+    "sceneId" : "6ghDhaPWyvThzNYY1vI",
+    "sceneName" : "计算器综合测试"
+  }, {
+    "initialInstances" : [ {
+      "instanceId" : "scene:cf53997833864da090fd4fb004ae4bb1",
+      "instanceName" : "加法测试",
+      "role" : "sceneRoot",
+      "typeCode" : "cf53997833864da090fd4fb004ae4bb1",
+      "typeName" : "加法测试"
+    }, {
+      "instanceName" : "计算器实例",
+      "memberId" : "32a7dbcac6bf4f478423f89ec6ea22c1",
+      "role" : "member",
+      "typeCode" : "e76a3690b67a4524a9af87dec110d7ed",
+      "typeName" : "计算器"
+    }, {
+      "instanceName" : "测试变量",
+      "memberId" : "a6fa16961a0c477baf540b0c8b066fb7",
+      "role" : "member",
+      "typeCode" : "f23241b1a2e3411b8129c9136e435ad7",
+      "typeName" : "运算变量"
+    } ],
+    "sceneCode" : "jiaFaCeShi",
+    "sceneId" : "cf53997833864da090fd4fb004ae4bb1",
+    "sceneName" : "加法测试"
+  }, {
+    "initialInstances" : [ {
+      "instanceId" : "scene:5406f05de0d145c4b3fb07f5c2ebd623",
+      "instanceName" : "减法测试",
+      "role" : "sceneRoot",
+      "typeCode" : "5406f05de0d145c4b3fb07f5c2ebd623",
+      "typeName" : "减法测试"
+    }, {
+      "instanceName" : "计算器实例",
+      "memberId" : "465098b6fa7c428ba42b6e52056c0c50",
+      "role" : "member",
+      "typeCode" : "e76a3690b67a4524a9af87dec110d7ed",
+      "typeName" : "计算器"
+    }, {
+      "instanceName" : "测试变量",
+      "memberId" : "3b27656cca77445ab30e5c308ff393f7",
+      "role" : "member",
+      "typeCode" : "f23241b1a2e3411b8129c9136e435ad7",
+      "typeName" : "运算变量"
+    } ],
+    "sceneCode" : "jianFaCeShi",
+    "sceneId" : "5406f05de0d145c4b3fb07f5c2ebd623",
+    "sceneName" : "减法测试"
+  }, {
+    "initialInstances" : [ {
+      "instanceId" : "scene:b9d1e90c419240e382f989f4b0ebed10",
+      "instanceName" : "乘法测试",
+      "role" : "sceneRoot",
+      "typeCode" : "b9d1e90c419240e382f989f4b0ebed10",
+      "typeName" : "乘法测试"
+    }, {
+      "instanceName" : "计算器实例",
+      "memberId" : "bb66d1254e944e34b6b0c66d685e43e5",
+      "role" : "member",
+      "typeCode" : "e76a3690b67a4524a9af87dec110d7ed",
+      "typeName" : "计算器"
+    }, {
+      "instanceName" : "测试变量",
+      "memberId" : "027c8bdbcfe04f0591e14332e8a262d2",
+      "role" : "member",
+      "typeCode" : "f23241b1a2e3411b8129c9136e435ad7",
+      "typeName" : "运算变量"
+    } ],
+    "sceneCode" : "chengFaCeShi",
+    "sceneId" : "b9d1e90c419240e382f989f4b0ebed10",
+    "sceneName" : "乘法测试"
+  }, {
+    "initialInstances" : [ {
+      "instanceId" : "scene:9e8f6d62f88d4b3ab496b078913e7d78",
+      "instanceName" : "除法测试",
+      "role" : "sceneRoot",
+      "typeCode" : "9e8f6d62f88d4b3ab496b078913e7d78",
+      "typeName" : "除法测试"
+    }, {
+      "instanceName" : "计算器实例",
+      "memberId" : "663eb0d98390474392d5f16aed6b4095",
+      "role" : "member",
+      "typeCode" : "e76a3690b67a4524a9af87dec110d7ed",
+      "typeName" : "计算器"
+    }, {
+      "instanceName" : "测试变量",
+      "memberId" : "19a9ba2553414af8abb6e041177403f9",
+      "role" : "member",
+      "typeCode" : "f23241b1a2e3411b8129c9136e435ad7",
+      "typeName" : "运算变量"
+    } ],
+    "sceneCode" : "chuFaCeShi",
+    "sceneId" : "9e8f6d62f88d4b3ab496b078913e7d78",
+    "sceneName" : "除法测试"
+  } ],
   "sourceDigest" : "f2d451c6524095ff5d06c8e34a85adc4b4f41f1f897c45ce6e8a5c4b7f1cdd24:b6f16fcc341f147e10484e7e395530dd3dc09c7d93b16902146f9ceacb0ad78c"
 }

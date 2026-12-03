@@ -1,30 +1,34 @@
 package com.groma.models.timeyouguannoguan.service;
 
 import com.groma.base.engine.GromaWorldContext;
+import com.groma.models.timeyouguannoguan.model.bo.FileTypeFileExistsOutBO;
+import com.groma.models.timeyouguannoguan.model.bo.FileTypeIsEmptyFileOutBO;
+import com.groma.models.timeyouguannoguan.model.bo.FileTypeReadTextContentOutBO;
 import com.groma.models.timeyouguannoguan.model.entity.FileTypeEntity;
 import java.lang.String;
 
 /**
- * 文件类型 领域算子与过程服务接口（过程实现位于 engine 层的 *ProcessTask 状态机）
+ * 文件类型 业务过程服务接口
  */
 public interface IFileTypeService {
     /**
-     * 文件类型（方圆过程原名：判断文件是否存在）—— 瞬时算子：同步执行完毕
+     * 过程「判断文件是否存在」
      */
-    boolean fileExists(GromaWorldContext ctx, FileTypeEntity self, boolean exists);
+    FileTypeFileExistsOutBO fileExists(GromaWorldContext ctx, FileTypeEntity self, boolean exists);
 
     /**
-     * 文件类型（方圆过程原名：判断是否为空文件）—— 瞬时算子：同步执行完毕
+     * 过程「判断是否为空文件」
      */
-    boolean isEmptyFile(GromaWorldContext ctx, FileTypeEntity self, boolean empty);
+    FileTypeIsEmptyFileOutBO isEmptyFile(GromaWorldContext ctx, FileTypeEntity self, boolean empty);
 
     /**
-     * 文件类型（方圆过程原名：文件初始化）—— 瞬时算子：同步执行完毕
+     * 过程「文件初始化」
      */
     boolean fileInit(GromaWorldContext ctx, FileTypeEntity self);
 
     /**
-     * 文件类型（方圆过程原名：读取文本内容）—— 瞬时算子：同步执行完毕
+     * 过程「读取文本内容」
      */
-    boolean readTextContent(GromaWorldContext ctx, FileTypeEntity self, String fileContent);
+    FileTypeReadTextContentOutBO readTextContent(GromaWorldContext ctx, FileTypeEntity self,
+            String fileContent);
 }

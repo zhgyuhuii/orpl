@@ -409,6 +409,31 @@ public final class CleanSceneLayerEmitter {
                 mb.addStatement("return $T.ok(sceneService.$L(sessionId, req))", PlanModel.RESULT, act.actionMethodName());
             }
             cb.addMethod(mb.build());
+            // 收割（1203-3 定稿规范）：会话路径变体端点——sessionId 走路径（审计标准路由形态），
+            // 与查询参数形态同源同 service，业务语义完全一致；GET/DELETE 动作保留查询参数形态
+            if (verbMapping.equals(POST_MAPPING)) {
+                MethodSpec.Builder pathMb = MethodSpec.methodBuilder(act.actionMethodName() + "InSession")
+                        .addModifiers(Modifier.PUBLIC)
+                        .returns(PlanModel.resultOf(act.respVoCn()))
+                        .addAnnotation(AnnotationSpec.builder(PlanModel.OPERATION)
+                                .addMember("operationId", "$S", opId + "_session")
+                                .addMember("summary", "$S", proc.zhName() + "（会话沙盒内执行）")
+                                .build())
+                        .addAnnotation(AnnotationSpec.builder(verbMapping)
+                                .addMember("value", "$S", "/sessions/{sessionId}/actions/" + act.actionMethodName())
+                                .build());
+                pathMb.addParameter(ParameterSpec.builder(PlanModel.STRING_TYPE, "sessionId")
+                        .addAnnotation(PATH_VARIABLE).build());
+                if (act.ins().isEmpty()) {
+                    pathMb.addStatement("return $T.ok(sceneService.$L(sessionId))", PlanModel.RESULT, act.actionMethodName());
+                } else {
+                    pathMb.addParameter(ParameterSpec.builder(act.reqDtoCn(), "req")
+                            .addAnnotation(AnnotationSpec.builder(REQUEST_BODY).addMember("required", "false").build())
+                            .build());
+                    pathMb.addStatement("return $T.ok(sceneService.$L(sessionId, req))", PlanModel.RESULT, act.actionMethodName());
+                }
+                cb.addMethod(pathMb.build());
+            }
         }
         // 2. 兼容保留会话起停与快照端点（供 2D/3D 态势视口联调）
         cb.addMethod(MethodSpec.methodBuilder("startSession")
@@ -515,7 +540,7 @@ public final class CleanSceneLayerEmitter {
                             .addMember("requiredMode", "$T.$L", SCHEMA_REQ_MODE,
                                     in.nonnull() ? "REQUIRED" : "NOT_REQUIRED")
                             .build())
-                    .addAnnotation(ProcessTaskEmitter.meta(in.entityId(), in.zhName(), "PARAM_IN"))
+                    .addAnnotation(ProcessTaskEmitter.metaDir(in.entityId(), in.zhName(), "PARAM_IN", "IN"))
                     .build());
             tb.addMethod(MethodSpec.methodBuilder(in.getter()).addModifiers(Modifier.PUBLIC)
                     .returns(dtoType).addStatement("return this." + in.field()).build());
@@ -545,7 +570,7 @@ public final class CleanSceneLayerEmitter {
             TypeName voType = externalVoType(out);
             tb.addField(FieldSpec.builder(voType, out.field(), Modifier.PRIVATE)
                     .addAnnotation(AnnotationSpec.builder(PlanModel.SCHEMA).addMember("title", "$S", out.zhName()).build())
-                    .addAnnotation(ProcessTaskEmitter.meta(out.entityId(), out.zhName(), "PARAM_OUT"))
+                    .addAnnotation(ProcessTaskEmitter.metaDir(out.entityId(), out.zhName(), "PARAM_OUT", "OUT"))
                     .build());
             tb.addMethod(MethodSpec.methodBuilder(out.getter()).addModifiers(Modifier.PUBLIC)
                     .returns(voType).addStatement("return this." + out.field()).build());

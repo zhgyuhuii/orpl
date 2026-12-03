@@ -1,6 +1,40 @@
 {
-  "manifestFormatVersion" : "1.0",
+  "actionIndex" : [ {
+    "actions" : [ {
+      "defaultMode" : "SESSION",
+      "executionSemantics" : {
+        "async" : false,
+        "kind" : "TIME_CONSUMING_PROCESS",
+        "outputChannel" : "HTTP_RESPONSE",
+        "ownerKind" : "ENTITY_TYPE",
+        "ownerTypeCode" : "DefaultScene",
+        "timeConsuming" : true
+      },
+      "interfaceId" : "16ecb89b42db4243a0a4bf6e5b66bb01",
+      "name" : "时间有关过程",
+      "operationCode" : "timeYouGuanProcedure",
+      "supportedModes" : [ "SESSION" ]
+    }, {
+      "defaultMode" : "STATELESS",
+      "executionSemantics" : {
+        "async" : false,
+        "kind" : "SYNC_OPERATOR",
+        "outputChannel" : "HTTP_RESPONSE",
+        "ownerKind" : "ENTITY_TYPE",
+        "ownerTypeCode" : "DefaultScene",
+        "timeConsuming" : false
+      },
+      "interfaceId" : "84b91ffcbdcf4cbc982b2e384d52872e",
+      "name" : "算子过程",
+      "operationCode" : "suanZiProcedure",
+      "supportedModes" : [ "STATELESS", "SESSION" ]
+    } ],
+    "sceneCode" : "defaultScene",
+    "sceneId" : "JERevRDeQAIXE5xb41k"
+  } ],
+  "manifestFormatVersion" : "3.0",
   "modelCode" : "time-you-guan-no-guan",
+  "modelId" : "kJlg4YCtXvsESu1I9vj",
   "modelLabel" : "时间有关无关",
   "modelVersion" : "3",
   "processes" : [ {
@@ -341,6 +375,17 @@
     "ref" : "pan_duan_wen_jian_shi_fou_cun_zai_2",
     "timeConsuming" : false
   } ],
-  "scenes" : [ "defaultScene" ],
+  "scenes" : [ {
+    "initialInstances" : [ {
+      "instanceId" : "scene:JERevRDeQAIXE5xb41k",
+      "instanceName" : "默认场景",
+      "role" : "sceneRoot",
+      "typeCode" : "JERevRDeQAIXE5xb41k",
+      "typeName" : "默认场景"
+    } ],
+    "sceneCode" : "defaultScene",
+    "sceneId" : "JERevRDeQAIXE5xb41k",
+    "sceneName" : "默认场景"
+  } ],
   "sourceDigest" : "bb85781bc7bf0969e310898fd826007deea34eb23bff07a642a3804b36b0f196:6d427f644cbe81e94848e73cae8969d7c911adb0155e55d6b6797b8ec0ab935d"
 }

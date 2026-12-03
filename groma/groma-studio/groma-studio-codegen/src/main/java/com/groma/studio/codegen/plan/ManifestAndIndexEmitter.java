@@ -64,12 +64,85 @@ public final class ManifestAndIndexEmitter {
             processes.add(entry);
         }
         Map<String, Object> manifest = new LinkedHashMap<>();
-        manifest.put("manifestFormatVersion", "1.0");
+        manifest.put("manifestFormatVersion", "3.0");
+        manifest.put("modelId", model.ir.modelId());
         manifest.put("modelCode", model.modelCode);
         manifest.put("modelVersion", model.modelVersion);
         manifest.put("modelLabel", model.modelLabel);
         manifest.put("sourceDigest", model.ir.sourceDigest());
-        manifest.put("scenes", model.scenes.stream().map(SceneInfo::sceneCode).toList());
+        // 1203-3 定稿规范：结构化场景骨架（含场景 id 与初始实例表）+ 动作索引（编译期语义分级骨架，
+        // 不手拼请求/响应字段——详细 Schema 由挂载期 ModelOpenApiCatalogBuilder 从真路由合成）
+        manifest.put("scenes", model.scenes.stream().map(scene -> {
+            Map<String, Object> sceneNode = new LinkedHashMap<>();
+            sceneNode.put("sceneId", scene.type().typeId());
+            sceneNode.put("sceneCode", scene.sceneCode());
+            sceneNode.put("sceneName", scene.zhName());
+            List<Map<String, Object>> initialInstances = new ArrayList<>();
+            // 场景根实体（引擎确定性 id：scene:<场景类型id>，buildInitialWorld 的 self）
+            initialInstances.add(Map.of(
+                    "instanceId", "scene:" + scene.type().typeId(),
+                    "instanceName", scene.zhName(),
+                    "typeCode", scene.type().typeId(),
+                    "typeName", scene.zhName(),
+                    "role", "sceneRoot"));
+            // 场景组合成员（REF 实体成员）：运行期实例 id 由引擎生成（名称+序号），构建期不可知——
+            // 此处发布稳定绑定键 memberId（画布图元 token）与类型；真实 instanceId 从会话快照 instances 表取
+            for (PlanModel.SceneMember m : scene.members()) {
+                if (!m.member().isRef()) {
+                    continue;
+                }
+                TypeInfo refType = m.member().refTypeId() == null ? null : model.types.get(m.member().refTypeId());
+                initialInstances.add(Map.of(
+                        "memberId", m.member().tokenId(),
+                        "instanceName", m.member().zhName(),
+                        "typeCode", m.member().refTypeId() == null ? "" : m.member().refTypeId(),
+                        "typeName", refType == null ? "" : refType.zhName(),
+                        "role", "member"));
+            }
+            sceneNode.put("initialInstances", initialInstances);
+            return sceneNode;
+        }).toList());
+        manifest.put("actionIndex", model.scenes.stream().map(scene -> {
+            Map<String, Object> node = new LinkedHashMap<>();
+            node.put("sceneId", scene.type().typeId());
+            node.put("sceneCode", scene.sceneCode());
+            // 收割（1203-3 定稿）：场景动作 = 场景自有过程 ∪ 手动启动调用点（类型过程经场景调用点挂入，
+            // 2-b 计算器四则实证）——只按场景自有过程过滤会得到 0 动作的空索引
+            Map<String, ProcInfo> sceneProcs = new LinkedHashMap<>();
+            for (ProcInfo p : model.procList) {
+                if (p.owner() != null && p.owner().typeId().equals(scene.type().typeId())) {
+                    sceneProcs.put(p.defKey(), p);
+                }
+            }
+            for (var manual : model.manualStarts) {
+                if (manual.typeId().equals(scene.type().typeId())
+                        && !sceneProcs.containsKey(manual.targetDefKey())) {
+                    ProcInfo target = model.procs.get(manual.targetDefKey());
+                    if (target != null) {
+                        sceneProcs.put(target.defKey(), target);
+                    }
+                }
+            }
+            node.put("actions", sceneProcs.values().stream().map(p -> {
+                Map<String, Object> action = new LinkedHashMap<>();
+                action.put("interfaceId", p.def().entityId());
+                action.put("operationCode", p.methodName());
+                action.put("name", p.zhName());
+                boolean stateless = !p.timeConsuming() && !p.def().asyncMode();
+                action.put("supportedModes", stateless
+                        ? List.of("STATELESS", "SESSION") : List.of("SESSION"));
+                action.put("defaultMode", stateless ? "STATELESS" : "SESSION");
+                action.put("executionSemantics", Map.of(
+                        "kind", stateless ? "SYNC_OPERATOR" : "TIME_CONSUMING_PROCESS",
+                        "timeConsuming", p.timeConsuming(),
+                        "async", p.def().asyncMode(),
+                        "ownerKind", p.owner() == null ? "INDEPENDENT" : "ENTITY_TYPE",
+                        "ownerTypeCode", p.owner() == null ? "" : p.owner().code(),
+                        "outputChannel", "HTTP_RESPONSE"));
+                return action;
+            }).toList());
+            return node;
+        }).toList());
         manifest.put("processes", processes);
         return JSON.writeValueAsString(manifest);
     }

@@ -105,7 +105,9 @@ public final class PlanModel {
             String defaultValue,
             String initialState,
             String unit,
-            int bit
+            int bit,
+            /** REF 成员引用的画布实体类型 id（BASE/ENUM 为空）；manifest initialInstances 与树绑定键用 */
+            String refTypeId
     ) {
         public boolean isRef() {
             return KIND_REF.equals(kind) || KIND_LIST.equals(kind) || KIND_MAP.equals(kind);
@@ -559,7 +561,8 @@ public final class PlanModel {
                 member.entityId(), member.zhName(), field, getter, setterCtx,
                 KIND_REF.equals(kind) ? null : setterCtx,
                 kind, placeholder, resolve(placeholder), resolve(GromaTypes.elementTypeOf(placeholder)),
-                member.containerType(), member.fieldType(), member.defaultValue(), member.initialState(), member.unit(), bit);
+                member.containerType(), member.fieldType(), member.defaultValue(), member.initialState(), member.unit(), bit,
+                KIND_REF.equals(kind) || KIND_LIST.equals(kind) || KIND_MAP.equals(kind) ? member.refTypeId() : null);
     }
 
     /**

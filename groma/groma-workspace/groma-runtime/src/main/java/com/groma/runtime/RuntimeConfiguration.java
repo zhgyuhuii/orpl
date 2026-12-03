@@ -80,7 +80,20 @@ public class RuntimeConfiguration {
         Map<String, GromaModuleRuntime> discoveredBuiltins = new LinkedHashMap<>();
         runtimeBeansProvider.orderedStream().forEach(rt -> discoveredBuiltins.put(rt.modelCode(), rt));
         ClassLoader appCl = Thread.currentThread().getContextClassLoader();
-        for (GromaModuleRuntime spiRt : ServiceLoader.load(GromaModuleRuntime.class, appCl)) {
+        // SPI 迭代逐条容错：坏模型 JAR（注册文件在、实现类缺）只降级告警，不得炸宿主启动
+        java.util.Iterator<GromaModuleRuntime> spiIt = ServiceLoader.load(GromaModuleRuntime.class, appCl).iterator();
+        while (true) {
+            GromaModuleRuntime spiRt;
+            try {
+                if (!spiIt.hasNext()) {
+                    break;
+                }
+                spiRt = spiIt.next();
+            } catch (java.util.ServiceConfigurationError brokenSpi) {
+                log.warn("[RuntimeConfiguration] 跳过损坏的模型 SPI 注册（注册文件存在但实现类缺失/不可加载）：{}",
+                        brokenSpi.getMessage());
+                continue;
+            }
             discoveredBuiltins.putIfAbsent(spiRt.modelCode(), spiRt);
         }
         for (GromaModuleRuntime rt : discoveredBuiltins.values()) {

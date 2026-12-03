@@ -1227,6 +1227,16 @@ cb.add("default -> { }\n");
 
     // ------------------------------------------------------------------ 小工具
 
+    /** 带方向扩展的 @GromaMeta（1203-3 定稿规范：x-groma-direction 接口绑定） */
+    static AnnotationSpec metaDir(String id, String zhName, String kind, String direction) {
+        return AnnotationSpec.builder(PlanModel.GROMA_META)
+                .addMember("id", "$S", id)
+                .addMember("zhName", "$S", zhName)
+                .addMember("kind", "$S", kind)
+                .addMember("direction", "$S", direction)
+                .build();
+    }
+
     static AnnotationSpec meta(String id, String zhName, String kind) {
         return AnnotationSpec.builder(PlanModel.GROMA_META)
                 .addMember("id", "$S", id)

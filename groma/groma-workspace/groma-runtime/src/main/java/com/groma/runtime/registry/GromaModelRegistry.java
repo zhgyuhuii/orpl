@@ -138,8 +138,19 @@ public class GromaModelRegistry {
     /** 全量已挂载模型：合包在前、动态挂载源视图在后（同 code 以动态源为最新） */
     public List<MountedModel> listMounted() {
         List<MountedModel> out = new ArrayList<>();
-        for (GromaModuleRuntime runtime : ServiceLoader.load(GromaModuleRuntime.class,
-                GromaModelRegistry.class.getClassLoader())) {
+        // 收割（1203-3）：ServiceLoader 容忍单个 provider 失败（陈旧模型包 skipMain 后类不在但
+        // META-INF/services 注册文件仍在 classpath，迭代会抛 ServiceConfigurationError）
+        var loader = ServiceLoader.load(GromaModuleRuntime.class, GromaModelRegistry.class.getClassLoader());
+        var it = loader.iterator();
+        while (true) {
+            GromaModuleRuntime runtime;
+            try {
+                if (!it.hasNext()) break;
+                runtime = it.next();
+            } catch (java.util.ServiceConfigurationError ex) {
+                LOG.warn("[Registry] 跳过不可加载的模型 provider: {}", ex.getMessage());
+                continue;
+            }
             out.add(new MountedModel(runtime, "bundled"));
         }
         for (StaticEntry entry : classpathModels.values()) {
@@ -270,8 +281,17 @@ public class GromaModelRegistry {
     }
 
     private GromaModuleRuntime findBundled(String modelCode) {
-        for (GromaModuleRuntime runtime : ServiceLoader.load(GromaModuleRuntime.class,
-                GromaModelRegistry.class.getClassLoader())) {
+        var it = ServiceLoader.load(GromaModuleRuntime.class,
+                GromaModelRegistry.class.getClassLoader()).iterator();
+        while (true) {
+            GromaModuleRuntime runtime;
+            try {
+                if (!it.hasNext()) break;
+                runtime = it.next();
+            } catch (java.util.ServiceConfigurationError ex) {
+                LOG.warn("[Registry] 跳过不可加载的模型 provider: {}", ex.getMessage());
+                continue;
+            }
             if (runtime.modelCode().equals(modelCode)) {
                 return runtime;
             }
