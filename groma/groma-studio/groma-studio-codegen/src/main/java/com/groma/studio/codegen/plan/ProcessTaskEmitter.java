@@ -867,7 +867,8 @@ cb.add("default -> { }\n");
         java.util.Set<PostIR> grouped = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         Map<String, List<PostIR>> mutexGroups = new java.util.LinkedHashMap<>();
         for (PostIR post : postActions) {
-            if ("OUT_CHANGE".equals(post.kind()) && post.target() != null
+            // 收割（1203-1）：互斥概率组从 OUT_CHANGE 扩展到 RESULT/CONSUME（标准图 98 分组语义不分动作种类）
+            if (isProbabilisticPost(post) && post.target() != null
                     && post.probabilityGroup() != null && !post.probabilityGroup().isBlank()
                     && post.probability() > 0.0D) {
                 mutexGroups.computeIfAbsent(post.probabilityGroup(), k -> new ArrayList<>()).add(post);
@@ -892,15 +893,15 @@ cb.add("default -> { }\n");
                 PostIR post = entry.getValue().get(i);
                 acc += sum > 0.0D ? post.probability() / sum : 1.0D / entry.getValue().size();
                 if (i == entry.getValue().size() - 1) {
-                    emitOneOutChange(model, proc, scope, post, cb);
+                    emitOnePost(model, proc, scope, post, cb);
                 } else {
                     // palantir javapoet 0.5.0：else-if 链必须 nextControlFlow（endControlFlow("else")
                     // 生成 `} else;`，互斥采样静默失效——实测踩雷）
                     cb.beginControlFlow("if (groupR$L < $L)", tag, String.valueOf(acc));
-                    emitOneOutChange(model, proc, scope, post, cb);
+                    emitOnePost(model, proc, scope, post, cb);
                     cb.nextControlFlow("else");
                     if (i == entry.getValue().size() - 2) {
-                        emitOneOutChange(model, proc, scope, entry.getValue().get(i + 1), cb);
+                        emitOnePost(model, proc, scope, entry.getValue().get(i + 1), cb);
                         cb.endControlFlow();
                         break;
                     }
@@ -930,18 +931,74 @@ cb.add("default -> { }\n");
                     cb.addStatement("$L", scope.assign(post.target(), enumValue(info, constant)));
                 }
             } else if ("RESULT".equals(post.kind())) {
-                emitResult(model, proc, scope, post, cb);
+                // 收割（1203-1）：RESULT/CONSUME 独立概率补伯努利门控（原实现无条件直发，标准图 9 概率语义残缺）
+                if (post.probability() > 0.0D && post.probability() < 1.0D) {
+                    cb.beginControlFlow("if (ctx.randomStream().nextDouble() < $L)", String.valueOf(post.probability()));
+                    emitResult(model, proc, scope, post, cb);
+                    cb.endControlFlow();
+                } else {
+                    emitResult(model, proc, scope, post, cb);
+                }
             } else if ("WRITE_BACK".equals(post.kind())) {
                 emitWriteBack(model, proc, scope, post, cb);
             } else if ("CONSUME".equals(post.kind())) {
-                OperandRenderer.WriteTarget target = scope.writeTarget(post.target());
-                if (target == null || target.owner() == null) {
-                    model.diagnostic((proc == null ? "" : proc.zhName() + "：") + "消耗关系的目标不是对象，已跳过");
-                    continue;
-                }
-                cb.add("// 消耗：$L\n", scope.describeZh(post.target()));
-                cb.addStatement("(($T) $L).markConsumed($L)", PlanModel.BASE_ENTITY, target.owner().code(), scope.ctxRef());
+                emitConsume(model, proc, scope, post, cb);
             }
+        }
+    }
+
+    /** 有概率语义的后置动作种类（互斥组与独立伯努利门控的适用域） */
+    private static boolean isProbabilisticPost(PostIR post) {
+        return "OUT_CHANGE".equals(post.kind()) || "RESULT".equals(post.kind()) || "CONSUME".equals(post.kind());
+    }
+
+    /** 互斥组分支内单条后置动作分发（按动作种类） */
+    private static void emitOnePost(PlanModel model, ProcInfo proc, OperandRenderer scope, PostIR post,
+                                    CodeBlock.Builder cb) {
+        if ("RESULT".equals(post.kind())) {
+            emitResult(model, proc, scope, post, cb);
+        } else if ("CONSUME".equals(post.kind())) {
+            emitConsume(model, proc, scope, post, cb);
+        } else {
+            emitOneOutChange(model, proc, scope, post, cb);
+        }
+    }
+
+    /** 单条消耗动作（互斥组分支内复用）：对象引用消耗实例+清引用；基础类型成员复位默认值 */
+    private static void emitConsume(PlanModel model, ProcInfo proc, OperandRenderer scope, PostIR post,
+                                    CodeBlock.Builder cb) {
+        // 收割（1203-1 病灶2 残留）：命名实例目标经 findInstance 定位消耗（旧实现 owner=null 直接跳过）
+        if (post.target() instanceof CompilePlanIR.NamedInstanceIR named) {
+            cb.add("// 消耗：命名实例 $L\n", named.instanceId());
+            cb.addStatement("$T victim = ctx.findInstance($S)", PlanModel.BASE_ENTITY, named.instanceId());
+            cb.beginControlFlow("if (victim != null && victim.isAlive())");
+            cb.addStatement("victim.markConsumed($L)", scope.ctxRef());
+            cb.endControlFlow();
+            return;
+        }
+        OperandRenderer.WriteTarget target = scope.writeTarget(post.target());
+        if (target == null || (target.member() == null && target.local() == null && target.param() == null)) {
+            model.diagnostic((proc == null ? "" : proc.zhName() + "：") + "消耗关系的目标不是对象成员，已跳过");
+            return;
+        }
+        cb.add("// 消耗：$L\n", scope.describeZh(post.target()));
+        Value type = scope.targetType(post.target());
+        String kind = type == null ? PlanModel.KIND_BASE : type.kind().toString();
+        TypeName javaType = type == null ? PlanModel.OBJECT_TYPE : type.type();
+        if (PlanModel.KIND_REF.equals(kind)) {
+            // 对象成员/引用：消耗当前引用实例（markConsumed → x/xs 事件），随后清空引用（rx 指向取消）
+            cb.addStatement("$T victim = $L", javaType, scope.render(post.target()).code());
+            cb.beginControlFlow("if (victim != null && victim.isAlive())");
+            cb.addStatement("victim.markConsumed($L)", scope.ctxRef());
+            cb.endControlFlow();
+            cb.addStatement("$L", scope.assign(post.target(),
+                    new Value(CodeBlock.of("null"), javaType, PlanModel.KIND_REF)));
+        } else {
+            // 基础类型成员：消耗 = 复位数据类型默认值（"不再存在"的现网近似；成员存在性位图挂账）
+            // 坑（1203-1 实证）：文本1 是 String 成员时 victim instanceof BaseSimEntity 是编译期不兼容，
+            // 必须按成员种类分流，绝不能对基础类型发对象消耗代码
+            cb.addStatement("$L", scope.assign(post.target(),
+                    new Value(CodeBlock.of(model.defaultLiteral(javaType, kind)), javaType, kind, "")));
         }
     }
 

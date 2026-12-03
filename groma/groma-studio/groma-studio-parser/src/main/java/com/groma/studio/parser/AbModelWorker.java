@@ -850,6 +850,17 @@ final class AbModelWorker {
             return out;
         }
 
+        /** 正向输出锚点线：源=本过程指定端口 → 目标=形参/成员图元（1203-1 断流1 新语料形态） */
+        List<JsonNode> fixedFromPort(ViewCtx view, String cellId, String portId) {
+            List<JsonNode> out = new ArrayList<>();
+            for (JsonNode edge : view.outgoing(cellId)) {
+                if ("fixed".equals(linkType(edge)) && portId.equals(CanvasJson.text(edge.path("source"), "port"))) {
+                    out.add(edge);
+                }
+            }
+            return out;
+        }
+
         void parseFlowNodes(DefCtx def, ViewCtx view, List<PortIR> params) {
             if (view == null) {
                 return;
@@ -1150,6 +1161,7 @@ final class AbModelWorker {
             }
 
             List<JsonNode> ports = portsOf(cell);
+            int portIndex = 0;
             for (JsonNode port : ports) {
                 String portId = CanvasJson.text(port, "id");
                 JsonNode args = portArgs(port);
@@ -1158,9 +1170,12 @@ final class AbModelWorker {
                     direction = "IN";
                 }
                 String argName = portName(args);
-                if (argName.isEmpty()) {
-                    argName = portId;
+                if (argName.isEmpty() || CanvasJson.ARG_NAME_BLOCKLIST.contains(argName)) {
+                    // 收割（1203-1 病灶4）：关联对象未随包导出时 portName 回退到画布装饰文案
+                    // （"非空输入影响" 等），双入参同名互相覆盖——按端口声明序回退 a/b/c...
+                    argName = portIndex < 26 ? String.valueOf((char) ('a' + portIndex)) : "p" + portIndex;
                 }
+                portIndex++;
                 // 锚点线永远指向被馈入的端口：来源是成员 = 读取或写出；来源是另一节点的输出端口 = 取上游结果
                 List<JsonNode> into = fixedIntoPort(view, raw.cellId, portId);
                 sortBySourcePosition(view, into);
@@ -1182,6 +1197,16 @@ final class AbModelWorker {
                     if ("IN_OUT".equals(direction)) {
                         raw.writes.add(new ArgBindingIR(argName, operand));
                     }
+                }
+                // 收割（1203-1 断流1）：正向输出锚点线（源=本过程输出端口 → 目标=形参/成员图元）——
+                // 2-b 计算器语料四则运算 100% 采用正向连线，旧实现只扫入向 fixedIntoPort，
+                // raw.writes 全空导致运算结果被静默丢弃（算出即扔，返回恒 0）
+                for (JsonNode edge : fixedFromPort(view, raw.cellId, portId)) {
+                    JsonNode targetCell = view.target(edge);
+                    if (targetCell == null || isProcessCell(targetCell)) {
+                        continue;
+                    }
+                    raw.writes.add(new ArgBindingIR(argName, operandOf(def, view, targetCell)));
                 }
             }
             // 无端口定义的过程图元：入向锚点线按唯一隐式双向参数处理
@@ -1248,6 +1273,20 @@ final class AbModelWorker {
                     posts.add(new PostIR("CONSUME", operandOf(def, view, target), "", "", null,
                             probabilityOf(edge, linkEntity), probabilityGroupOf(edge, linkEntity)));
                 }
+            }
+            // 收割（1203-1 断流3）：消耗关系的画布方向是 对象 → 过程（标准图 78，3-b 语料 100% 入向形态）——
+            // 旧实现只扫 outgoing（过程 → 对象）把全部入向消耗后置动作漏掉
+            for (JsonNode edge : view.incoming(cellId)) {
+                if (!"consumption".equals(linkType(edge))) {
+                    continue;
+                }
+                JsonNode source = view.source(edge);
+                if (source == null || isProcessCell(source)) {
+                    continue;
+                }
+                JsonNode linkEntity = entities.get(CanvasJson.text(edge, "data"));
+                posts.add(new PostIR("CONSUME", operandOf(def, view, source), "", "", null,
+                        probabilityOf(edge, linkEntity), probabilityGroupOf(edge, linkEntity)));
             }
             return posts;
         }
@@ -1831,12 +1870,37 @@ final class AbModelWorker {
                                 }
                             }
                         }
+                        // 收割（1203-1 病灶1 场景级残留）：调用点输出端口的正向锚点线（源=调用点输出端口
+                        // → 目标=成员图元，2-b 综合测试四条写回连线全是此形态）——与入向形态同走 WRITE_BACK
+                        for (JsonNode edge : fixedFromPort(view, CanvasJson.text(callSite, "id"), CanvasJson.text(port, "id"))) {
+                            JsonNode targetCell = view.target(edge);
+                            if (targetCell == null || isProcessCell(targetCell)) {
+                                continue;
+                            }
+                            OperandIR operand = operandOf(ctx, view, targetCell);
+                            OperandIR outParam = outParamOperand(defKey, argName, CanvasJson.text(portArgs, "otherData"));
+                            if (outParam != null) {
+                                postActions.add(new PostIR("WRITE_BACK", operand, "", "", outParam));
+                            } else {
+                                ctx.warn("调用点「" + CanvasJson.text(callee, "label") + "」的正向输出端口 " + argName + " 不在定义视图的形参契约里，输出影响回写已跳过");
+                            }
+                        }
                     }
 
-                    boolean defaultStart = CanvasJson.flag(callSite, "defaultStart");
+                    // 收割（1203-1 断流2）：场景/类型调用点的 firstStart 标记同为"随宿主启动自动执行"——
+                    // 2-b 计算器四则测试场景全部用 firstStart 标根，旧实现只认 defaultStart 导致场景一拍不跑
+                    boolean defaultStart = CanvasJson.flag(callSite, "defaultStart")
+                            || CanvasJson.flag(callSite, "firstStart");
                     if (defaultStart) {
                         defaultStarts.add(new DefaultStartIR(typeId, hostPath, defKey, List.copyOf(args),
                                 List.copyOf(postActions)));
+                        // 收割（1203-1 病灶3）：场景级 defaultStart 调用点同时保留手动入口——
+                        // 否则 resolveSceneActions 拿不到该过程，综合场景独缺 加法 接口
+                        // （类型级 defaultStart 是每实例自动行为，不进手动入口）
+                        if (CanvasJson.SCENE_KIND.equals(typeKind.get(typeId))) {
+                            manualStarts.add(new ManualStartIR(typeId, hostPath, defKey, List.copyOf(args),
+                                    List.copyOf(postActions)));
+                        }
                     }
                     int triggersBefore = triggers.size();
                     // 事件触发：凡是带事件码、到达过程图元的连线都登记（存量引擎 BaseClazz.addBinding：

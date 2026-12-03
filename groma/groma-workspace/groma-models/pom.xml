@@ -13,8 +13,8 @@
     <packaging>pom</packaging>
     <name>Groma Compiled Business Models</name>
     <modules>
-            <module>model-compute-qi-ai-gou-jian-mo-xing</module>
-        <module>model-duo-ji-cheng-mo-xing</module>
+            <module>model-calculator-ai-gou-jian-mo-xing</module>
+        <module>model-time-you-guan-no-guan</module>
         <module>model-emergency-deduction</module>
         <module>model-fang-hua-xiang-ding-scene</module>
         <module>model-section-with-end-station</module>

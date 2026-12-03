@@ -1,0 +1,346 @@
+{
+  "manifestFormatVersion" : "1.0",
+  "modelCode" : "time-you-guan-no-guan",
+  "modelLabel" : "时间有关无关",
+  "modelVersion" : "3",
+  "processes" : [ {
+    "description" : "执行方圆模型过程「判断文件是否存在」（宿主对象：文件类型）",
+    "entityId" : "ae6ce890734549a29aa10b5b358bab99",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件类型）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "判断文件是否存在",
+    "outputSchema" : {
+      "properties" : {
+        "是否存在" : {
+          "description" : "是否存在",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "pan_duan_wen_jian_shi_fou_cun_zai",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「判断是否为空文件」（宿主对象：文件类型）",
+    "entityId" : "4da6a71b5a2943d887fd9249ef48d05c",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件类型）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "判断是否为空文件",
+    "outputSchema" : {
+      "properties" : {
+        "是否为空" : {
+          "description" : "是否为空",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "pan_duan_shi_fou_wei_kong_wen_jian",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「文件初始化」（宿主对象：文件类型）",
+    "entityId" : "bf6717304c85425eb4e697d24ab6d95a",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件类型）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "文件初始化",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "wen_jian_chu_shi_hua",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「读取文本内容」（宿主对象：文件类型）",
+    "entityId" : "615b216a7eba490a90e986eeae52eea9",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件类型）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "读取文本内容",
+    "outputSchema" : {
+      "properties" : {
+        "文件内容" : {
+          "description" : "文件内容",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "du_qu_wen_ben_nei_rong",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「时间有关过程」（宿主对象：默认场景）",
+    "entityId" : "16ecb89b42db4243a0a4bf6e5b66bb01",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（默认场景）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "时间有关过程",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "shi_jian_you_guan_guo_cheng",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「读取文本内容」（宿主对象：文件服务）",
+    "entityId" : "3UULlXsUgqgKXOiinlG",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件服务）",
+          "type" : "string"
+        },
+        "路径/标识" : {
+          "description" : "路径/标识",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "读取文本内容",
+    "outputSchema" : {
+      "properties" : {
+        "文件内容" : {
+          "description" : "文件内容",
+          "type" : "string"
+        },
+        "是否成功" : {
+          "description" : "是否成功",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "du_qu_wen_ben_nei_rong_2",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「算子过程」（宿主对象：默认场景）",
+    "entityId" : "84b91ffcbdcf4cbc982b2e384d52872e",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（默认场景）",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "算子过程",
+    "outputSchema" : {
+      "properties" : { },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "suan_zi_guo_cheng",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「判断文件是否为空」（宿主对象：文件服务）",
+    "entityId" : "IeK32FL7HMYxvSd4PnP",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件服务）",
+          "type" : "string"
+        },
+        "路径/标识" : {
+          "description" : "路径/标识",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "判断文件是否为空",
+    "outputSchema" : {
+      "properties" : {
+        "是否为空" : {
+          "description" : "是否为空",
+          "type" : "boolean"
+        },
+        "是否成功" : {
+          "description" : "是否成功",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "pan_duan_wen_jian_shi_fou_wei_kong",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「文件初始化」（宿主对象：文件服务）",
+    "entityId" : "Ne04mUfbnKpBEjTlARK",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件服务）",
+          "type" : "string"
+        },
+        "路径/标识" : {
+          "description" : "路径/标识",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "文件初始化",
+    "outputSchema" : {
+      "properties" : {
+        "文件信息" : {
+          "description" : "文件信息（对象实例标识）",
+          "type" : "string"
+        },
+        "是否成功" : {
+          "description" : "是否成功",
+          "type" : "boolean"
+        },
+        "错误信息" : {
+          "description" : "错误信息",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "wen_jian_chu_shi_hua_2",
+    "timeConsuming" : false
+  }, {
+    "description" : "执行方圆模型过程「逐行读取文件内容」（宿主对象：文件服务）",
+    "entityId" : "R4yssk5cauVoZXGtqkM",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件服务）",
+          "type" : "string"
+        },
+        "路径/标识" : {
+          "description" : "路径/标识",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "process",
+    "name" : "逐行读取文件内容",
+    "outputSchema" : {
+      "properties" : {
+        "批次号" : {
+          "description" : "批次号",
+          "type" : "integer"
+        },
+        "文件内容" : {
+          "description" : "文件内容",
+          "type" : "string"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "zhu_xing_du_qu_wen_jian_nei_rong",
+    "timeConsuming" : true
+  }, {
+    "description" : "执行方圆模型过程「判断文件是否存在」（宿主对象：文件服务）",
+    "entityId" : "rxdnGDCWlbpOGBwd3RG",
+    "inputSchema" : {
+      "properties" : {
+        "hostInstanceId" : {
+          "description" : "宿主对象实例标识（文件服务）",
+          "type" : "string"
+        },
+        "路径/标识" : {
+          "description" : "路径/标识",
+          "type" : "string"
+        }
+      },
+      "required" : [ "hostInstanceId" ],
+      "type" : "object"
+    },
+    "kind" : "operator",
+    "name" : "判断文件是否存在",
+    "outputSchema" : {
+      "properties" : {
+        "是否存在" : {
+          "description" : "是否存在",
+          "type" : "boolean"
+        },
+        "是否成功" : {
+          "description" : "是否成功",
+          "type" : "boolean"
+        }
+      },
+      "required" : [ ],
+      "type" : "object"
+    },
+    "preconditions" : [ ],
+    "ref" : "pan_duan_wen_jian_shi_fou_cun_zai_2",
+    "timeConsuming" : false
+  } ],
+  "scenes" : [ "defaultScene" ],
+  "sourceDigest" : "bb85781bc7bf0969e310898fd826007deea34eb23bff07a642a3804b36b0f196:6d427f644cbe81e94848e73cae8969d7c911adb0155e55d6b6797b8ec0ab935d"
+}

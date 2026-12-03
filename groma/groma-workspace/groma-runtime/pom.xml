@@ -123,12 +123,12 @@
             <dependencies>
                 <dependency>
                     <groupId>com.groma</groupId>
-                    <artifactId>model-compute-qi-ai-gou-jian-mo-xing</artifactId>
+                    <artifactId>model-calculator-ai-gou-jian-mo-xing</artifactId>
                     <version>1.0.0</version>
                 </dependency>
                 <dependency>
                     <groupId>com.groma</groupId>
-                    <artifactId>model-duo-ji-cheng-mo-xing</artifactId>
+                    <artifactId>model-time-you-guan-no-guan</artifactId>
                     <version>1.0.0</version>
                 </dependency>
                 <dependency>

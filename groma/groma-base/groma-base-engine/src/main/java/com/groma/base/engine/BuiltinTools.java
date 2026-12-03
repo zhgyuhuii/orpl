@@ -650,6 +650,32 @@ public final class BuiltinTools {
     }
 
     /**
+     * 时长格式化（time.formatDuration，1203-1 收割）：毫秒 → 确定性格式 "X天X小时X分X秒"，
+     * 零段省略；全零输出 "0秒"。纯整除运算，无时钟依赖（确定性红线）。
+     */
+    public static String formatDuration(long millis) {
+        long totalSeconds = Math.max(0L, millis) / 1000L;
+        long days = totalSeconds / 86_400L;
+        long hours = totalSeconds % 86_400L / 3_600L;
+        long minutes = totalSeconds % 3_600L / 60L;
+        long seconds = totalSeconds % 60L;
+        StringBuilder sb = new StringBuilder(32);
+        if (days > 0L) {
+            sb.append(days).append("天");
+        }
+        if (hours > 0L) {
+            sb.append(hours).append("小时");
+        }
+        if (minutes > 0L) {
+            sb.append(minutes).append("分");
+        }
+        if (seconds > 0L || sb.isEmpty()) {
+            sb.append(seconds).append("秒");
+        }
+        return sb.toString();
+    }
+
+    /**
      * 查询对象实例组（types.getOntologyInstArray，1202-7 收割）：按查询语句筛选当前世界上下文的存活实例。
      * 查询语句与实例的类型中文名/类型编码互相匹配即命中（全等或包含），空语句返回全部实例。
      * 返回 Object 泛型：生成侧结果槽位按 List<Object> 声明，泛型不变性下必须逐值同型。

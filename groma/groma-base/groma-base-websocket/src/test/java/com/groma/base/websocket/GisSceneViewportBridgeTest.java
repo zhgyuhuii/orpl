@@ -60,6 +60,18 @@ class GisSceneViewportBridgeTest {
         }
     }
 
+    /** 轮询等待帧数达到期望（虚拟线程异步推送） */
+    private static void awaitFrame(java.util.List<String> frames, int expected) {
+        for (int i = 0; i < 100 && frames.size() < expected; i++) {
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+    }
+
     @Test
     void commandFramesReachSubscribersWithGisEnvelope() throws Exception {
         WsRoomSubscriptionManager manager = new WsRoomSubscriptionManager(10);
@@ -68,17 +80,20 @@ class GisSceneViewportBridgeTest {
         CapturingSession stub = new CapturingSession(frames);
         Assertions.assertTrue(manager.registerSubscriber("sim-1", stub.proxy()), "订阅注册应成功");
 
+        // ConflationWsSender 是单槽最新帧合并器：快速连发会同槽覆盖（设计语义）。
+        // 逐条等待排空后再发下一条，验证每条指令都能完整送达订阅端。
         Assertions.assertTrue(bridge.clearScene("sim-1", "作战底图"));
+        awaitFrame(frames, 1);
         Assertions.assertTrue(bridge.plotObjects("sim-1", List.of(Map.of("id", "f1", "lng", 116.1))));
+        awaitFrame(frames, 2);
         Assertions.assertTrue(bridge.initTimeline("sim-1", 1000L, 2000L, 1500L));
+        awaitFrame(frames, 3);
         Assertions.assertTrue(bridge.stopFeatureMovement("sim-1", "f1"));
+        awaitFrame(frames, 4);
         Assertions.assertTrue(bridge.updateFeaturePopupHtml("sim-1", "f1", "<b>详情</b>", "dark"));
+        awaitFrame(frames, 5);
         Assertions.assertFalse(bridge.showMap("sim-2", Map.of()), "无订阅者房间应静默不广播");
 
-        // ConflationWsSender 异步虚拟线程推送：轮询等待帧落盘
-        for (int i = 0; i < 100 && frames.size() < 5; i++) {
-            Thread.sleep(10);
-        }
         Assertions.assertEquals(5, frames.size(), "五条指令帧应全部送达，实际 " + frames.size());
         for (String frame : frames) {
             Assertions.assertTrue(frame.startsWith("GIS:"), "指令帧必须带 GIS: 前缀");

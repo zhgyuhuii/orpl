@@ -34,7 +34,8 @@ public final class ToolSemantics {
             "innerCollectionSet.add", "innerCollectionSet.remove", "innerCollectionSet.clear",
             "innerCollectionSet.copyElement",
             "innerCollectionMap.putKeyValue", "innerCollectionMap.remove", "innerCollectionMap.clear",
-            "innerCollectionMap.copyKeyValue", "types.updateOntologyData", "other.print");
+            "innerCollectionMap.copyKeyValue", "types.updateOntologyData", "other.print",
+            "other.failure", "other.success");
 
     private ToolSemantics() {
     }
@@ -51,16 +52,19 @@ public final class ToolSemantics {
         String head = key.substring(0, key.indexOf('.') + 1);
         return switch (head) {
             case "arithmetic.", "compare.", "logic.", "automatic.", "bitwise.", "shift.", "trigonometric.", "accuracy." -> true;
-            case "assignment." -> !key.equals("assignment.setValue");
+            // setValue（1203-1 病灶4 收割）：修改对象值——值经 result 进 sink，写目标走 writes 绑定
+            case "assignment." -> true;
             case "isNull." -> true;
             case "innerCollectionArray." -> !key.equals("innerCollectionArray.textToElement");
             case "innerCollectionSet.", "innerCollectionMap." -> true;
             case "text." -> Set.of("text.becomeString", "text.containText", "text.extractText", "text.getTextLength",
                     "text.replaceText", "text.splicingText", "text.textToBoolean", "text.textToDate", "text.textToDateTime",
                     "text.textToDouble", "text.textToLong", "text.textToTime", "text.joinText",
-                    "text.objectToText").contains(key);
-            case "time." -> !key.equals("time.formatDuration");
-            case "other." -> Set.of("other.print", "other.finishTask", "other.getPkCode").contains(key);
+                    "text.objectToText", "text.splitText", "text.findTextLocation").contains(key);
+            // time.formatDuration（1203-1 收割）：毫秒时长 → "X天X小时X分X秒" 确定性格式
+            case "time." -> true;
+            case "other." -> Set.of("other.print", "other.finishTask", "other.getPkCode",
+                    "other.failure", "other.success").contains(key);
             // 1202-7 收割：本体语义文本 / 查询对象实例组（五语料实证使用的三个缺口键之一）
             case "ontology." -> Set.of("ontology.getOntologySemanticsText").contains(key);
             case "types." -> Set.of("types.getOntologyInstArray").contains(key);
@@ -309,6 +313,14 @@ public final class ToolSemantics {
                 Value a = any("a");
                 result(PlanModel.listOf(PlanModel.OBJECT_TYPE),
                         CodeBlock.of("$T.ontologyInstances($L, $L)", PlanModel.BUILTIN_TOOLS, ops.ctxRef(), a.code()));
+            } else if (key.equals("other.failure")) {
+                // 显式令当前过程失败（标准 10.2.2）：GromaProcessException 走 pf 失败分支，CLEAN 侧按业务异常传播
+                Value reason = any("a");
+                effect(CodeBlock.of("throw new $T($T.toText($L));\n",
+                        ClassName.get("com.groma.base.engine", "GromaProcessException"), PlanModel.VALUES, reason.code()));
+            } else if (key.equals("other.success")) {
+                // 显式成功收尾：与 finishTask 同为正常终止语义（终结当前过程并放行收尾链）
+                effect(CodeBlock.of("$L.requestTerminate();\n", ops.ctxRef()));
             } else if (key.equals("other.print")) {
                 Value a = any("a");
                 effect(CodeBlock.of("$L.recordPublicProblem($S + $L);\n", ops.ctxRef(), "[打印] ", a.code()));
@@ -454,6 +466,11 @@ public final class ToolSemantics {
                     // 指向：b 与 a 为同一实例
                     Value a = same("a");
                     result(a.type(), a.code());
+                }
+                case "setValue" -> {
+                    // 修改对象值（1203-1 病灶4 收割）：值经 result 进 sink，写目标走 writes 绑定
+                    Value v = any("a");
+                    result(v.type(), v.code());
                 }
                 case "clear", "resetToOne", "clearRef" -> {
                     CompilePlanIR.OperandIR target = firstWriteTarget();
@@ -638,6 +655,20 @@ public final class ToolSemantics {
                     Value b = text("b");
                     result(string, CodeBlock.of("$T.joinText($L, $L)", PlanModel.BUILTIN_TOOLS, a.code(), b.code()));
                 }
+                case "splitText" -> {
+                    // 拆分文本（1203-1 收割）：按字面分隔符拆分（-1 保留尾部空段），返回子文本列表
+                    Value a = text("a");
+                    Value b = text("b");
+                    result(PlanModel.listOf(string),
+                            CodeBlock.of("$T.asList($L.split($T.quote($L), -1))",
+                                    java.util.List.class, a.code(), java.util.regex.Pattern.class, b.code()));
+                }
+                case "findTextLocation" -> {
+                    // 查找文本位置（1203-1 收割）：0 基下标，未找到返回 -1
+                    Value a = text("a");
+                    Value b = text("b");
+                    result(TypeName.LONG, CodeBlock.of("(long) $L.indexOf($L)", a.code(), b.code()));
+                }
                 case "objectToText" -> {
                     // 对象转文本（1202-7 收割）：对象 → 中文语义 JSON；精度/展开级参数为展示细节，文本形态忽略
                     Value a = any("a");
@@ -671,7 +702,13 @@ public final class ToolSemantics {
                     Value b = text("b");
                     result(ClassName.get(String.class), CodeBlock.of("$T.formatTime($L, $L)", PlanModel.BUILTIN_TOOLS, a.code(), b.code()));
                 }
-                default -> {
+                                case "formatDuration" -> {
+                    // 时长格式化（1203-1 收割）：毫秒 → "X天X小时X分X秒"（零段省略，全零输出"0秒"）
+                    Value a = integral("a");
+                    result(ClassName.get(String.class),
+                            CodeBlock.of("$T.formatDuration($L)", PlanModel.BUILTIN_TOOLS, a.code()));
+                }
+default -> {
                     double factor = switch (tool) {
                         case "hourToSeconds" -> 3600.0D;
                         case "minutesToSeconds" -> 60.0D;

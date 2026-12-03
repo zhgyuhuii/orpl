@@ -211,8 +211,13 @@ public final class ModelLayerEmitter {
             return;
         }
         java.util.Set<String> primaryTokens = new java.util.HashSet<>();
+        // 名称级去重（1203-1 收割：model-duo 多继承同名成员实证）——副父类同名片成员若子类/主链
+        // 已有同名成员（zhName 相同、tokenId 不同），旧实现 tokenId 去重挡不住，生成重复 Getter/Setter
+        // 直接编译失败。按标准 10.1.1.3.2(4)：同名冲突项以主链/先声明者为准，其余屏蔽
+        java.util.Set<String> memberNames = new java.util.HashSet<>();
         for (MemberInfo member : type.allMembers()) {
             primaryTokens.add(member.tokenId());
+            memberNames.add(member.zhName());
         }
         for (String mixinId : type.mixinIds()) {
             TypeInfo mixin = model.types.get(mixinId);
@@ -224,7 +229,7 @@ public final class ModelLayerEmitter {
                     .addJavadoc("R01 副父类【$L】组合委托实例（复用宿主实例标识）\n", mixin.zhName())
                     .build());
             for (MemberInfo member : mixin.allMembers()) {
-                if (primaryTokens.contains(member.tokenId())) {
+                if (primaryTokens.contains(member.tokenId()) || !memberNames.add(member.zhName())) {
                     continue; // 主继承链同名成员优先，避免桥接重复
                 }
                 primaryTokens.add(member.tokenId());

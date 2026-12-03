@@ -37,14 +37,16 @@ class ThreeCorpusCodeGenTest {
 
     @ParameterizedTest(name = "{2}")
     @CsvSource({
-            "data-a.json,data-b.json,模型1-应急决策推演-关联副本-v647",
-            "scene-a.json,scene-b.json,模型2-智能筹划应用-v844",
-            "应急决策推演-a.json,应急决策推演-b.json,模型3-应急决策推演-关联-v825",
-            "znchyy-a.json,znchyy-b.json,模型5-作战筹划与意图分析-znchyy",
-            "sc-a.json,sc-b.json,模型4-轨道交通防汛推演-sc",
-            "yjjcty-a.json,yjjcty-b.json,模型6-应急决策推演-yjjcty"
+            "data-a.json,data-b.json,模型1-应急决策推演-关联副本-v647,100",
+            "scene-a.json,scene-b.json,模型2-智能筹划应用-v844,100",
+            "应急决策推演-a.json,应急决策推演-b.json,模型3-应急决策推演-关联-v825,100",
+            "znchyy-a.json,znchyy-b.json,模型5-作战筹划与意图分析-znchyy,100",
+            "sc-a.json,sc-b.json,模型4-轨道交通防汛推演-sc,100",
+            "yjjcty-a.json,yjjcty-b.json,模型6-应急决策推演-yjjcty,100",
+            "2-a.json,2-b.json,模型7-计算器AI构建-1203,40",
+            "3-a.json,3-b.json,模型8-多继承-1203,40"
     })
-    void generateCompilePerCorpus(String fileA, String fileB, String label) throws IOException {
+    void generateCompilePerCorpus(String fileA, String fileB, String label, int minClasses) throws IOException {
         Path dir = RealCorpusEndToEndTest.corpusDir().orElse(null);
         org.junit.jupiter.api.Assumptions.assumeTrue(dir != null, "语料为大文件不入库（git 瘦身决策 2026-11-28），缺失时跳过；本地可用 -Dgroma.corpus=<目录> 指定，跳过");
         GromaModuleIR ir = new AbModelMergerAndParser().parse(corpusFile(dir, fileA), corpusFile(dir, fileB));
@@ -77,8 +79,9 @@ class ThreeCorpusCodeGenTest {
                 "warnings=" + ir.compilePlan().warnings().size(), "out=" + out.toAbsolutePath());
         Files.writeString(out.resolve("build-profile.txt"), String.join("\n", profile), StandardCharsets.UTF_8);
         Assertions.assertTrue(processes > 0, label + " 应解析出过程定义");
-        Assertions.assertTrue(bytecodes.size() > 100, label + " 编译出的类数量应与五层源码规模匹配，实际 "
-                + bytecodes.size());
+        // 小型模型（1203-1 的计算器/多继承）类总量天然低于百级，按语料规模给定下限
+        Assertions.assertTrue(bytecodes.size() > minClasses, label + " 编译出的类数量应与五层源码规模匹配，实际 "
+                + bytecodes.size() + " 下限 " + minClasses);
     }
 
     /**
@@ -95,6 +98,11 @@ class ThreeCorpusCodeGenTest {
             Path alt = p.resolve("groma").resolve("docs").resolve(file);
             if (Files.isRegularFile(alt)) {
                 return alt;
+            }
+            // 1203-1 收割：model-data 目录（1~5 组新语料）
+            Path altData = p.resolve("groma").resolve("docs").resolve("model-data").resolve(file);
+            if (Files.isRegularFile(altData)) {
+                return altData;
             }
         }
         return direct;

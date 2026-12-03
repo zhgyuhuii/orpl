@@ -117,6 +117,23 @@ public final class WorldContextEmitter {
                 // addRootMember 只收单实体；集合成员的元素由实例构建自行注册
                 continue;
             }
+            // 收割（1203-1，标准 8.5.6/8.1 实体必然初始存在）：场景组合的实体引用成员若画布未绑定
+            // 初始实例（NullSpec），初始化时自动孵化该类型实例并绑定——否则挂在该成员上的默认启动
+            // 与手动触发的宿主路径全部断链（2-b 计算器语料实证：加法 因 计算器实例=null 宿主路径缺失）
+            boolean refMemberNullInit = member.member().isRef()
+                    && member.member().kind().equals(PlanModel.KIND_REF)
+                    && PlanModel.isEntity(member.member().type())
+                    && (member.value() == null || member.value() instanceof CompilePlanIR.NullSpec);
+            if (refMemberNullInit) {
+                TypeName entityType = member.member().type();
+                String spawnVar = "initInst" + member.member().field().replace("_", "");
+                init.addStatement("$T $L = new $T(nextInstanceId($S))", entityType, spawnVar, entityType,
+                        member.member().zhName());
+                init.addStatement("this.self.$L($L, this)", member.member().setterCtx(), spawnVar);
+                init.addStatement("register($L)", spawnVar);
+                init.addStatement("addRootMember($S, this.self.$L())", member.member().tokenId(), member.member().getter());
+                continue;
+            }
             init.addStatement("this.self.$L($L, this)", member.member().setterCtx(), value);
             if (member.member().isRef() && member.value() instanceof CompilePlanIR.RefSpec ref) {
                 init.addStatement("addRootMember($S, this.self.$L())", member.member().tokenId(), member.member().getter());

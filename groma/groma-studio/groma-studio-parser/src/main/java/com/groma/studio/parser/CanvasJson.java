@@ -19,6 +19,10 @@ final class CanvasJson {
 
     static final Set<String> PROCESS_CELL_TYPES = Set.of("PROCESS", "TEMPLATE-PROCESS", "INDEPENDENT-PROCESS");
     /** 画布默认占位过程名（类过程3 / 过程成员1 / 关联对象2 等，允许夹空格）；命名回退 purpose 见 effectiveProcessLabel */
+    /** 画布端口装饰文案黑名单（portName 回退 args.text 的产物；同名互相覆盖 → 按端口序回退 a/b/c） */
+    static final java.util.Set<String> ARG_NAME_BLOCKLIST =
+            java.util.Set.of("非空输入影响", "非空输出影响", "输入影响", "输出影响",
+                    "非空双向影响关系", "双向影响关系");
     static final java.util.regex.Pattern PLACEHOLDER_PROCESS_LABEL =
             java.util.regex.Pattern.compile("^(过程|类过程|过程成员|独立过程|对象|关联对象)\\s*\\d*$");
     /** 画布内置工具库目录（这些目录下的 TYPE / PROCESS 不进入业务模型） */

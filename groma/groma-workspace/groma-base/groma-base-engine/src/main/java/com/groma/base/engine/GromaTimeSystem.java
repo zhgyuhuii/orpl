@@ -10,7 +10,7 @@ package com.groma.base.engine;
  */
 public final class GromaTimeSystem {
 
-    private final long stepNs;
+    private long stepNs; // 可经 renegotiateStepNanos 向下收敛（挂载期；1202-6 收割）
     private long originNano;
     private double lastSpeed = 1.0D;
     private long freezeStartNano;
@@ -23,6 +23,16 @@ public final class GromaTimeSystem {
 
     public long getStepNs() {
         return stepNs;
+    }
+
+    /**
+     * 步长协商（1202-6 收割）：联邦挂载更细精度模型时向下收敛基准步长。
+     * 仅允许在挂载期（publishedTick 尚未推进）调用，运行期禁止缩减。
+     */
+    public void renegotiateStepNanos(long newStepNs) {
+        if (newStepNs > 0L && newStepNs < this.stepNs) {
+            this.stepNs = newStepNs;
+        }
     }
 
     /**

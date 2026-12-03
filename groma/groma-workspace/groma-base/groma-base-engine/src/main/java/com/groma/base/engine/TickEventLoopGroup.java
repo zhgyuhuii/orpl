@@ -1,5 +1,6 @@
 package com.groma.base.engine;
 
+import com.groma.base.engine.time.ClockDomain;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -94,14 +95,17 @@ public final class TickEventLoopGroup implements AutoCloseable {
      */
     static final class ScheduledSession {
         final AbstractWorldSession session;
-        final GromaTimeSystem clock;
+        /** 会话时统域（1202-6 接线）：组合 GromaTimeSystem 同源网格数学，发布游标供观察与联邦 */
+        final ClockDomain clock;
         long deadlineNano;
         boolean debugFrozen;
         boolean removed;
 
         ScheduledSession(AbstractWorldSession session, long nowNano) {
             this.session = session;
-            this.clock = new GromaTimeSystem(session.getFinalStepMs(), nowNano);
+            // epochWorldNano 传 nowNano 与原 GromaTimeSystem 直构同锚（originNano 同值，网格逐字节等价）
+            this.clock = new ClockDomain("session-" + session.sessionId, nowNano,
+                    session.getFinalStepMs(), 1.0D, nowNano);
         }
     }
 
@@ -304,19 +308,19 @@ public final class TickEventLoopGroup implements AutoCloseable {
                 if (!freezeRequests.remove(sessionId, frozen)) {
                     continue;
                 }
-                if (frozen) {
-                    ScheduledSession scheduled = sessions.get(sessionId);
-                    if (scheduled != null) {
-                        scheduled.debugFrozen = true;
-                        scheduled.clock.enterDebugFreeze(now);
-                        wheel.remove(scheduled);
-                        frozenSessions.put(sessionId, scheduled);
-                    }
-                } else {
-                    ScheduledSession scheduled = frozenSessions.remove(sessionId);
-                    if (scheduled != null) {
-                        scheduled.debugFrozen = false;
-                        long shifted = scheduled.clock.exitDebugFreezeAndShiftDeadline(now);
+                    if (frozen) {
+                        ScheduledSession scheduled = sessions.get(sessionId);
+                        if (scheduled != null) {
+                            scheduled.debugFrozen = true;
+                            scheduled.clock.freeze(now);
+                            wheel.remove(scheduled);
+                            frozenSessions.put(sessionId, scheduled);
+                        }
+                    } else {
+                        ScheduledSession scheduled = frozenSessions.remove(sessionId);
+                        if (scheduled != null) {
+                            scheduled.debugFrozen = false;
+                            long shifted = scheduled.clock.unfreeze(now);
                         log.info("[Session={}] 断点恢复，时间基准已顺延 {}ms", sessionId, shifted / 1_000_000L);
                         scheduled.removed = false;
                         scheduled.deadlineNano = now + GromaTimeSystem.MIN_MACHINE_GAP_NS;
@@ -345,6 +349,8 @@ public final class TickEventLoopGroup implements AutoCloseable {
                     scheduled.removed = true;
                     continue;
                 }
+                // 时统游标发布（1202-6 接线）：墙钟驱动自动落到正确刻度，供模型侧 pullPublishedTick 与联邦观察
+                scheduled.clock.advanceTo(now);
                 scheduleNext(scheduled, now);
             }
         }
@@ -358,7 +364,7 @@ public final class TickEventLoopGroup implements AutoCloseable {
                 scheduled.deadlineNano = now + PAUSED_POLL_NS;
             } else {
                 double speed = Math.min(session.effectiveSpeed(), scheduled.clock.maxReachableSpeed());
-                scheduled.deadlineNano = scheduled.clock.nextDeadlineNano(now, session.getTickIndex() + 1L, speed);
+                scheduled.deadlineNano = scheduled.clock.nextDeadlineNanoForStep(now, session.getTickIndex() + 1L, speed);
             }
             wheel.add(scheduled, now);
         }

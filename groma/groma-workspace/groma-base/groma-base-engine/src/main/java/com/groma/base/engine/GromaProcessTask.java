@@ -420,6 +420,11 @@ public abstract class GromaProcessTask {
         return host;
     }
 
+    /** 过程显示名（父收尾契约校验诊断与日志使用） */
+    public final String processName() {
+        return processName;
+    }
+
     public final int getParentPc() {
         return parentPc;
     }
@@ -440,6 +445,7 @@ public abstract class GromaProcessTask {
      * @return false 表示启动失败
      */
     public final boolean startTopLevel() {
+        GasMeter.resetBudget();
         if (timing.timeConsuming()) {
             return begin();
         }
@@ -525,6 +531,7 @@ public abstract class GromaProcessTask {
         if (finished()) {
             return;
         }
+        GasMeter.resetBudget();
         if (WAIT4SUCCESS.equals(status)) {
             // 等待提交阶段：宿主消亡与 R21 维持条件仍须逐拍校验（维持中断贯穿全程生命周期），
             // 通过后提交收尾。修复：begin 阶段即清机的耗时流过程（机器无等待子节点，如仅含

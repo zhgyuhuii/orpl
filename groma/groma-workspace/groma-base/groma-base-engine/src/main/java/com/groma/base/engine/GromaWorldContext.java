@@ -448,19 +448,60 @@ public abstract class GromaWorldContext extends AbstractWorldSession
      */
     public final <T> java.util.function.BiConsumer<String, T> collectionSinkWithProxies(
             BaseSimEntity owner, String collectionMemberId, java.util.List<String> proxyMemberIds) {
+        return collectionSinkWithProxies(owner, collectionMemberId, proxyMemberIds, java.util.List.of());
+    }
+
+    /**
+     * 集合成员的增删事件汇（完整形态，1202-7 收割）：在代理双视角事件之上补齐两件事——
+     * <ol>
+     *   <li>反向引用索引维护：元素实体入列时按集合成员标识与各代理标识登记持有方（indexReferrer）、
+     *       出列时解除（dropReferrer）。此前集合元素从不入索引，经代理/集合归属链解析事件上下文
+     *       （GromaTriggerTable.collectContexts 走 referrersOf）的订阅全部落空；</li>
+     *   <li>集合内置成员“长度”（SETTING-MEMBER length，lengthMemberIds = 长度图元实体 id 列表）
+     *       的值变化事件：集合规模增删即派发 v（初始化静默期与对象创建期不发，同成员写入 10.2.1 约定）。
+     *       此前长度作为计算成员没有任何事件源，画布上 长度 --[event=v]--> 过程 的订阅永不触发。</li>
+     * </ol>
+     */
+    public final <T> java.util.function.BiConsumer<String, T> collectionSinkWithProxies(
+            BaseSimEntity owner, String collectionMemberId, java.util.List<String> proxyMemberIds,
+            java.util.List<String> lengthMemberIds) {
         return (code, element) -> {
             if ("ma".equals(code)) {
                 emitCollectionElementAdded(owner, collectionMemberId, element);
                 for (String proxyId : proxyMemberIds) {
                     emitCollectionElementAdded(owner, proxyId, element);
                 }
+                if (element instanceof BaseSimEntity elemEntity) {
+                    indexReferrer(elemEntity, collectionMemberId, owner);
+                    for (String proxyId : proxyMemberIds) {
+                        indexReferrer(elemEntity, proxyId, owner);
+                    }
+                }
+                fireLengthChanged(owner, lengthMemberIds);
             } else if ("mx".equals(code)) {
                 emitCollectionElementRemoved(owner, collectionMemberId, element);
                 for (String proxyId : proxyMemberIds) {
                     emitCollectionElementRemoved(owner, proxyId, element);
                 }
+                if (element instanceof BaseSimEntity elemEntity) {
+                    dropReferrer(elemEntity, collectionMemberId, owner);
+                    for (String proxyId : proxyMemberIds) {
+                        dropReferrer(elemEntity, proxyId, owner);
+                    }
+                }
+                fireLengthChanged(owner, lengthMemberIds);
             }
         };
+    }
+
+    /** 集合规模变化 → 集合内置成员“长度”的值变化事件（静默期与创建期不发，同成员写入约定） */
+    private void fireLengthChanged(BaseSimEntity owner, java.util.List<String> lengthMemberIds) {
+        if (lengthMemberIds.isEmpty() || silent || owner.isCreationOpen()) {
+            return;
+        }
+        for (String lengthId : lengthMemberIds) {
+            fire("v", owner, lengthId, "", "", "");
+        }
     }
 
     /**
@@ -486,6 +527,32 @@ public abstract class GromaWorldContext extends AbstractWorldSession
 
     public final void setExternalScriptIoExecutor(ExternalScriptIoExecutor executor) {
         this.externalScriptIoExecutor = executor;
+    }
+
+    // ------------------------------------------------------------------ 智能体会话防腐层网关（1202-7 挂账收割）
+
+    /** 进程级默认网关（宿主装配一次；实例级 setAgentSessionGateway 可按会话覆盖） */
+    private static volatile AgentSessionGateway defaultAgentSessionGateway;
+
+    /** 宿主装配方设置进程级默认智能体会话网关（AgentSessionClientConnector 适配器） */
+    public static void setDefaultAgentSessionGateway(AgentSessionGateway gateway) {
+        defaultAgentSessionGateway = gateway;
+    }
+
+    private volatile AgentSessionGateway agentSessionGateway;
+
+    /** 本会话覆盖网关（不设则用进程级默认） */
+    public final void setAgentSessionGateway(AgentSessionGateway gateway) {
+        this.agentSessionGateway = gateway;
+    }
+
+    /**
+     * 智能体会话防腐层网关（agent服务 算子生成的任务体统一入口）：
+     * 实例级覆盖优先，回落进程级默认；均未装配返回 null（生成代码按 fail 分支降级）。
+     */
+    public final AgentSessionGateway agentSessionGateway() {
+        AgentSessionGateway perSession = agentSessionGateway;
+        return perSession != null ? perSession : defaultAgentSessionGateway;
     }
 
     /**
