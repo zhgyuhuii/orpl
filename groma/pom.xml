@@ -83,12 +83,12 @@
             <!-- Studio 建模编译套件模块 -->
             <dependency>
                 <groupId>com.groma</groupId>
-                <artifactId>groma-model-import</artifactId>
+                <artifactId>groma-studio-import</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.groma</groupId>
-                <artifactId>groma-model-parser</artifactId>
+                <artifactId>groma-studio-parser</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -98,7 +98,7 @@
             </dependency>
             <dependency>
                 <groupId>com.groma</groupId>
-                <artifactId>groma-source-generator</artifactId>
+                <artifactId>groma-studio-codegen</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -108,7 +108,7 @@
             </dependency>
             <dependency>
                 <groupId>com.groma</groupId>
-                <artifactId>groma-compiler-hotswap</artifactId>
+                <artifactId>groma-studio-compiler</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

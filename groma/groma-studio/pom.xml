@@ -12,12 +12,12 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>groma-model-import</module>
-        <module>groma-model-parser</module>
+        <module>groma-studio-import</module>
+        <module>groma-studio-parser</module>
         <module>groma-naming-engine</module>
-        <module>groma-source-generator</module>
+        <module>groma-studio-codegen</module>
         <module>groma-workspace-sync</module>
-        <module>groma-compiler-hotswap</module>
+        <module>groma-studio-compiler</module>
         <module>groma-debug-server</module>
     </modules>
 </project>

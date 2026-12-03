@@ -21,7 +21,7 @@
         </dependency>
         <dependency>
             <groupId>com.groma</groupId>
-            <artifactId>groma-source-generator</artifactId>
+            <artifactId>groma-studio-codegen</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

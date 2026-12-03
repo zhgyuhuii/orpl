@@ -25,7 +25,7 @@ require_cmd mvn "需要 Maven 3.9+ 执行语料端到端门禁"
 [ -f "$CORPUS_DIR/data-a.json" ] && [ -f "$CORPUS_DIR/data-b.json" ] \
     || block_exit "语料目录 $CORPUS_DIR 缺少 data-a.json/data-b.json（可用 CORPUS_DIR=<目录> 指定）"
 
-MODULE="groma-studio/groma-compiler-hotswap"
+MODULE="groma-studio/groma-studio-compiler"
 echo "[corpus-check] 语料目录: $CORPUS_DIR"
 echo "[corpus-check] mvn ${MVN[*]} test -pl $MODULE -am -Dtest=RealCorpusEndToEndTest"
 

@@ -22,16 +22,16 @@
         </dependency>
         <dependency>
             <groupId>com.groma</groupId>
-            <artifactId>groma-source-generator</artifactId>
+            <artifactId>groma-studio-codegen</artifactId>
         </dependency>
         <dependency>
             <groupId>com.groma</groupId>
-            <artifactId>groma-model-parser</artifactId>
+            <artifactId>groma-studio-parser</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.groma</groupId>
-            <artifactId>groma-compiler-hotswap</artifactId>
+            <artifactId>groma-studio-compiler</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -64,7 +64,7 @@
         </dependency>
         <dependency>
             <groupId>com.groma</groupId>
-            <artifactId>groma-compiler-hotswap</artifactId>
+            <artifactId>groma-studio-compiler</artifactId>
             <version>${project.version}</version>
             <type>test-jar</type>
             <scope>test</scope>

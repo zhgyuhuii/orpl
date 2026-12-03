@@ -32,7 +32,7 @@ command -v python3 >/dev/null 2>&1 || { echo "[阻塞] 环境缺少 python3：�
 
 CASES_FILE="$SCRIPT_DIR/golden-cases.json"
 [ -f "$CASES_FILE" ] || { echo "[阻塞] 缺少 $CASES_FILE"; exit 2; }
-MODULE="groma-studio/groma-compiler-hotswap"
+MODULE="groma-studio/groma-studio-compiler"
 FILTER="${GOLDEN_CASES:-}"
 
 FAILED=0

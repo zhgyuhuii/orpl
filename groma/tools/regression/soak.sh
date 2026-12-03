@@ -27,7 +27,7 @@ command -v mvn >/dev/null 2>&1 || { echo "[阻塞] 环境缺少 mvn：需要 Mav
 [ -f "$CORPUS_DIR/data-a.json" ] || { echo "[阻塞] 语料目录不存在: ${CORPUS_DIR}（可用 CORPUS_DIR=<目录> 指定）"; exit 2; }
 
 ROUNDS="${SOAK_ROUNDS:-3}"
-MODULE="groma-studio/groma-compiler-hotswap"
+MODULE="groma-studio/groma-studio-compiler"
 FAILED=0
 RUN_START=$SECONDS
 

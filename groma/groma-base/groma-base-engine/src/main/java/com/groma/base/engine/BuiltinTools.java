@@ -573,6 +573,106 @@ public final class BuiltinTools {
         return jsonScalar(value);
     }
 
+    /**
+     * 对象转文本（text.objectToText / ontology.getOntologySemanticsText 共用核心，1202-7 收割）：
+     * 中文语义 JSON——实体按成员元数据表以中文成员名展开（喂给大模型/展示时与中文列名对齐），
+     * 集合展开为 JSON 数组，标量/枚举按 JSON 字面量。展开中的循环引用以实例标识字符串截断。
+     */
+    public static String objectToText(Object target) {
+        if (target == null) {
+            return "null";
+        }
+        StringBuilder sb = new StringBuilder(128);
+        appendSemanticJson(sb, target, new java.util.IdentityHashMap<>());
+        return sb.toString();
+    }
+
+    /** 递归中文语义 JSON 展开（seen 防循环引用；个别成员读取失败时跳过该成员，不致命） */
+    private static void appendSemanticJson(StringBuilder sb, Object value,
+                                           java.util.IdentityHashMap<Object, Boolean> seen) {
+        if (value == null) {
+            sb.append("null");
+            return;
+        }
+        if (value instanceof BaseSimEntity entity) {
+            if (seen.put(entity, Boolean.TRUE) != null) {
+                sb.append(jsonScalar(entity.getInstanceId()));
+                return;
+            }
+            sb.append('{');
+            boolean first = true;
+            for (GromaMemberMeta meta : entity.memberMetas()) {
+                Object memberValue;
+                try {
+                    memberValue = entity.getMemberValue(meta.token());
+                } catch (RuntimeException ex) {
+                    continue;
+                }
+                if (!first) {
+                    sb.append(',');
+                }
+                first = false;
+                sb.append(jsonScalar(meta.zhName())).append(':');
+                appendSemanticJson(sb, memberValue, seen);
+            }
+            sb.append('}');
+            seen.remove(entity);
+            return;
+        }
+        if (value instanceof Iterable<?> items) {
+            sb.append('[');
+            boolean first = true;
+            for (Object item : items) {
+                if (!first) {
+                    sb.append(',');
+                }
+                first = false;
+                appendSemanticJson(sb, item, seen);
+            }
+            sb.append(']');
+            return;
+        }
+        if (value instanceof Map<?, ?> map) {
+            sb.append('{');
+            boolean first = true;
+            for (Map.Entry<?, ?> e : map.entrySet()) {
+                if (!first) {
+                    sb.append(',');
+                }
+                first = false;
+                sb.append(jsonScalar(e.getKey())).append(':');
+                appendSemanticJson(sb, e.getValue(), seen);
+            }
+            sb.append('}');
+            return;
+        }
+        sb.append(jsonScalar(value));
+    }
+
+    /**
+     * 查询对象实例组（types.getOntologyInstArray，1202-7 收割）：按查询语句筛选当前世界上下文的存活实例。
+     * 查询语句与实例的类型中文名/类型编码互相匹配即命中（全等或包含），空语句返回全部实例。
+     * 返回 Object 泛型：生成侧结果槽位按 List<Object> 声明，泛型不变性下必须逐值同型。
+     */
+    public static List<Object> ontologyInstances(GromaWorldContext ctx, Object query) {
+        String q = query == null ? "" : String.valueOf(query).trim();
+        List<Object> out = new java.util.ArrayList<>(8);
+        for (BaseSimEntity e : ctx.instances()) {
+            if (!e.isAlive()) {
+                continue;
+            }
+            if (q.isEmpty()) {
+                out.add(e);
+                continue;
+            }
+            String zhName = e.getTypeZhName();
+            if (q.equals(e.getTypeCode()) || (!zhName.isEmpty() && (q.equals(zhName) || q.contains(zhName)))) {
+                out.add(e);
+            }
+        }
+        return out;
+    }
+
     private static String jsonScalar(Object value) {
         if (value instanceof BaseSimEntity entity) {
             return "\"" + entity.getInstanceId() + "\"";

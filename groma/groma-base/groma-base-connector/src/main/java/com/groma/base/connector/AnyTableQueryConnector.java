@@ -1,5 +1,7 @@
 package com.groma.base.connector;
 
+import com.groma.base.common.annotation.GromaMeta;
+
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -108,8 +110,98 @@ public final class AnyTableQueryConnector {
         }
     }
 
-    public int executeWriteIfPermitted(String dataSourceName, String tableName, Map<String, Object> insertValues) throws Exception {
-        DataSourceRegistration reg = configuredSources.get(dataSourceName);
+    /**
+     * 受控查询 + 中文列名实体映射（1202-7 挂账收割）：selectSafely 的强类型形态——
+     * 结果行按 @GromaMeta(zhName)（本体库中文列名与生成实体双语元数据对齐）与字段名双键映射进实体实例。
+     * 访问面不变：仍是预配置数据源 + 标识符白名单 + 参数绑定 + 只读门 + 行数上限。
+     */
+    public <T> List<T> selectSafelyIntoEntities(
+            String dataSourceName,
+            String tableName,
+            List<String> selectColumns,
+            Map<String, Object> equalsFilters,
+            String orderByColumn,
+            boolean ascending,
+            int requestedLimit,
+            Class<T> entityType) throws Exception {
+        List<Map<String, Object>> rows = selectSafely(dataSourceName, tableName, selectColumns,
+                equalsFilters, orderByColumn, ascending, requestedLimit);
+        List<T> out = new ArrayList<>(rows.size());
+        for (Map<String, Object> row : rows) {
+            T instance = mapRowToEntity(row, entityType);
+            if (instance != null) {
+                out.add(instance);
+            }
+        }
+        return out;
+    }
+
+    /** 单行 → 实体：按 @GromaMeta(zhName) 与字段名（均忽略大小写）匹配列标签；类型不兼容的列跳过不致命 */
+    static <T> T mapRowToEntity(Map<String, Object> row, Class<T> entityType) {
+        Map<String, java.lang.reflect.Field> byKey = zhColumnFields(entityType);
+        T instance;
+        try {
+            instance = entityType.getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException("[EXT-DB-004] 实体映射需要无参构造器: " + entityType.getName(), ex);
+        }
+        for (Map.Entry<String, Object> col : row.entrySet()) {
+            java.lang.reflect.Field field = byKey.get(col.getKey().toLowerCase(java.util.Locale.ROOT));
+            if (field == null || col.getValue() == null) {
+                continue;
+            }
+            bindFieldValue(instance, field, col.getValue());
+        }
+        return instance;
+    }
+
+    /** 类级列键缓存：字段名 + @GromaMeta zhName 双键（含基类字段，直到 Object 为止） */
+    private static final ConcurrentHashMap<Class<?>, Map<String, java.lang.reflect.Field>> ZH_COLUMN_CACHE =
+            new ConcurrentHashMap<>();
+
+    private static Map<String, java.lang.reflect.Field> zhColumnFields(Class<?> type) {
+        return ZH_COLUMN_CACHE.computeIfAbsent(type, c -> {
+            Map<String, java.lang.reflect.Field> map = new LinkedHashMap<>();
+            for (Class<?> cur = c; cur != null && cur != Object.class; cur = cur.getSuperclass()) {
+                for (java.lang.reflect.Field f : cur.getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                        continue;
+                    }
+                    map.putIfAbsent(f.getName().toLowerCase(java.util.Locale.ROOT), f);
+                    GromaMeta meta = f.getAnnotation(GromaMeta.class);
+                    if (meta != null && !meta.zhName().isBlank()) {
+                        map.putIfAbsent(meta.zhName().toLowerCase(java.util.Locale.ROOT), f);
+                    }
+                }
+            }
+            return Map.copyOf(map);
+        });
+    }
+
+    /** 值绑定：按字段声明类型做基础类型收窄；不兼容形态静默跳过（外部库数据脏形不致命） */
+    private static void bindFieldValue(Object target, java.lang.reflect.Field field, Object raw) {
+        try {
+            field.setAccessible(true);
+            Class<?> t = field.getType();
+            if (t == String.class) {
+                field.set(target, String.valueOf(raw));
+            } else if (t == double.class || t == Double.class) {
+                field.set(target, raw instanceof Number n ? n.doubleValue() : Double.parseDouble(String.valueOf(raw)));
+            } else if (t == long.class || t == Long.class) {
+                field.set(target, raw instanceof Number n ? n.longValue() : Long.parseLong(String.valueOf(raw).trim()));
+            } else if (t == int.class || t == Integer.class) {
+                field.set(target, raw instanceof Number n ? n.intValue() : Integer.parseInt(String.valueOf(raw).trim()));
+            } else if (t == boolean.class || t == Boolean.class) {
+                field.set(target, raw instanceof Boolean b ? b : Boolean.parseBoolean(String.valueOf(raw)));
+            } else if (t.isInstance(raw)) {
+                field.set(target, raw);
+            }
+        } catch (RuntimeException | IllegalAccessException ignored) {
+            // 单列映射失败不影响整行（外部数据源脏形容错）
+        }
+    }
+
+    public int executeWriteIfPermitted(String dataSourceName, String tableName, Map<String, Object> insertValues) throws Exception {        DataSourceRegistration reg = configuredSources.get(dataSourceName);
         if (reg == null) {
             throw new SecurityException("[EXT-DB-001] 未配置的数据源: " + dataSourceName);
         }

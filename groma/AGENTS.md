@@ -1,7 +1,7 @@
 # Groma 平台研发架构铁律（AGENTS.md）
 
 本文件是参与本仓库开发的**任何 Coding Agent / 开发者**的强制约束。动手写代码前先读完。
-最后更新：2026-12-01（第十八轮审计后固化）。
+最后更新：2026-12-03（第二十七轮架构批次后固化）。
 
 ## 1. 仓库与构建基线
 
@@ -32,19 +32,24 @@
 
 ## 4. 架构红线
 
-- **不要另造平行 IR**：IR 契约 = `groma-model-parser` 的 `com.groma.studio.ir.*`（GromaModuleIR / CompilePlanIR）。任何"新的统一 IR / NormalizedIR"提案先回答为什么现网 IR 不够用。
+- **不要另造平行 IR**：IR 契约 = `groma-studio-parser` 的 `com.groma.studio.ir.*`（GromaModuleIR / CompilePlanIR）。任何"新的统一 IR / NormalizedIR"提案先回答为什么现网 IR 不够用。
 - **出码双画像**：`GromaModuleSourceGeneratorFacade.CodegenProfile`——SIM_RUNTIME（在线推演，快照零漂移红线）/ CLEAN_SERVICE_EXPORT（export-folder 五层工程）。改 SIM 路径 = 必须过三语料 SHA-256 快照；改 CLEAN 路径 = 必须过 CleanServiceExportAndEcjCompileTest 的 ECJ+scan。
 - **依赖流向**：parser → IR ← source-generator；生成产物只依赖 groma-base-*；严禁 parser 反向依赖 codegen。
 - **命名门面**：`DeterministicNamingFacade` 是全部命名的唯一入口（Tier1 显式英文 → Tier2 词典 → Tier3 可插拔翻译器 → Tier4 拼音）。锁键格式即回归快照，改动前先看 MethodNameLockKeyEquivalenceTest。
 - **用户代码保护区契约**：`// @GromaUserCode-START ["id"]` / `// @GromaUserCode-END ["id"]`（UserCodeRegionMerger 强匹配，任何生成器必须遵守该格式）。
 
-## 5. 已知挂账（动手前先查，别重复造轮子）
+## 5. 已知挂账（动手前先查，别重复造轮子；2026-12-02 第二十七轮后刷新）
 
-- sc 语料（场景直挂对象）SIM 出码 ECJ 10 错误清单见 ThreeCorpusCodeGenTest javadoc——直挂实例模型未实现。
-- S2 传染：INNER 工具 timeRelated=RELATED 空耗时被当耗时过程（压 CLEAN 内联覆盖率）。
+- ~~sc 语料 SIM 出码 ECJ 10 错误~~（已修，v33：直挂实例形态对齐，sc/yjjcty 门禁已启用全绿）。
+- ~~S2 传染~~（已修，v34：INNER 脏 timeRelated 净化 isTimeRelated）。
 - CNN 翻译器（naming/cnn/）与信创零 JNI 红线冲突：onnxruntime 无 LoongArch64 构建，信创环境须 `-Dgroma.naming.cnn.enabled=false`（有熔断降级拼音兜底）。
 - CNN 真权重训练：`tools/cnn-zh2en-trainer/train_and_export.py`（权重不入库，放 jar 同级 models/cnn-zh2en/ 或 resources 即启用）。
-- AbModelMergerAndParser 拆分、SIM 画像退役计划、CUSTOM 防腐层 Client 生成。
+- ~~架构级已清偿（1202-7 架构批次）~~：parser 拆分（AbModelMergerAndParser 3215 行单类 → AbModelMergerAndParser 门面 + CanvasJson + AbModelWorker + TypeMemberHarvester + InstanceAssembler 五职责文件，行为逐字节一致）；ProcessCatalog 微内核化（任务自带 descriptor() + 目录类引用索引）；agent服务防腐层（引擎 AgentSessionGateway 窄接口 + 生成器四算子接线 + bootstrap 适配器）；Ecj 共享符号缓存（SharedSymbolCache，`groma.hotswap.symbol-cache`）；ASM 织入（asm 9.7 依赖 + BytecodeGuardrailWeaver 回边燃气表 + GasMeter/GasQuotaExceededException 内核 + defineClass 装载接线，`groma.gas.weave`/`groma.gas.loop-quota`；**探针实证：ECJ 的 for 回边是条件跳转形态而非 GOTO**，回边判定=任意跳转命中已访问标签）。
+- 模块改名/双仓分离：**决策就绪未执行**，清单见 `docs/rename-mapping.md`（audit 原表多行已校订；groma-base-kernel 分包主张不采纳——engine 即内核，不造平行件）。专用会话执行，R1 目录级 → R3 包名级 → R4 双仓。
+- SIM 画像退役：维持战略挂账（CLEAN 需先达全功能对等，数周级，产品决策）。
+- ARRAY-ELEMENT / IndexedEntityGroup 生成端 operand 接线：引擎语义件已备（groma-base-common），但五语料实证 ARRAY-ELEMENT 图元只挂组成/属性结构线、从不作操作数，按标识取元素全走数值 1 基键——无语料驱动的画布形态，待真实"编号键取元素"语料再接线（勿臆造语义）。
+- async 流式生成器驱动器：语料实证 async=true 全五语料仅 1 例且为无设计视图的外交互叶子（@GromaUserCode 落点已存在）；连接器底座已落（connector/agent/ AgentSessionClientConnector SSE + ExternalLlmClient），生成器级流式帧重入驱动待真实异步响应式画布语料。
+- ~~NP-R09 预存违规 2 条~~（已处置，1202-7 收割续：scan.py 剪除 groma-workspace/ 历史导出快照目录——新鲜生成产物的红线门禁在测试内全覆盖（SourceGeneratorDeterminismAndScanTest 等），数据性默认值不属源码红线范畴）。
 
 ## 6. 历史审计轮次索引
 

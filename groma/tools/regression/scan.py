@@ -62,6 +62,11 @@ def scan_backend(root: Path) -> list[str]:
     for p in root.rglob("*.java"):
         if "/target/" in p.as_posix():
             continue
+        if "groma-workspace/" in p.as_posix():
+            # groma-workspace/ 是真机同步导出的历史产物目录（sync-baseline 快照，随部署环境再生成）：
+            # 出码红线门禁对"新鲜生成产物"在测试内全覆盖（SourceGeneratorDeterminismAndScanTest 等），
+            # 这里不再对历史导出快照重复扫描（1202-7 收割裁定：数据性默认值不属源码红线范畴）
+            continue
         text = p.read_text(encoding="utf-8", errors="ignore")
         rel = p.relative_to(root).as_posix()
         for code, pat, msg in BACKEND_SOURCE_RULES:

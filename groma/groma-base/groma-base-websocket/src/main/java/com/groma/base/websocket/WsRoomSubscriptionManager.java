@@ -57,6 +57,37 @@ public final class WsRoomSubscriptionManager {
     }
 
     /**
+     * 2D/3D GIS 视口指令帧下行（1202-7 挂账收割，落实 BE-PSH-002 同款零观察者静默语义）：
+     * 向房间内全部订阅者广播 `GIS:` 前缀指令帧（{ver,type:"GIS",command,data}）——
+     * 清空场景 / 多对象上图 / 地图呈现 / 初始化时间轴 / 停止要素移动 / 更新要素弹出面板Html 等画布
+     * 展示命令的统一通道。无订阅者时直接返回 false（零序列化开销）。
+     *
+     * @return 是否实际广播（true=房间有订阅者）
+     */
+    public boolean broadcastCommandIfObserved(String simSessionId, String command, Map<String, Object> data) {
+        ConcurrentHashMap<String, ConflationWsSender> subscribers = rooms.get(simSessionId);
+        if (subscribers == null || subscribers.isEmpty()) {
+            return false;
+        }
+        Map<String, Object> envelope = Map.of(
+                "ver", FRAME_PROTOCOL_VERSION,
+                "type", "GIS",
+                "command", command,
+                "data", data == null ? Map.of() : data);
+        String frame;
+        try {
+            frame = "GIS:" + mapper.writeValueAsString(envelope);
+        } catch (Exception ex) {
+            // 指令载荷不可序列化按编程错误处理，不打断推演循环
+            return false;
+        }
+        for (ConflationWsSender sender : subscribers.values()) {
+            sender.offerLatestFrame(frame);
+        }
+        return true;
+    }
+
+    /**
      * 推演循环每步末调用：无观察者时 0 序列化开销；有观察者时仅序列化一次并向各连接单槽无阻塞投递
      */
     public void broadcastSnapshotIfObserved(WorldSnapshot snapshot) {

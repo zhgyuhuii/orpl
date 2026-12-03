@@ -52,7 +52,7 @@
         </dependency>
         <dependency>
             <groupId>com.groma</groupId>
-            <artifactId>groma-compiler-hotswap</artifactId>
+            <artifactId>groma-studio-compiler</artifactId>
             <version>${project.version}</version>
         </dependency>
         <!-- 合包模型交付走两条路（E1 决策：手写示例模块无运行时入口且类名与生成模块冲突，示例模块保持不动）：
